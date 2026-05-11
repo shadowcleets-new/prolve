@@ -1,0 +1,22 @@
+import { db } from '@/lib/supabase';
+import { NextResponse } from 'next/server';
+
+export async function POST(request) {
+  try {
+    const { problemId, voterCookie } = await request.json();
+    if (!problemId || !voterCookie) {
+      return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+    }
+
+    const already = await db.hasVoted(problemId, voterCookie);
+    if (already) {
+      return NextResponse.json({ error: 'Already voted' }, { status: 409 });
+    }
+
+    const { data, error } = await db.voteProblem(problemId, voterCookie);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ success: true, vote_count: data?.vote_count });
+  } catch (err) {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
+  }
+}
