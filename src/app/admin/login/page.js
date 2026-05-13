@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import styles from './page.module.css';
@@ -12,6 +12,18 @@ export default function LoginPage() {
   const [error, setError] = useState(null);
   const router = useRouter();
   const supabase = createClient();
+
+  // Preemptive redirect if already logged in
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        router.push('/admin');
+        router.refresh();
+      }
+    };
+    checkUser();
+  }, [supabase, router]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -47,7 +59,11 @@ export default function LoginPage() {
       });
       if (error) throw error;
     } catch (err) {
-      setError(err.message);
+      if (err.message?.includes('provider is not enabled')) {
+        setError('Google login is not yet configured. Please enable it in the Supabase Dashboard and provide your Google Client ID.');
+      } else {
+        setError(err.message);
+      }
       setLoading(false);
     }
   };

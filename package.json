@@ -9,10 +9,10 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.10.2",
-    "@supabase/supabase-js": "^2.105.0",
+    "@supabase/ssr": "^0.10.3",
+    "@supabase/supabase-js": "^2.105.4",
     "@vercel/analytics": "^1.5.0",
-    "next": "^15.0.3",
+    "next": "^9.3.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }

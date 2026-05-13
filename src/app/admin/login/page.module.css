@@ -12,10 +12,10 @@
   max-width: 400px;
   width: 100%;
   padding: 2.5rem;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--bg-surface, rgba(255, 255, 255, 0.7));
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.5));
   border-radius: 24px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
   text-align: center;
@@ -57,23 +57,24 @@
 .input {
   width: 100%;
   padding: 0.875rem 1rem;
-  background: white;
-  border: 1px solid var(--border-color, #e2e8f0);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-default, #e2e8f0);
   border-radius: 12px;
   font-size: 1rem;
+  color: var(--text-primary);
   transition: all 0.2s ease;
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--primary-color, #6366f1);
+  border-color: var(--color-accent, #6366f1);
   box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
 }
 
 .submitBtn {
   margin-top: 0.5rem;
   padding: 0.875rem;
-  background: var(--primary-color, #6366f1);
+  background: var(--color-accent, #6366f1);
   color: white;
   border: none;
   border-radius: 12px;
@@ -88,7 +89,7 @@
 }
 
 .submitBtn:hover {
-  background: var(--primary-hover, #4f46e5);
+  filter: brightness(1.1);
   transform: translateY(-1px);
 }
 
@@ -122,7 +123,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--border-color, #e2e8f0);
+  background: var(--border-subtle, #e2e8f0);
 }
 
 .dividerText {
@@ -134,9 +135,9 @@
 .googleBtn {
   width: 100%;
   padding: 0.875rem;
-  background: white;
+  background: var(--bg-surface);
   color: var(--text-primary);
-  border: 1px solid var(--border-color, #e2e8f0);
+  border: 1px solid var(--border-default, #e2e8f0);
   border-radius: 12px;
   font-weight: 500;
   font-size: 1rem;
@@ -149,8 +150,31 @@
 }
 
 .googleBtn:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+@media (prefers-color-scheme: dark) {
+  .loginCard {
+    background: rgba(26, 26, 26, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .input {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: var(--border-subtle);
+  }
+
+  .googleBtn {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--border-subtle);
+  }
+
+  .googleBtn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-default);
+  }
 }
 
 .googleIcon {
