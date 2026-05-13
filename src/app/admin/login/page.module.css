@@ -111,6 +111,53 @@
   font-size: 0.85rem;
 }
 
+.divider {
+  display: flex;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-color, #e2e8f0);
+}
+
+.dividerText {
+  padding: 0 0.75rem;
+  color: var(--text-tertiary, #94a3b8);
+  font-size: 0.85rem;
+}
+
+.googleBtn {
+  width: 100%;
+  padding: 0.875rem;
+  background: white;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.googleBtn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.googleIcon {
+  width: 20px;
+  height: 20px;
+}
+
 .loader {
   width: 18px;
   height: 18px;
