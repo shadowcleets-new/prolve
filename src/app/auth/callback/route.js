@@ -7,11 +7,11 @@ export async function GET(request) {
   // if "next" is in search params, use it as the redirection URL
   const next = searchParams.get('next') ?? '/admin'
 
-  console.log('Auth Callback Triggered:', {
-    hasCode: !!code,
+  console.log('Auth Callback Debug:', {
+    code: code ? 'PRESENT' : 'MISSING',
     next,
     origin,
-    url: request.url
+    fullUrl: request.url
   })
 
   if (code) {
@@ -19,15 +19,24 @@ export async function GET(request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     
     if (!error) {
-      console.log('Auth Exchange Successful. Redirecting to:', next)
-      return NextResponse.redirect(`${origin}${next}`)
+      // Ensure we redirect to the correct origin and path
+      const redirectUrl = new URL(next, origin).toString()
+      console.log('Auth Exchange Successful. Redirecting to:', redirectUrl)
+      
+      // Use a fresh response to ensure cookies are set
+      const response = NextResponse.redirect(redirectUrl)
+      return response
     } else {
       console.error('Auth Exchange Error:', error.message)
     }
   }
 
-  // return the user to an error page with instructions
+  // If we're here, something failed. Redirect to login with error.
   const errorMsg = code ? 'Auth code exchange failed' : 'No auth code provided'
-  console.log('Auth Exchange Failed. Redirecting to login with error:', errorMsg)
-  return NextResponse.redirect(`${origin}/admin/login?error=${encodeURIComponent(errorMsg)}`)
+  console.log('Auth Exchange Failed. Error:', errorMsg)
+  
+  const loginErrorUrl = new URL('/admin/login', origin)
+  loginErrorUrl.searchParams.set('error', errorMsg)
+  
+  return NextResponse.redirect(loginErrorUrl.toString())
 }
