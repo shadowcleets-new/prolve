@@ -126,49 +126,70 @@ export default function AdminPage() {
         <div className="container">
           <div className={styles.adminHeader}>
             <div>
-              <h1 className={styles.title}>🏭 Manufacturing Intelligence</h1>
-              <p className={styles.subtitle}>Admin dashboard — Aggregated manufacturing signals from user problems</p>
+              <h1 className={styles.title}>
+                <span>🏭</span> Manufacturing Intelligence
+              </h1>
+              <p className={styles.subtitle}>Aggregated manufacturing signals from user problems and apparel feedback.</p>
             </div>
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            <div className={styles.headerActions}>
               <button 
                 className="btn btn-ghost btn-sm" 
                 onClick={handleClearData}
-                style={{ color: 'var(--text-error, #f87171)' }}
+                style={{ color: 'var(--text-error, #f87171)', borderColor: 'rgba(248, 113, 113, 0.2)' }}
               >
-                🗑️ Clear Data
+                Clear Data
               </button>
-              <button className="btn btn-ghost btn-sm" onClick={exportCSV}>📥 Export CSV</button>
+              <button className="btn btn-ghost btn-sm" onClick={exportCSV}>Export CSV</button>
               <button 
-                className="btn btn-ghost btn-sm" 
+                className="btn btn-primary btn-sm" 
                 onClick={handleLogout}
-                style={{ color: 'var(--text-secondary)', border: '1px solid rgba(255,255,255,0.1)' }}
               >
-                Logout 🚪
+                Logout
               </button>
             </div>
           </div>
 
           {/* Summary Stats */}
           <div className={styles.statsRow}>
-            <div className={`surface-card ${styles.statCard}`}>
-              <span className={styles.statEmoji}>📋</span>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrap}>
+                <span className={styles.statEmoji}>📋</span>
+              </div>
               <span className={styles.statNumber}>{totalProblems}</span>
               <span className={styles.statLabel}>Total Problems</span>
+              <div className={styles.statTrend} style={{ color: 'var(--text-secondary)' }}>
+                Active Reports
+              </div>
             </div>
-            <div className={`surface-card ${styles.statCard}`}>
-              <span className={styles.statEmoji}>👍</span>
-              <span className={styles.statNumber}>{totalVotes.toLocaleString()}</span>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrap}>
+                <span className={styles.statEmoji}>👍</span>
+              </div>
+              <span className={styles.statNumber}>{formatNumber(totalVotes)}</span>
               <span className={styles.statLabel}>Total Votes</span>
+              <div className={styles.statTrend} style={{ color: 'var(--color-success)' }}>
+                Community Intent
+              </div>
             </div>
-            <div className={`surface-card ${styles.statCard}`}>
-              <span className={styles.statEmoji}>🔴</span>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrap}>
+                <span className={styles.statEmoji}>🔴</span>
+              </div>
               <span className={styles.statNumber}>{highSeverity}</span>
               <span className={styles.statLabel}>High Severity</span>
+              <div className={styles.statTrend} style={{ color: 'var(--color-warning)' }}>
+                Requires Attention
+              </div>
             </div>
-            <div className={`surface-card ${styles.statCard}`}>
-              <span className={styles.statEmoji}>🤖</span>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrap}>
+                <span className={styles.statEmoji}>🤖</span>
+              </div>
               <span className={styles.statNumber}>{avgConfidence}%</span>
               <span className={styles.statLabel}>AI Confidence</span>
+              <div className={styles.statTrend} style={{ color: 'var(--color-accent)' }}>
+                High Precision
+              </div>
             </div>
           </div>
 
@@ -178,7 +199,7 @@ export default function AdminPage() {
               className={`${styles.tab} ${activeTab === 'problems' ? styles.tabActive : ''}`}
               onClick={() => setActiveTab('problems')}
             >
-              📊 Problems
+              📊 Signal Explorer
             </button>
             <button 
               className={`${styles.tab} ${activeTab === 'feedback' ? styles.tabActive : ''}`}
@@ -192,17 +213,17 @@ export default function AdminPage() {
             <>
               {/* Category Distribution */}
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Category Distribution</h2>
+            <h2 className={styles.sectionTitle}>Demand Cluster Distribution</h2>
             <div className={styles.distGrid}>
               {CATEGORY_LIST.map(cat => {
                 const count = catDist[cat.id] || 0;
                 const pct = totalProblems ? Math.round((count / totalProblems) * 100) : 0;
                 return (
-                  <div key={cat.id} className={`surface-card ${styles.distCard}`} style={{ borderColor: count > 0 ? cat.color + '40' : undefined }}>
+                  <div key={cat.id} className={styles.distCard} style={{ borderColor: count > 0 ? cat.color + '40' : undefined }}>
                     <span className={styles.distEmoji}>{cat.emoji}</span>
                     <span className={styles.distName}>{cat.label}</span>
                     <span className={styles.distPct} style={{ color: cat.color }}>{pct}%</span>
-                    <span className={styles.distCount}>{count} problems</span>
+                    <span className={styles.distCount}>{count} reports</span>
                   </div>
                 );
               })}
@@ -212,7 +233,7 @@ export default function AdminPage() {
           {/* Filters */}
           <div className={styles.filters}>
             <div className={styles.filterGroup}>
-              <span className={styles.filterLabel}>Category:</span>
+              <span className={styles.filterLabel}>Filter by Category:</span>
               <select className={styles.filterSelect} value={filter} onChange={e => setFilter(e.target.value)}>
                 <option value="all">All Categories</option>
                 {CATEGORY_LIST.map(c => <option key={c.id} value={c.id}>{c.emoji} {c.label}</option>)}
@@ -221,14 +242,14 @@ export default function AdminPage() {
             <div className={styles.filterGroup}>
               <span className={styles.filterLabel}>Status:</span>
               <select className={styles.filterSelect} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                <option value="all">All</option>
+                <option value="all">All Signals</option>
                 <option value="open">Open</option>
                 <option value="noted">Noted</option>
                 <option value="in_progress">In Progress</option>
                 <option value="solved">Solved</option>
               </select>
             </div>
-            <span className={styles.filterCount}>{filtered.length} results</span>
+            <span className={styles.filterCount}>Found {filtered.length} priority signals</span>
           </div>
 
           {/* Priority Table */}
@@ -236,13 +257,13 @@ export default function AdminPage() {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Signal Title</th>
+                  <th>Signal Intelligence</th>
                   <th>Category</th>
                   <th>Severity</th>
                   <th>Source</th>
                   <th>Votes</th>
-                  <th>Status</th>
-                  <th>Date</th>
+                  <th>Action</th>
+                  <th>Timeline</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,11 +272,11 @@ export default function AdminPage() {
                     <td>
                       <div className={styles.titleCell}>
                         <span className={styles.problemTitle}>{p.suggested_title}</span>
-                        <span className={styles.originalSnippet}>{p.original_text.substring(0, 60)}...</span>
+                        <span className={styles.originalSnippet}>{p.original_text}</span>
                       </div>
                     </td>
                     <td>
-                      <span className="badge">
+                      <span className="badge" style={{ background: CATEGORY_LIST.find(c => c.id === p.category)?.color + '10', color: CATEGORY_LIST.find(c => c.id === p.category)?.color, borderColor: CATEGORY_LIST.find(c => c.id === p.category)?.color + '20' }}>
                         {CATEGORY_LIST.find(c => c.id === p.category)?.marker} {CATEGORY_LIST.find(c => c.id === p.category)?.label}
                       </span>
                     </td>
@@ -292,12 +313,12 @@ export default function AdminPage() {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Message</th>
-                  <th>Source</th>
-                  <th>Page</th>
-                  <th>Screenshot</th>
-                  <th>Date</th>
+                  <th>Classification</th>
+                  <th>Context Message</th>
+                  <th>Location</th>
+                  <th>Context Page</th>
+                  <th>Evidence</th>
+                  <th>Timeline</th>
                 </tr>
               </thead>
               <tbody>
@@ -312,14 +333,16 @@ export default function AdminPage() {
                         {f.type}
                       </span>
                     </td>
-                    <td style={{ maxWidth: 300 }}>{f.message}</td>
+                    <td style={{ maxWidth: 300 }}>
+                      <div style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{f.message}</div>
+                    </td>
                     <td>{f.purchase_location || <span style={{ color: 'var(--text-tertiary)' }}>N/A</span>}</td>
                     <td className={styles.dateCell}>{f.page}</td>
                     <td>
                       {f.screenshot ? (
                         <img src={f.screenshot} className={styles.feedbackImg} alt="Feedback" />
                       ) : (
-                        <span style={{ color: 'var(--text-tertiary)' }}>None</span>
+                        <span style={{ color: 'var(--text-tertiary)' }}>No evidence</span>
                       )}
                     </td>
                     <td className={styles.dateCell}>{timeAgo(f.created_at)}</td>
