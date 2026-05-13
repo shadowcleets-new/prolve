@@ -19,7 +19,7 @@ let mockProblems = [
     detected_language: 'hinglish', category: 'kurtis', issue_type: 'utility',
     suggested_title: 'Lack of pockets in Kurtis', severity: 'high', sentiment: 'frustrated',
     confidence: 0.94, vote_count: 542, status: 'open', user_edited: false,
-    purchase_location: 'Myntra',
+    major_outfit_source: 'Myntra',
     created_at: new Date(Date.now() - 86400000 * 3).toISOString()
   },
   {
@@ -28,7 +28,7 @@ let mockProblems = [
     detected_language: 'hinglish', category: 'jeans', issue_type: 'fading',
     suggested_title: 'Rapid color fading in Jeans', severity: 'high', sentiment: 'frustrated',
     confidence: 0.91, vote_count: 387, status: 'open', user_edited: false,
-    purchase_location: 'Zara',
+    major_outfit_source: 'Zara',
     created_at: new Date(Date.now() - 86400000 * 2).toISOString()
   },
   {
@@ -37,7 +37,7 @@ let mockProblems = [
     detected_language: 'hinglish', category: 'activewear', issue_type: 'support',
     suggested_title: 'Inadequate support in Activewear', severity: 'high', sentiment: 'disappointed',
     confidence: 0.89, vote_count: 298, status: 'open', user_edited: false,
-    purchase_location: 'Decathlon',
+    major_outfit_source: 'Decathlon',
     created_at: new Date(Date.now() - 86400000 * 1).toISOString()
   },
   {
@@ -46,7 +46,7 @@ let mockProblems = [
     detected_language: 'hinglish', category: 'tshirts', issue_type: 'shrinkage',
     suggested_title: 'T-shirts shrink after first wash', severity: 'medium', sentiment: 'annoyed',
     confidence: 0.93, vote_count: 265, status: 'open', user_edited: false,
-    purchase_location: 'Local Market',
+    major_outfit_source: 'Local Market',
     created_at: new Date(Date.now() - 86400000 * 4).toISOString()
   },
   {
@@ -55,7 +55,7 @@ let mockProblems = [
     detected_language: 'hinglish', category: 'salwar_kameez', issue_type: 'stitching',
     suggested_title: 'Poor stitching quality in Salwar Kameez', severity: 'high', sentiment: 'angry',
     confidence: 0.90, vote_count: 198, status: 'open', user_edited: false,
-    purchase_location: 'FabIndia',
+    major_outfit_source: 'FabIndia',
     created_at: new Date(Date.now() - 86400000 * 5).toISOString()
   },
   {
@@ -64,7 +64,7 @@ let mockProblems = [
     detected_language: 'hinglish', category: 'innerwear', issue_type: 'elastic',
     suggested_title: 'Quick elastic degradation in Innerwear', severity: 'medium', sentiment: 'frustrated',
     confidence: 0.88, vote_count: 176, status: 'open', user_edited: false,
-    purchase_location: 'Jockey Store',
+    major_outfit_source: 'Jockey Store',
     created_at: new Date(Date.now() - 86400000 * 6).toISOString()
   },
 ];

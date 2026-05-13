@@ -88,9 +88,9 @@ export default function AdminPage() {
   }
 
   function exportCSV() {
-    const headers = ['Title', 'Category', 'Severity', 'Votes', 'Status', 'Date'];
+    const headers = ['Title', 'Category', 'Severity', 'Votes', 'Status', 'Source', 'Date'];
     const rows = filtered.map(p => [
-      p.suggested_title, p.category, p.severity, p.vote_count, p.status, p.created_at
+      p.suggested_title, p.category, p.severity, p.vote_count, p.status, p.major_outfit_source || 'Unknown', p.created_at
     ]);
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -217,6 +217,7 @@ export default function AdminPage() {
                         <th>Category</th>
                         <th>Priority</th>
                         <th>Impact</th>
+                        <th>Source</th>
                         <th>Status</th>
                         <th>Detected</th>
                       </tr>
@@ -240,6 +241,9 @@ export default function AdminPage() {
                           </td>
                           <td className={styles.voteCount}>
                             {p.vote_count} <span className={styles.unit}>votes</span>
+                          </td>
+                          <td className={styles.sourceCell}>
+                            {p.major_outfit_source || <span className={styles.muted}>Unknown</span>}
                           </td>
                           <td>
                             <select 

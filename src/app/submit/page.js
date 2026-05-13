@@ -21,7 +21,7 @@ export default function SubmitPage() {
   const [state, setState] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [loading, setLoading] = useState(false);
-  const [purchaseLocation, setPurchaseLocation] = useState('');
+  const [majorOutfitSource, setMajorOutfitSource] = useState('');
   const [step, setStep] = useState('input'); // input | confirm | success
   const [classification, setClassification] = useState(null);
   const [error, setError] = useState('');
@@ -74,7 +74,7 @@ export default function SubmitPage() {
           user_edited: false,
           city: city.trim(),
           state: state.trim(),
-          purchase_location: purchaseLocation.trim(),
+          major_outfit_source: majorOutfitSource.trim(),
         })
       });
       if (res.ok) setStep('success');
@@ -247,8 +247,8 @@ export default function SubmitPage() {
                 className="textarea" 
                 style={{ minHeight: '50px', padding: '0.75rem 1rem' }} 
                 placeholder="Where do you majorly buy your outfits? (e.g. Zara, local market, Myntra)" 
-                value={purchaseLocation} 
-                onChange={e => setPurchaseLocation(e.target.value)} 
+                value={majorOutfitSource} 
+                onChange={e => setMajorOutfitSource(e.target.value)} 
               />
             </div>
 

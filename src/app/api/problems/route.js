@@ -15,7 +15,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { original_text, translated_text, detected_language, category, issue_type, suggested_title, severity, sentiment, confidence, user_edited, city, state, purchase_location } = body;
+    const { original_text, translated_text, detected_language, category, issue_type, suggested_title, severity, sentiment, confidence, user_edited, city, state, major_outfit_source } = body;
 
     if (!original_text || !category) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -24,7 +24,7 @@ export async function POST(request) {
     const { data, error } = await db.createProblem({
       original_text, translated_text, detected_language, category, issue_type,
       suggested_title, severity, sentiment, confidence: parseFloat(confidence) || 0,
-      user_edited: !!user_edited, city, state, purchase_location
+      user_edited: !!user_edited, city, state, major_outfit_source
     });
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
