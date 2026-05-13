@@ -4,7 +4,7 @@ import { db } from '@/lib/supabase';
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { type, message, screenshot, page, userAgent, timestamp } = body;
+    const { type, message, screenshot, page, userAgent, timestamp, purchaseLocation } = body;
 
     if (!type || !message) {
       return NextResponse.json({ error: 'Type and message are required.' }, { status: 400 });
@@ -16,6 +16,7 @@ export async function POST(request) {
       screenshot: screenshot || null,
       page: page || '/',
       user_agent: userAgent || '',
+      purchase_location: purchaseLocation || '',
       created_at: timestamp || new Date().toISOString(),
     });
 

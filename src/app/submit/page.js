@@ -21,6 +21,7 @@ export default function SubmitPage() {
   const [state, setState] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [loading, setLoading] = useState(false);
+  const [purchaseLocation, setPurchaseLocation] = useState('');
   const [step, setStep] = useState('input'); // input | confirm | success
   const [classification, setClassification] = useState(null);
   const [error, setError] = useState('');
@@ -73,6 +74,7 @@ export default function SubmitPage() {
           user_edited: false,
           city: city.trim(),
           state: state.trim(),
+          purchase_location: purchaseLocation.trim(),
         })
       });
       if (res.ok) setStep('success');
@@ -237,6 +239,17 @@ export default function SubmitPage() {
             <div className={styles.locationWrap} style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
               <input type="text" className="textarea" style={{ minHeight: '50px', padding: '0.75rem 1rem' }} placeholder="City (Required)" value={city} onChange={e => setCity(e.target.value)} required />
               <input type="text" className="textarea" style={{ minHeight: '50px', padding: '0.75rem 1rem' }} placeholder="State (Required)" value={state} onChange={e => setState(e.target.value)} required />
+            </div>
+
+            <div className={styles.field} style={{ marginTop: '1rem' }}>
+              <input 
+                type="text" 
+                className="textarea" 
+                style={{ minHeight: '50px', padding: '0.75rem 1rem' }} 
+                placeholder="Where do you majorly buy your outfits? (e.g. Zara, local market, Myntra)" 
+                value={purchaseLocation} 
+                onChange={e => setPurchaseLocation(e.target.value)} 
+              />
             </div>
 
             <div className={styles.categoryPicks}>

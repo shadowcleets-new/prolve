@@ -46,31 +46,42 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Set up Row Level Security (RLS)
--- For MVP, we will allow anonymous reads and inserts since we don't have user accounts yet.
 ALTER TABLE public.problems ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.votes ENABLE ROW LEVEL SECURITY;
 
--- Allow anonymous read access
-CREATE POLICY "Allow public read access on problems"
-    ON public.problems FOR SELECT USING (true);
+-- 1. PROBLEMS Policies
+CREATE POLICY "Enable read access for all users" 
+ON public.problems FOR SELECT 
+TO public 
+USING (true);
 
-CREATE POLICY "Allow public read access on votes"
-    ON public.votes FOR SELECT USING (true);
+CREATE POLICY "Enable insert for public submissions" 
+ON public.problems FOR INSERT 
+TO public 
+WITH CHECK (vote_count = 0 AND status = 'open');
 
--- Allow anonymous insert access
-CREATE POLICY "Allow anonymous insert on problems"
-    ON public.problems FOR INSERT WITH CHECK (true);
+CREATE POLICY "Enable all access for admins" 
+ON public.problems FOR ALL 
+TO authenticated 
+USING (true) 
+WITH CHECK (true);
 
-CREATE POLICY "Allow anonymous insert on votes"
-    ON public.votes FOR INSERT WITH CHECK (true);
+-- 2. VOTES Policies
+CREATE POLICY "Enable read access for votes" 
+ON public.votes FOR SELECT 
+TO public 
+USING (true);
 
--- Allow updates to status by anyone for now (MVP Admin)
-CREATE POLICY "Allow anonymous update on problems"
-    ON public.problems FOR UPDATE USING (true);
+CREATE POLICY "Enable insert for public voting" 
+ON public.votes FOR INSERT 
+TO public 
+WITH CHECK (true);
 
--- Allow anonymous delete access (for admin clear operation)
-CREATE POLICY "Allow anonymous delete on problems"
-    ON public.problems FOR DELETE USING (true);
+CREATE POLICY "Enable admin management for votes" 
+ON public.votes FOR ALL 
+TO authenticated 
+USING (true) 
+WITH CHECK (true);
 
 -- ============================
 -- Feedback / Support Table
@@ -87,8 +98,13 @@ CREATE TABLE public.feedback (
 
 ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Allow public insert on feedback"
-    ON public.feedback FOR INSERT WITH CHECK (true);
+CREATE POLICY "Enable insert for public feedback" 
+ON public.feedback FOR INSERT 
+TO public 
+WITH CHECK (true);
 
-CREATE POLICY "Allow public read on feedback"
-    ON public.feedback FOR SELECT USING (true);
+CREATE POLICY "Enable admin read access for feedback" 
+ON public.feedback FOR SELECT 
+TO authenticated 
+USING (true);
+

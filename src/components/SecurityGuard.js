@@ -51,8 +51,8 @@ export default function SecurityGuard({ restrictCapture = true }) {
       e.preventDefault();
     };
 
-    // DevTools detection loop (debugger trap)
-    const devToolsTrap = setInterval(() => {
+    // DevTools detection loop (debugger trap) - only in production
+    const devToolsTrap = process.env.NODE_ENV !== 'development' ? setInterval(() => {
       const before = new Date().getTime();
       // eslint-disable-next-line no-debugger
       debugger;
@@ -61,7 +61,7 @@ export default function SecurityGuard({ restrictCapture = true }) {
         // DevTools is likely open and paused on the debugger
         document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#fff;font-family:sans-serif;">Security Violation Detected. Access Denied.</div>';
       }
-    }, 1000);
+    }, 1000) : null;
 
     // Add general listeners
     document.addEventListener('contextmenu', handleContextMenu);

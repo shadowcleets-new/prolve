@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
+import { createClient } from '@/utils/supabase/server';
 import { db } from '@/lib/supabase';
 
 export async function POST(req) {
   try {
-    const { password } = await req.json();
-
-    // Verify admin password
-    if (password !== process.env.NEXT_PUBLIC_ADMIN_PASSWORD) {
+    const supabase = await createClient();
+    
+    // Verify session
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

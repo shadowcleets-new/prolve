@@ -4,29 +4,47 @@ import Header from '@/components/Header';
 import { CATEGORIES, CATEGORY_LIST, SEVERITY_LEVELS } from '@/lib/categories';
 import { timeAgo } from '@/lib/utils';
 import styles from './page.module.css';
-
-const ADMIN_PASSWORD = 'prolve_admin'; // Simple hardcoded password for MVP
+import { createClient } from '@/utils/supabase/client';
+import { useRouter } from 'next/navigation';
 
 export default function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [passwordInput, setPasswordInput] = useState('');
   const [problems, setProblems] = useState([]);
+  const [feedback, setFeedback] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('problems'); // 'problems' | 'feedback'
   const [filter, setFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const supabase = createClient();
+  const router = useRouter();
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error('Error logging out:', error.message);
+    } else {
+      router.push('/admin/login');
+      router.refresh();
+    }
+  }
 
   useEffect(() => {
-    if (!isAuthenticated) return;
     async function load() {
+      setLoading(true);
       try {
-        const res = await fetch('/api/problems?limit=200&sort=votes');
-        const data = await res.json();
-        setProblems(data.problems || []);
+        if (activeTab === 'problems') {
+          const res = await fetch('/api/problems?limit=200&sort=votes');
+          const data = await res.json();
+          setProblems(data.problems || []);
+        } else {
+          const res = await fetch('/api/admin/feedback');
+          const data = await res.json();
+          setFeedback(data.feedback || []);
+        }
       } catch (err) { console.error(err); }
       setLoading(false);
     }
     load();
-  }, []);
+  }, [activeTab]);
 
   function getPriorityScore(p) {
     const severityWeight = SEVERITY_LEVELS[p.severity]?.weight || 1;
@@ -60,7 +78,6 @@ export default function AdminPage() {
       });
     } catch (err) {
       console.error('Failed to update status', err);
-      // Revert on failure (could add a toast notification here)
     }
   }
 
@@ -80,39 +97,26 @@ export default function AdminPage() {
     a.click(); URL.revokeObjectURL(url);
   }
 
-  function handleLogin(e) {
-    e.preventDefault();
-    if (passwordInput === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-    } else {
-      alert('Incorrect password');
-      setPasswordInput('');
+  async function handleClearData() {
+    if (!confirm('Are you sure you want to delete ALL problem data? This action cannot be undone.')) return;
+    
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (res.ok) {
+        alert('Data cleared successfully');
+        setProblems([]);
+      } else {
+        const err = await res.json();
+        alert('Error clearing data: ' + err.error);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
     }
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <>
-        <Header />
-        <main className={styles.page} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' }}>
-          <div className="surface-card" style={{ maxWidth: 400, width: '100%', padding: '2rem', textAlign: 'center' }}>
-            <h2 style={{ marginBottom: '1rem', color: 'var(--text-primary)' }}>Admin Access</h2>
-            <p style={{ marginBottom: '2rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Enter password to view manufacturing intelligence.</p>
-            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <input
-                type="password"
-                className="input"
-                placeholder="Password..."
-                value={passwordInput}
-                onChange={e => setPasswordInput(e.target.value)}
-                autoFocus
-              />
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Access Dashboard</button>
-            </form>
-          </div>
-        </main>
-      </>
-    );
+    setLoading(false);
   }
 
   return (
@@ -128,33 +132,19 @@ export default function AdminPage() {
             <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
               <button 
                 className="btn btn-ghost btn-sm" 
-                onClick={async () => {
-                  if (confirm('Are you sure you want to delete ALL problem data? This action cannot be undone.')) {
-                    setLoading(true);
-                    try {
-                      const res = await fetch('/api/admin/clear', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ password: ADMIN_PASSWORD })
-                      });
-                      if (res.ok) {
-                        alert('Data cleared successfully');
-                        setProblems([]);
-                      } else {
-                        const err = await res.json();
-                        alert('Error clearing data: ' + err.error);
-                      }
-                    } catch (err) {
-                      alert('Error: ' + err.message);
-                    }
-                    setLoading(false);
-                  }
-                }}
+                onClick={handleClearData}
                 style={{ color: 'var(--text-error, #f87171)' }}
               >
                 🗑️ Clear Data
               </button>
               <button className="btn btn-ghost btn-sm" onClick={exportCSV}>📥 Export CSV</button>
+              <button 
+                className="btn btn-ghost btn-sm" 
+                onClick={handleLogout}
+                style={{ color: 'var(--text-secondary)', border: '1px solid rgba(255,255,255,0.1)' }}
+              >
+                Logout 🚪
+              </button>
             </div>
           </div>
 
@@ -182,7 +172,25 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {/* Category Distribution */}
+          {/* Tabs */}
+          <div className={styles.tabs}>
+            <button 
+              className={`${styles.tab} ${activeTab === 'problems' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('problems')}
+            >
+              📊 Problems
+            </button>
+            <button 
+              className={`${styles.tab} ${activeTab === 'feedback' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('feedback')}
+            >
+              💬 User Feedback
+            </button>
+          </div>
+
+          {activeTab === 'problems' ? (
+            <>
+              {/* Category Distribution */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Category Distribution</h2>
             <div className={styles.distGrid}>
@@ -224,54 +232,104 @@ export default function AdminPage() {
           </div>
 
           {/* Priority Table */}
-          {loading ? (
-            <div className={styles.loadingState}>{[1,2,3].map(i => <div key={i} className="shimmer" style={{ height: 60, borderRadius: 12 }} />)}</div>
-          ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Priority</th>
-                    <th>Problem</th>
-                    <th>Category</th>
-                    <th>Severity</th>
-                    <th>Votes</th>
-                    <th>Lang</th>
-                    <th>Status</th>
-                    <th>Date</th>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Signal Title</th>
+                  <th>Category</th>
+                  <th>Severity</th>
+                  <th>Source</th>
+                  <th>Votes</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(p => (
+                  <tr key={p.id} className={styles.tableRow}>
+                    <td>
+                      <div className={styles.titleCell}>
+                        <span className={styles.problemTitle}>{p.suggested_title}</span>
+                        <span className={styles.originalSnippet}>{p.original_text.substring(0, 60)}...</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="badge">
+                        {CATEGORY_LIST.find(c => c.id === p.category)?.marker} {CATEGORY_LIST.find(c => c.id === p.category)?.label}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge ${styles[`severity_${p.severity}`]}`}>
+                        {p.severity}
+                      </span>
+                    </td>
+                    <td>{p.purchase_location || <span style={{ color: 'var(--text-tertiary)' }}>Unknown</span>}</td>
+                    <td className={styles.voteCell}>{p.vote_count}</td>
+                    <td>
+                      <select 
+                        className={styles.statusSelect}
+                        value={p.status}
+                        onChange={(e) => updateStatus(p.id, e.target.value)}
+                      >
+                        <option value="open">Open</option>
+                        <option value="noted">Noted</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="solved">Solved</option>
+                      </select>
+                    </td>
+                    <td className={styles.dateCell}>{timeAgo(p.created_at)}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((p, i) => {
-                    const cat = CATEGORIES[p.category];
-                    const score = getPriorityScore(p);
-                    return (
-                      <tr key={p.id} className={styles.tableRow}>
-                        <td><span className={styles.priority}>#{i + 1}</span><span className={styles.priorityScore}>{score}</span></td>
-                        <td className={styles.problemCell}>
-                          <span className={styles.problemTitle}>{p.suggested_title || p.translated_text}</span>
-                          <span className={styles.problemIssue}>{cat?.issues[p.issue_type] || p.issue_type}</span>
-                        </td>
-                        <td><span className="badge badge-primary">{cat?.emoji} {cat?.label}</span></td>
-                        <td><span className={`badge ${p.severity === 'high' ? 'badge-accent' : p.severity === 'medium' ? 'badge-success' : ''}`}>{p.severity}</span></td>
-                        <td className={styles.votesCell}>▲ {p.vote_count}</td>
-                        <td><span className={styles.langBadge}>{p.detected_language}</span></td>
-                        <td>
-                          <select className={styles.statusSelect} value={p.status} onChange={e => updateStatus(p.id, e.target.value)}>
-                            <option value="open">Open</option>
-                            <option value="noted">Noted</option>
-                            <option value="in_progress">In Progress</option>
-                            <option value="solved">Solved</option>
-                          </select>
-                        </td>
-                        <td className={styles.dateCell}>{timeAgo(p.created_at)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Feedback View */}
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Message</th>
+                  <th>Source</th>
+                  <th>Page</th>
+                  <th>Screenshot</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {feedback.map(f => (
+                  <tr key={f.id} className={styles.tableRow}>
+                    <td>
+                      <span className="badge" style={{ 
+                        background: f.type === 'bug' ? 'rgba(239, 68, 68, 0.1)' : f.type === 'suggestion' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(59, 130, 246, 0.1)',
+                        color: f.type === 'bug' ? '#EF4444' : f.type === 'suggestion' ? '#F59E0B' : '#3B82F6',
+                        borderColor: f.type === 'bug' ? 'rgba(239, 68, 68, 0.2)' : f.type === 'suggestion' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(59, 130, 246, 0.2)'
+                      }}>
+                        {f.type}
+                      </span>
+                    </td>
+                    <td style={{ maxWidth: 300 }}>{f.message}</td>
+                    <td>{f.purchase_location || <span style={{ color: 'var(--text-tertiary)' }}>N/A</span>}</td>
+                    <td className={styles.dateCell}>{f.page}</td>
+                    <td>
+                      {f.screenshot ? (
+                        <img src={f.screenshot} className={styles.feedbackImg} alt="Feedback" />
+                      ) : (
+                        <span style={{ color: 'var(--text-tertiary)' }}>None</span>
+                      )}
+                    </td>
+                    <td className={styles.dateCell}>{timeAgo(f.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
         </div>
       </main>
     </>

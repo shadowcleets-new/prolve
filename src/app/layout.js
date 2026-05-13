@@ -15,6 +15,7 @@ import { headers } from 'next/headers';
 import Footer from '@/components/Footer';
 import SecurityGuard from '@/components/SecurityGuard';
 import SupportWidget from '@/components/SupportWidget';
+import { Analytics } from "@vercel/analytics/next"
 
 export default async function RootLayout({ children }) {
   const headersList = await headers();
@@ -32,6 +33,7 @@ export default async function RootLayout({ children }) {
           <Footer />
         </div>
         <SupportWidget />
+        <Analytics />
       </body>
     </html>
   );
