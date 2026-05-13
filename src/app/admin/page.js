@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import { CATEGORIES, CATEGORY_LIST, SEVERITY_LEVELS } from '@/lib/categories';
-import { timeAgo } from '@/lib/utils';
+import { timeAgo, formatNumber } from '@/lib/utils';
 import styles from './page.module.css';
 import { createClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
@@ -120,14 +120,17 @@ export default function AdminPage() {
   }
 
   return (
-    <>
+    <div className="dark">
       <Header />
       <main className={styles.page}>
         <div className="container">
           <div className={styles.adminHeader}>
             <div>
               <h1 className={styles.title}>
-                <span>🏭</span> Manufacturing Intelligence
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.titleIcon}>
+                  <path d="M2 20h20"/><path d="M5 20V8l7-4 7 4v12"/><path d="M9 20v-4h6v4"/>
+                </svg>
+                Manufacturing Intelligence
               </h1>
               <p className={styles.subtitle}>Aggregated manufacturing signals from user problems and apparel feedback.</p>
             </div>
@@ -135,7 +138,7 @@ export default function AdminPage() {
               <button 
                 className="btn btn-ghost btn-sm" 
                 onClick={handleClearData}
-                style={{ color: 'var(--text-error, #f87171)', borderColor: 'rgba(248, 113, 113, 0.2)' }}
+                style={{ color: '#f87171', borderColor: 'rgba(248, 113, 113, 0.2)' }}
               >
                 Clear Data
               </button>
@@ -153,7 +156,9 @@ export default function AdminPage() {
           <div className={styles.statsRow}>
             <div className={styles.statCard}>
               <div className={styles.statIconWrap}>
-                <span className={styles.statEmoji}>📋</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
               </div>
               <span className={styles.statNumber}>{totalProblems}</span>
               <span className={styles.statLabel}>Total Problems</span>
@@ -163,7 +168,9 @@ export default function AdminPage() {
             </div>
             <div className={styles.statCard}>
               <div className={styles.statIconWrap}>
-                <span className={styles.statEmoji}>👍</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>
+                </svg>
               </div>
               <span className={styles.statNumber}>{formatNumber(totalVotes)}</span>
               <span className={styles.statLabel}>Total Votes</span>
@@ -173,7 +180,9 @@ export default function AdminPage() {
             </div>
             <div className={styles.statCard}>
               <div className={styles.statIconWrap}>
-                <span className={styles.statEmoji}>🔴</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
               </div>
               <span className={styles.statNumber}>{highSeverity}</span>
               <span className={styles.statLabel}>High Severity</span>
@@ -183,7 +192,9 @@ export default function AdminPage() {
             </div>
             <div className={styles.statCard}>
               <div className={styles.statIconWrap}>
-                <span className={styles.statEmoji}>🤖</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>
+                </svg>
               </div>
               <span className={styles.statNumber}>{avgConfidence}%</span>
               <span className={styles.statLabel}>AI Confidence</span>
@@ -355,6 +366,6 @@ export default function AdminPage() {
       )}
         </div>
       </main>
-    </>
+    </div>
   );
 }
