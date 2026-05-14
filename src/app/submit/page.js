@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Header from '@/components/Header';
 import { CATEGORY_LIST, CATEGORIES } from '@/lib/categories';
 import styles from './page.module.css';
 
@@ -92,7 +91,6 @@ export default function SubmitPage() {
   if (step === 'success') {
     return (
       <>
-        <Header />
         <main className={styles.page}>
           <div className={`container ${styles.successContainer}`}>
             <div className={`surface-card ${styles.successCard}`}>
@@ -114,7 +112,6 @@ export default function SubmitPage() {
     const catData = CATEGORIES[classification.category];
     return (
       <>
-        <Header />
         <main className={styles.page}>
           <div className={`container ${styles.confirmContainer}`}>
             <h2 className={styles.confirmTitle}>Data Verification</h2>
@@ -212,7 +209,6 @@ export default function SubmitPage() {
   // Input step
   return (
     <>
-      <Header />
       <main className={styles.page}>
         <div className={`container ${styles.inputContainer}`}>
           <h1 className={`animate-fade-in ${styles.title}`}>

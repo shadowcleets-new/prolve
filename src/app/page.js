@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import Header from '@/components/Header';
 import { CATEGORY_LIST } from '@/lib/categories';
 import styles from './page.module.css';
 
@@ -26,9 +25,7 @@ export default function HomePage() {
   const topCategories = CATEGORY_LIST.slice(0, 3);
 
   return (
-    <>
-      <Header />
-      <main>
+    <main>
         {/* Hero Section */}
         <section className={styles.hero}>
           <div className={`container ${styles.heroInner}`}>
@@ -150,7 +147,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* CTA Footer */}
+        {/* CTA Section */}
         <section className={`section ${styles.ctaSection}`}>
           <div className="container" style={{ textAlign: 'center' }}>
             <h2 className={styles.ctaTitle}>
@@ -164,27 +161,6 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
-
-        {/* Footer */}
-        <footer className={styles.footer}>
-          <div className="container">
-            <div className={styles.footerInner}>
-              <span className={styles.footerLogo}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="24" height="24" rx="6" fill="var(--text-primary)" />
-                  <path d="M8 7h4.5c2 0 3.5 1.5 3.5 3.5S14.5 14 12.5 14H8V7z" stroke="var(--bg-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M8 14v4" stroke="var(--bg-primary)" strokeWidth="2" strokeLinecap="round"/>
-                </svg>
-                Prolve
-              </span>
-              <span className={styles.footerText}>Problems are products waiting to be born.</span>
-              <div className={styles.footerLinks}>
-                <Link href="/dashboard">Dashboard</Link>
-                <Link href="/admin">Admin</Link>
-              </div>
-            </div>
-          </div>
-        </footer>
       </main>
     </>
   );

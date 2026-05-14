@@ -5,13 +5,17 @@ export async function GET(request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   // if "next" is in search params, use it as the redirection URL
-  const next = searchParams.get('next') ?? '/admin'
+  const next = searchParams.get('next')
+  // Validate "next" to prevent open redirects
+  let validatedNext = '/admin'
+  if (next && next.startsWith('/') && !next.startsWith('//')) {
+    validatedNext = next
+  }
 
   console.log('Auth Callback Debug:', {
     code: code ? 'PRESENT' : 'MISSING',
-    next,
-    origin,
-    fullUrl: request.url
+    next: validatedNext,
+    origin
   })
 
   if (code) {
@@ -20,7 +24,7 @@ export async function GET(request) {
     
     if (!error) {
       // Ensure we redirect to the correct origin and path
-      const redirectUrl = new URL(next, origin).toString()
+      const redirectUrl = new URL(validatedNext, origin).toString()
       console.log('Auth Exchange Successful. Redirecting to:', redirectUrl)
       
       // Use a fresh response to ensure cookies are set

@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /admin/login
+Disallow: /auth/callback
+Disallow: /api/admin/
+
+Sitemap: https://prolve.vercel.app/sitemap.xml

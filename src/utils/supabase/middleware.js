@@ -32,8 +32,11 @@ export async function updateSession(request) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (request.nextUrl.pathname.startsWith('/admin')) {
-    console.log('Admin Path Middleware Check:', {
+  const protectedPaths = ['/admin', '/dashboard'];
+  const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path));
+
+  if (isProtectedPath) {
+    console.log('Protected Path Middleware Check:', {
       path: request.nextUrl.pathname,
       hasUser: !!user,
       userId: user?.id
@@ -42,11 +45,10 @@ export async function updateSession(request) {
 
   if (
     !user &&
-    request.nextUrl.pathname.startsWith('/admin') &&
+    isProtectedPath &&
     request.nextUrl.pathname !== '/admin/login'
   ) {
-    console.log('Unauthorized Admin Access - Redirecting to Login')
-    // no user, potentially respond by redirecting the user to the login page
+    console.log('Unauthorized Access - Redirecting to Login')
     const url = request.nextUrl.clone()
     url.pathname = '/admin/login'
     return NextResponse.redirect(url)

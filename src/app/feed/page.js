@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Header from '@/components/Header';
 import { CATEGORY_LIST, CATEGORIES } from '@/lib/categories';
 import { timeAgo, formatNumber, getVoterCookie } from '@/lib/utils';
 import styles from './page.module.css';
@@ -133,19 +132,16 @@ function FeedContent() {
 
 export default function FeedPage() {
   return (
-    <>
-      <Header />
-      <main className={styles.page}>
-        <Suspense fallback={
-          <div className="container">
-            <div className={styles.loadingGrid}>
-              {[1,2,3,4].map(i => <div key={i} className={`shimmer ${styles.skeleton}`} />)}
-            </div>
+    <main className={styles.page}>
+      <Suspense fallback={
+        <div className="container">
+          <div className={styles.loadingGrid}>
+            {[1,2,3,4].map(i => <div key={i} className={`shimmer ${styles.skeleton}`} />)}
           </div>
-        }>
-          <FeedContent />
-        </Suspense>
-      </main>
-    </>
+        </div>
+      }>
+        <FeedContent />
+      </Suspense>
+    </main>
   );
 }
