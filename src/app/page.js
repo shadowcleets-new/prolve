@@ -22,10 +22,29 @@ function AnimatedCounter({ target, duration = 2000, suffix = '' }) {
 }
 
 export default function HomePage() {
+  const [stats, setStats] = useState({ totalProblems: 0, totalVotes: 0, categories: 0 });
   const topCategories = CATEGORY_LIST.slice(0, 3);
 
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await fetch('/api/stats');
+        const data = await res.json();
+        if (data && !data.error) {
+          setStats(data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch stats:', err);
+      }
+    };
+
+    fetchStats();
+    const interval = setInterval(fetchStats, 30000); // Refresh every 30s
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <main>
+    <main style={{ flex: 1 }}>
         {/* Hero Section */}
         <section className={styles.hero}>
           <div className={`container ${styles.heroInner}`}>
@@ -43,7 +62,7 @@ export default function HomePage() {
               </p>
               <div className={`animate-fade-in delay-3 ${styles.heroCtas}`}>
                 <Link href="/submit" className="btn btn-primary btn-lg">
-                  Share a Problem
+                   Share a Problem
                 </Link>
                 <Link href="/feed" className="btn btn-ghost btn-lg">
                   Browse Insights
@@ -54,17 +73,17 @@ export default function HomePage() {
             {/* Floating Stats */}
             <div className={`animate-fade-in delay-4 ${styles.statsBar}`}>
               <div className={styles.stat}>
-                <span className={styles.statNumber}><AnimatedCounter target={1866} /></span>
+                <span className={styles.statNumber}><AnimatedCounter target={stats.totalProblems} /></span>
                 <span className={styles.statLabel}>problems shared</span>
               </div>
               <div className={styles.statDivider} />
               <div className={styles.stat}>
-                <span className={styles.statNumber}><AnimatedCounter target={12400} /></span>
+                <span className={styles.statNumber}><AnimatedCounter target={stats.totalVotes} /></span>
                 <span className={styles.statLabel}>validations</span>
               </div>
               <div className={styles.statDivider} />
               <div className={styles.stat}>
-                <span className={styles.statNumber}><AnimatedCounter target={6} /></span>
+                <span className={styles.statNumber}><AnimatedCounter target={stats.categories} /></span>
                 <span className={styles.statLabel}>data clusters</span>
               </div>
             </div>
@@ -133,8 +152,6 @@ export default function HomePage() {
               {[
                 { text: '100% Anonymous' },
                 { text: '60 Second Flow' },
-                { text: 'Multilingual AI' },
-                { text: 'Voice Supported' },
                 { text: 'Zero Login Required' },
                 { text: 'Data Privacy First' },
               ].map((t, i) => (

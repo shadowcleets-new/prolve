@@ -1,7 +1,7 @@
 User-agent: *
-Disallow: /admin
+Disallow: /mira
 Disallow: /dashboard
-Disallow: /admin/login
+Disallow: /mira/login
 Disallow: /auth/callback
 Disallow: /api/admin/
 

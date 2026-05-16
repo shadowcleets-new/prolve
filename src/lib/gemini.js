@@ -6,20 +6,26 @@ const isMock = !GEMINI_API_KEY || GEMINI_API_KEY.includes('your-');
 const SYSTEM_PROMPT = `You are a high-precision data extraction engine for Prolve, an intelligence platform processing women's apparel signals in India.
 Your objective is to analyze user-submitted signals (which may be in English, Hindi, Hinglish, or other Indian languages) and classify the apparel defect with high accuracy.
 
-PRODUCT CATEGORIES: Kurtis, Salwar Kameez, Jeans, T-Shirts, Innerwear, Activewear
+PRODUCT CATEGORIES: Kurtis & Tunics, Salwar Kameez Sets, Jeans & Denims, Western Tops & Shirts, Trousers & Skirts, Western Dresses, Activewear & Gym, Ethnic Fusion/Indo-Western, Maternity Wear, Lingerie & Shapewear, Sleep & Loungewear, Winterwear & Knits
 ISSUE TYPES PER CATEGORY:
-- Kurtis: fit, fabric, utility, durability, design, sizing, pricing, comfort
-- Salwar Kameez: fit, fabric, stitching, dupatta, design, durability, sizing, pricing
-- Jeans: fit, fabric, fading, stretch, pockets, waist, length, pricing
-- T-Shirts: fit, fabric, shrinkage, neckline, print, transparency, pricing
-- Innerwear: fit, fabric, comfort, elastic, durability, sizing, availability, pricing
-- Activewear: fit, fabric, moisture, support, transparency, pockets, durability, pricing
+- Kurtis: fit, fabric, utility, durability, design, sizing, pricing, comfort, bleeding, shrinkage, buttons
+- Salwar Kameez: fit, fabric, stitching, dupatta, design, durability, sizing, pricing, transparency, embroidery
+- Jeans: fit, fabric, fading, stretch, pockets, waist, length, pricing, hardware, thigh_wear
+- Western Tops: fit, transparency, length, buttons, fabric, neckline, sleeves, wrinkling
+- Bottomwear: waist, length, pockets, pilling, transparency, zipper, lining, fit
+- Dresses: length, zipper, lining, transparency, armhole, straps, neckline, fabric, creasing, sizing
+- Activewear: fit, fabric, moisture, support, transparency, pockets, durability, pricing, elastic
+- Ethnic Fusion: fit, fabric, attachment, weight, comfort, versatility, pricing
+- Maternity: belly, nursing, stretch, growth, seams, breathability, style, fit
+- Lingerie: straps, wire, support, elastic, visibility, breathability, hooks, sizing
+- Sleepwear: softness, waistband, seams, breathability, shrinkage, durability, transparency, pockets
+- Winterwear: pilling, itchiness, shape, warmth, hardware, shrinkage, weight, bulk
 
 Respond ONLY with a valid JSON object (no markdown, no code fences):
 {
   "detectedLanguage": "english|hindi|hinglish|bengali|tamil|telugu|other",
   "translatedText": "Precise English translation of the signal",
-  "category": "one of: kurtis, salwar_kameez, jeans, tshirts, innerwear, activewear",
+  "category": "one of: kurtis, salwar_kameez, jeans, western_tops, bottomwear, dresses, activewear, ethnic_fusion, maternity, lingerie, sleepwear, winterwear",
   "issueType": "one of the issue types for the detected category",
   "severity": "high|medium|low",
   "sentiment": "frustrated|angry|disappointed|annoyed|neutral|constructive",
@@ -69,27 +75,33 @@ function detectLanguage(text) {
 // Issue keyword groups for smarter mapping
 const ISSUE_KEYWORDS = {
   durability: ['toot', 'tooti', 'break', 'broken', 'tear', 'torn', 'kharab', 'phata', 'phati', 'fatt', 'fatti', 'khul', 'khulti', 'khulta', 'damage', 'last', 'month', 'mahine', 'week', 'din', 'quality'],
-  elastic: ['elastic', 'loose', 'dhila', 'dhili', 'band', 'strap', 'hook'],
-  fit: ['fit', 'fitting', 'tight', 'chhota', 'bada', 'badi', 'size', 'loose fit', 'baggy'],
-  fabric: ['fabric', 'kapda', 'material', 'cloth', 'rough', 'scratchy', 'irritation', 'skin', 'chiffon', 'silk', 'cotton', 'polyester', 'georgette', 'crepe'],
+  elastic: ['elastic', 'loose', 'dhila', 'dhili', 'band', 'strap', 'hook', 'waistband'],
+  fit: ['fit', 'fitting', 'tight', 'chhota', 'bada', 'badi', 'size', 'loose fit', 'baggy', 'shoulder', 'bust', 'hip', 'thigh', 'armhole'],
+  fabric: ['fabric', 'kapda', 'material', 'cloth', 'rough', 'scratchy', 'irritation', 'skin', 'chiffon', 'silk', 'cotton', 'polyester', 'georgette', 'crepe', 'feel'],
   fading: ['fade', 'fading', 'color', 'colour', 'rang', 'dhul', 'wash'],
   shrinkage: ['shrink', 'shrinkage', 'sikud', 'chhota ho', 'small after wash'],
   utility: ['pocket', 'pockets', 'rakhein', 'rakho', 'utility', 'functional'],
   stitching: ['stitch', 'stitching', 'silai', 'seam', 'sewing', 'khul'],
-  support: ['support', 'sahara', 'hold', 'bounce', 'uncomfortable'],
-  comfort: ['comfort', 'aaram', 'uncomfortable', 'irritation', 'chubh', 'khujli'],
-  sizing: ['sizing', 'size chart', 'inconsistent', 'alag alag', 'different'],
-  transparency: ['transparent', 'see through', 'dikhta', 'dikhti', 'thin'],
+  support: ['support', 'sahara', 'hold', 'bounce', 'uncomfortable', 'belly'],
+  comfort: ['comfort', 'aaram', 'uncomfortable', 'irritation', 'chubh', 'khujli', 'softness', 'itchy'],
+  sizing: ['sizing', 'size chart', 'inconsistent', 'alag alag', 'different', 'confusion'],
+  transparency: ['transparent', 'see through', 'dikhta', 'dikhti', 'thin', 'squat-proof'],
   pricing: ['price', 'expensive', 'mehenga', 'mehengi', 'cost', 'paisa', 'value'],
   pockets: ['pocket', 'pockets', 'rakhein', 'rakho'],
-  moisture: ['sweat', 'paseena', 'moisture', 'wet', 'geela'],
+  moisture: ['sweat', 'paseena', 'moisture', 'wet', 'geela', 'breathability'],
   neckline: ['neck', 'neckline', 'collar', 'gala'],
-  print: ['print', 'design', 'pattern', 'dhul', 'uttar'],
-  waist: ['waist', 'kamar', 'belt', 'button'],
+  print: ['print', 'design', 'pattern', 'dhul', 'uttar', 'embroidery'],
+  waist: ['waist', 'kamar', 'belt', 'button', 'waistband'],
   length: ['length', 'lambi', 'chhoti', 'short', 'long', 'lambai'],
-  stretch: ['stretch', 'shape', 'baggy', 'knee'],
+  stretch: ['stretch', 'shape', 'baggy', 'knee', 'retention'],
   dupatta: ['dupatta', 'dupatte', 'chunni', 'odhni'],
   availability: ['available', 'milta', 'milti', 'stock', 'out of stock'],
+  bleeding: ['bleeding', 'color bleed', 'rang nikal', 'color mix'],
+  buttons: ['button', 'buttons', 'fastener', 'clasp', 'hook', 'zipper', 'zip'],
+  pilling: ['pilling', 'fuzz', 'fuzzing', 'bobbling', 'pilling'],
+  wrinkling: ['wrinkle', 'wrinkling', 'crease', 'creasing'],
+  warmth: ['warmth', 'winter', 'thand', 'cold', 'sweater', 'jacket'],
+  nursing: ['nursing', 'breastfeed', 'feed', 'access'],
 };
 
 // Mock translation map for common Hinglish phrases
@@ -109,15 +121,22 @@ function mockClassify(text) {
   let category = 'kurtis', issueType = 'other', severity = 'medium';
 
   // --- Category detection ---
-  if (lower.includes('jean')) { category = 'jeans'; issueType = 'fit'; }
-  else if (lower.includes('kurti') || lower.includes('kurta')) { category = 'kurtis'; issueType = 'utility'; }
-  else if (lower.includes('salwar') || lower.includes('kameez') || lower.includes('suit') || lower.includes('dupatta') || lower.includes('dupatte') || lower.includes('chunni')) { category = 'salwar_kameez'; issueType = 'stitching'; }
-  else if (lower.includes('t-shirt') || lower.includes('tshirt') || lower.includes('tee ')) { category = 'tshirts'; issueType = 'shrinkage'; }
-  else if (lower.includes('inner') || lower.includes('bra') || lower.includes('underwear') || lower.includes('panty') || lower.includes('panties') || lower.includes('wiring')) { category = 'innerwear'; issueType = 'durability'; }
-  else if (lower.includes('active') || lower.includes('gym') || lower.includes('sport') || lower.includes('yoga') || lower.includes('legging')) { category = 'activewear'; issueType = 'support'; }
+  if (lower.includes('jean') || lower.includes('denim')) { category = 'jeans'; }
+  else if (lower.includes('kurti') || lower.includes('kurta')) { category = 'kurtis'; }
+  else if (lower.includes('salwar') || lower.includes('kameez') || lower.includes('suit') || lower.includes('dupatta')) { category = 'salwar_kameez'; }
+  else if (lower.includes('shirt') || lower.includes('top') || lower.includes('blouse')) { category = 'western_tops'; }
+  else if (lower.includes('trouser') || lower.includes('pant') || lower.includes('skirt') || lower.includes('legging') || lower.includes('palazzo')) { category = 'bottomwear'; }
+  else if (lower.includes('dress') || lower.includes('gown') || lower.includes('maxi')) { category = 'dresses'; }
+  else if (lower.includes('active') || lower.includes('gym') || lower.includes('sport') || lower.includes('yoga') || lower.includes('bra')) { 
+    if (lower.includes('bra') || lower.includes('underwear')) category = 'lingerie';
+    else category = 'activewear';
+  }
+  else if (lower.includes('fusion') || lower.includes('indo') || lower.includes('traditional')) { category = 'ethnic_fusion'; }
+  else if (lower.includes('maternity') || lower.includes('pregnant') || lower.includes('pregnancy') || lower.includes('nursing')) { category = 'maternity'; }
+  else if (lower.includes('sleep') || lower.includes('night') || lower.includes('lounge') || lower.includes('pyjama')) { category = 'sleepwear'; }
+  else if (lower.includes('winter') || lower.includes('sweater') || lower.includes('jacket') || lower.includes('knit') || lower.includes('wool')) { category = 'winterwear'; }
 
   // --- Issue type detection (overrides default) ---
-  // Check each keyword group and pick the best match
   let bestMatch = null;
   let bestScore = 0;
   for (const [issue, keywords] of Object.entries(ISSUE_KEYWORDS)) {
@@ -135,9 +154,8 @@ function mockClassify(text) {
   // --- Make sure issueType exists in the category ---
   const categoryData = CATEGORIES[category];
   if (categoryData && !categoryData.issues[issueType]) {
-    // Fall back to closest valid issue or 'other'
     const validIssues = Object.keys(categoryData.issues);
-    issueType = validIssues.includes('durability') ? 'durability' : validIssues[0] || 'other';
+    issueType = validIssues.includes('durability') ? 'durability' : (validIssues.includes('fit') ? 'fit' : validIssues[0] || 'other');
   }
 
   // --- Severity detection ---
@@ -152,23 +170,16 @@ function mockClassify(text) {
   const catLabel = categoryData?.label || category;
   let suggestedTitle = `Signal: ${issueLabel} in ${catLabel}`;
 
-  // Try to make summary more specific based on keywords
-  if (lower.includes('toot') || lower.includes('break') || lower.includes('broken') || lower.includes('fatt') || lower.includes('fatti')) suggestedTitle = `Structural Failure: Damage in ${catLabel}`;
+  if (lower.includes('toot') || lower.includes('break') || lower.includes('fatt')) suggestedTitle = `Structural Failure: Damage in ${catLabel}`;
   if (lower.includes('fade') || lower.includes('rang')) suggestedTitle = `Material Degradation: Color fading in ${catLabel}`;
   if (lower.includes('shrink') || lower.includes('sikud')) suggestedTitle = `Dimensional Instability: Shrinkage in ${catLabel}`;
-  if (lower.includes('pocket') || lower.includes('rakhein')) suggestedTitle = `Utility Deficit: Missing functional pockets in ${catLabel}`;
+  if (lower.includes('pocket')) suggestedTitle = `Utility Deficit: Missing functional pockets in ${catLabel}`;
   if (lower.includes('elastic') || lower.includes('dhila')) suggestedTitle = `Material Failure: Elastic deterioration in ${catLabel}`;
-  if (lower.includes('stitch') || lower.includes('silai') || lower.includes('khul')) suggestedTitle = `Construction Defect: Poor stitching in ${catLabel}`;
-  if (lower.includes('support')) suggestedTitle = `Ergonomic Defect: Inadequate support in ${catLabel}`;
-  if (lower.includes('transparent') || lower.includes('dikhta')) suggestedTitle = `Material Defect: High transparency in ${catLabel}`;
-  if (lower.includes('wiring')) suggestedTitle = `Structural Defect: Underwire failure in ${catLabel}`;
 
   // --- Generate mock translation for Hinglish ---
   let translatedText = text;
   if (detectedLanguage === 'hinglish') {
-    // Simple word-by-word hint (real Gemini would do this properly)
     translatedText = words.map(w => TRANSLATION_HINTS[w] || w).join(' ');
-    // Capitalize first letter
     translatedText = translatedText.charAt(0).toUpperCase() + translatedText.slice(1);
   }
 

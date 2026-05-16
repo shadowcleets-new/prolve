@@ -32,7 +32,7 @@ export async function updateSession(request) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const protectedPaths = ['/admin', '/dashboard'];
+  const protectedPaths = ['/mira', '/dashboard'];
   const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path));
 
   if (isProtectedPath) {
@@ -46,11 +46,11 @@ export async function updateSession(request) {
   if (
     !user &&
     isProtectedPath &&
-    request.nextUrl.pathname !== '/admin/login'
+    request.nextUrl.pathname !== '/mira/login'
   ) {
     console.log('Unauthorized Access - Redirecting to Login')
     const url = request.nextUrl.clone()
-    url.pathname = '/admin/login'
+    url.pathname = '/mira/login'
     return NextResponse.redirect(url)
   }
 

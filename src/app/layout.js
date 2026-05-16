@@ -12,10 +12,8 @@ export const metadata = {
 };
 
 import { headers } from 'next/headers';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import SecurityGuard from '@/components/SecurityGuard';
-import SupportWidget from '@/components/SupportWidget';
+import PublicChrome from '@/components/PublicChrome';
 import { Analytics } from "@vercel/analytics/next"
 
 export default async function RootLayout({ children }) {
@@ -27,14 +25,9 @@ export default async function RootLayout({ children }) {
       <body>
         <SecurityGuard restrictCapture={restrictCapture} />
         <div className="page-bg" aria-hidden="true" />
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-          <Header />
-          <main style={{ flex: 1 }}>
-            {children}
-          </main>
-          <Footer />
-        </div>
-        <SupportWidget />
+        <PublicChrome>
+          {children}
+        </PublicChrome>
         <Analytics />
       </body>
     </html>

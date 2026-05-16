@@ -7,7 +7,7 @@ export async function GET(request) {
   // if "next" is in search params, use it as the redirection URL
   const next = searchParams.get('next')
   // Validate "next" to prevent open redirects
-  let validatedNext = '/admin'
+  let validatedNext = '/mira'
   if (next && next.startsWith('/') && !next.startsWith('//')) {
     validatedNext = next
   }
@@ -39,7 +39,7 @@ export async function GET(request) {
   const errorMsg = code ? 'Auth code exchange failed' : 'No auth code provided'
   console.log('Auth Exchange Failed. Error:', errorMsg)
   
-  const loginErrorUrl = new URL('/admin/login', origin)
+  const loginErrorUrl = new URL('/mira/login', origin)
   loginErrorUrl.searchParams.set('error', errorMsg)
   
   return NextResponse.redirect(loginErrorUrl.toString())

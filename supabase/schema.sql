@@ -18,6 +18,7 @@ CREATE TABLE public.problems (
     user_edited BOOLEAN DEFAULT false,
     city VARCHAR(100),
     state VARCHAR(100),
+    major_outfit_source TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 

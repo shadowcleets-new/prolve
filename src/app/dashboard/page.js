@@ -42,7 +42,7 @@ export default function DashboardPage() {
   const maxCount = Math.max(...Object.values(breakdown).map(b => b.count), 1);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
+    <div className="bg-background text-foreground flex flex-col relative overflow-hidden" style={{ flex: 1 }}>
       {/* Subtle background decorative elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
         <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-primary/5 blur-[120px]" />
@@ -230,15 +230,6 @@ export default function DashboardPage() {
           </div>
         )}
       </main>
-      
-      {/* Footer Branding */}
-      <footer className="container py-12 border-t border-border/30 relative z-10">
-        <div className="flex flex-col items-center gap-4">
-          <p className="text-[10px] text-muted-foreground/40 font-black uppercase tracking-[0.4em] italic text-center">
-            Prolve System Intelligence • Authorized Access Only
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

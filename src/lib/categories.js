@@ -1,97 +1,203 @@
 // Product category + issue type taxonomy for Prolve
 export const CATEGORIES = {
   kurtis: {
-    label: 'Kurtis',
+    label: 'Kurtis & Tunics',
     marker: '●',
-    color: '#F20042', // Vibrant Crimson
+    color: '#F20042',
     issues: {
       fit: 'Fit & Sizing Issues',
       fabric: 'Fabric Quality',
-      utility: 'Lack of Utility (pockets, etc.)',
-      durability: 'Durability & Wear',
+      utility: 'Lack of Pockets',
+      durability: 'Stitching/Seam Failure',
       design: 'Design & Style',
       sizing: 'Inconsistent Sizing',
       pricing: 'Pricing Issues',
       comfort: 'Comfort Problems',
+      bleeding: 'Color Bleeding',
+      shrinkage: 'Wash Shrinkage',
+      buttons: 'Button/Fastener Quality',
       other: 'Other'
     }
   },
   salwar_kameez: {
-    label: 'Salwar Kameez',
+    label: 'Salwar Kameez Sets',
     marker: '●',
-    color: '#D4003A', // Darker Crimson
+    color: '#D4003A',
     issues: {
       fit: 'Fit & Sizing Issues',
       fabric: 'Fabric Quality',
-      stitching: 'Stitching & Tailoring',
-      dupatta: 'Dupatta Issues',
+      stitching: 'Tailoring/Stitching',
+      dupatta: 'Dupatta Length/Quality',
       design: 'Design & Style',
       durability: 'Durability & Wear',
       sizing: 'Inconsistent Sizing',
       pricing: 'Pricing Issues',
+      transparency: 'Transparency Issues',
+      embroidery: 'Embroidery Quality',
       other: 'Other'
     }
   },
   jeans: {
-    label: 'Jeans',
+    label: 'Jeans & Denims',
     marker: '●',
-    color: '#34367A', // Lighter Indigo
+    color: '#34367A',
     issues: {
       fit: 'Fit & Sizing Issues',
       fabric: 'Fabric Quality',
-      fading: 'Color Fading',
-      stretch: 'Stretch & Shape Retention',
-      pockets: 'Pocket Issues',
-      waist: 'Waistband Problems',
-      length: 'Length Issues',
+      fading: 'Premature Fading',
+      stretch: 'Stretch Retention/Baggy Knee',
+      pockets: 'Pocket Size/Utility',
+      waist: 'Gap at Waistband',
+      length: 'Inconsistent Length',
       pricing: 'Pricing Issues',
+      hardware: 'Zipper/Button Quality',
+      thigh_wear: 'Inner Thigh Wear',
       other: 'Other'
     }
   },
-  tshirts: {
-    label: 'T-Shirts',
+  western_tops: {
+    label: 'Western Tops & Shirts',
     marker: '●',
-    color: '#1A1B41', // Deep Indigo
+    color: '#FF4D4D',
     issues: {
-      fit: 'Fit & Sizing Issues',
-      fabric: 'Fabric Quality',
-      shrinkage: 'Shrinkage After Wash',
-      neckline: 'Neckline Issues',
-      print: 'Print/Design Durability',
+      fit: 'Bust/Shoulder Fit',
       transparency: 'Transparency Issues',
-      pricing: 'Pricing Issues',
+      length: 'Too Short/Long',
+      buttons: 'Button Gaping',
+      fabric: 'Fabric Quality',
+      neckline: 'Neckline Gaping',
+      sleeves: 'Sleeve Length/Fit',
+      wrinkling: 'Excessive Wrinkling',
       other: 'Other'
     }
   },
-  innerwear: {
-    label: 'Innerwear',
+  bottomwear: {
+    label: 'Trousers & Skirts',
     marker: '●',
-    color: '#B20031', // Dark Crimson
+    color: '#2C3E50',
     issues: {
-      fit: 'Fit & Sizing Issues',
-      fabric: 'Fabric Quality',
-      comfort: 'Comfort & Support',
-      elastic: 'Elastic & Band Issues',
-      durability: 'Durability & Wear',
-      sizing: 'Inconsistent Sizing',
-      availability: 'Size Availability',
-      pricing: 'Pricing Issues',
+      waist: 'Waistband Comfort',
+      length: 'Length Issues',
+      pockets: 'Lack of Pockets',
+      pilling: 'Fabric Pilling',
+      transparency: 'Transparency Issues',
+      zipper: 'Hardware Quality',
+      lining: 'Lack of Lining',
+      fit: 'Hip/Thigh Fit',
+      other: 'Other'
+    }
+  },
+  dresses: {
+    label: 'Western Dresses',
+    marker: '●',
+    color: '#C70039',
+    issues: {
+      length: 'Inconsistent Length',
+      zipper: 'Zip/Fastener Quality',
+      lining: 'Lining Issues',
+      transparency: 'Transparency Issues',
+      armhole: 'Armhole Fit',
+      straps: 'Strap Durability',
+      neckline: 'Neckline Gaping',
+      fabric: 'Fabric Feel/Quality',
+      creasing: 'Excessive Creasing',
+      sizing: 'Sizing Inconsistency',
       other: 'Other'
     }
   },
   activewear: {
-    label: 'Activewear',
+    label: 'Activewear & Gym',
     marker: '●',
-    color: '#4C4FAD', // Soft Indigo
+    color: '#4C4FAD',
     issues: {
       fit: 'Fit & Sizing Issues',
-      fabric: 'Fabric Quality',
-      moisture: 'Moisture Wicking',
-      support: 'Support Issues',
-      transparency: 'Transparency When Stretched',
-      pockets: 'Lack of Pockets',
-      durability: 'Durability & Wear',
+      fabric: 'Sweat Stains/Breathability',
+      moisture: 'Moisture Wicking Failure',
+      support: 'Inadequate Support',
+      transparency: 'Squat-Proof Issues',
+      pockets: 'Lack of Phone Pockets',
+      durability: 'Seam Failure During Exercise',
       pricing: 'Pricing Issues',
+      elastic: 'Waistband Rolling Down',
+      other: 'Other'
+    }
+  },
+  ethnic_fusion: {
+    label: 'Ethnic Fusion/Indo-Western',
+    marker: '●',
+    color: '#8E44AD',
+    issues: {
+      fit: 'Complex Fit Issues',
+      fabric: 'Fabric Quality',
+      attachment: 'Hardware/Drape Attachment',
+      weight: 'Excessive Weight',
+      comfort: 'Skin Irritation (Sequins/Work)',
+      versatility: 'Lack of Styling Options',
+      pricing: 'High Price vs Quality',
+      other: 'Other'
+    }
+  },
+  maternity: {
+    label: 'Maternity Wear',
+    marker: '●',
+    color: '#FFC300',
+    issues: {
+      belly: 'Belly Support/Comfort',
+      nursing: 'Nursing Access Utility',
+      stretch: 'Fabric Stretchability',
+      growth: 'Post-Pregnancy Utility',
+      seams: 'Itchy/Uncomfortable Seams',
+      breathability: 'Fabric Breathability',
+      style: 'Outdated Styles',
+      fit: 'Sizing Confusion',
+      other: 'Other'
+    }
+  },
+  lingerie: {
+    label: 'Lingerie & Shapewear',
+    marker: '●',
+    color: '#900C3F',
+    issues: {
+      straps: 'Strap Digging/Slipping',
+      wire: 'Underwire Discomfort',
+      support: 'Inadequate Support',
+      elastic: 'Elastic Longevity',
+      visibility: 'Visible Seam Lines',
+      breathability: 'Fabric Breathability',
+      hooks: 'Hook/Clasp Durability',
+      sizing: 'Lack of Size Inclusivity',
+      other: 'Other'
+    }
+  },
+  sleepwear: {
+    label: 'Sleep & Loungewear',
+    marker: '●',
+    color: '#17A589',
+    issues: {
+      softness: 'Fabric Softness',
+      waistband: 'Waistband Comfort',
+      seams: 'Seam Irritation',
+      breathability: 'Overheating at Night',
+      shrinkage: 'Wash Shrinkage',
+      durability: 'Fabric Thinning',
+      transparency: 'Transparency Issues',
+      pockets: 'Lack of Pockets',
+      other: 'Other'
+    }
+  },
+  winterwear: {
+    label: 'Winterwear & Knits',
+    marker: '●',
+    color: '#2E86C1',
+    issues: {
+      pilling: 'Pilling & Fuzzing',
+      itchiness: 'Wool/Fabric Itchiness',
+      shape: 'Shape Retention (Stretch)',
+      warmth: 'Inadequate Warmth',
+      hardware: 'Heavy Zipper/Buttons',
+      shrinkage: 'Wash Shrinkage',
+      weight: 'Excessive Weight',
+      bulk: 'Too Bulky/Unflattering',
       other: 'Other'
     }
   }
