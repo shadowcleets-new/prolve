@@ -232,8 +232,16 @@ export default function AdminPage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 p-1.5 bg-muted/40 rounded-2xl w-fit mb-10 border border-border/20">
+        <div 
+          role="tablist" 
+          aria-label="Mira Dashboard navigation" 
+          className="flex items-center gap-2 p-1.5 bg-muted/40 rounded-2xl w-fit mb-10 border border-border/20"
+        >
           <button 
+            id="tab-problems"
+            role="tab"
+            aria-selected={activeTab === 'problems'}
+            aria-controls="panel-problems"
             onClick={() => setActiveTab('problems')}
             className={cn(
               "flex items-center gap-3 px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl transition-all",
@@ -244,6 +252,10 @@ export default function AdminPage() {
             Signals
           </button>
           <button 
+            id="tab-feedback"
+            role="tab"
+            aria-selected={activeTab === 'feedback'}
+            aria-controls="panel-feedback"
             onClick={() => setActiveTab('feedback')}
             className={cn(
               "flex items-center gap-3 px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl transition-all",
@@ -257,12 +269,19 @@ export default function AdminPage() {
 
         {/* Content Area */}
         {activeTab === 'problems' ? (
-          <div className="space-y-8 animate-in fade-in duration-500">
+          <div 
+            id="panel-problems"
+            role="tabpanel"
+            aria-labelledby="tab-problems"
+            className="space-y-8 animate-in fade-in duration-500"
+          >
             {/* Toolbar */}
             <div className="flex flex-col lg:flex-row gap-6">
               <div className="relative flex-1 group">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <label htmlFor="search-input" className="sr-only">Search signals</label>
                 <Input 
+                  id="search-input"
                   placeholder="Filter signals by title or original text..." 
                   className="pl-12 h-14 bg-card/50 border-border/50 text-base font-medium rounded-2xl shadow-sm focus:shadow-xl transition-all"
                   value={searchQuery}
@@ -273,6 +292,7 @@ export default function AdminPage() {
                 <div className="relative min-w-[220px]">
                   <Filter className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                   <select 
+                    aria-label="Filter by category"
                     className="flex h-14 w-full items-center justify-between rounded-2xl border border-border/50 bg-card/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pl-12 font-bold appearance-none"
                     value={categoryFilter} 
                     onChange={(e) => setCategoryFilter(e.target.value)}
@@ -284,6 +304,7 @@ export default function AdminPage() {
                 <div className="relative min-w-[180px]">
                   <Activity className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                   <select 
+                    aria-label="Filter by status"
                     className="flex h-14 w-full items-center justify-between rounded-2xl border border-border/50 bg-card/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pl-12 font-bold appearance-none"
                     value={statusFilter} 
                     onChange={(e) => setStatusFilter(e.target.value)}
@@ -380,6 +401,7 @@ export default function AdminPage() {
                       <TableCell>
                         <select 
                           value={p.status} 
+                          aria-label={`Update status for signal: ${p.suggested_title || p.id}`}
                           className="flex h-10 w-[140px] items-center justify-between rounded-lg border border-border/50 bg-background/50 px-3 py-2 text-[10px] font-black tracking-widest ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 group-hover:border-primary/50 uppercase transition-all"
                           onChange={(e) => updateStatus(p.id, e.target.value)}
                         >
@@ -407,7 +429,12 @@ export default function AdminPage() {
             </Card>
           </div>
         ) : (
-          <div className="space-y-8 animate-in fade-in duration-500">
+          <div 
+            id="panel-feedback"
+            role="tabpanel"
+            aria-labelledby="tab-feedback"
+            className="space-y-8 animate-in fade-in duration-500"
+          >
              <Card className="border-border/40 shadow-2xl rounded-3xl overflow-hidden bg-card/20 backdrop-blur-sm">
               <Table>
                 <TableHeader className="bg-muted/50 border-b border-border/40">

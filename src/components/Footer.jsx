@@ -46,6 +46,7 @@ export default function Footer() {
             variant="outline"
             className="h-12 px-8 font-black text-[10px] uppercase tracking-[0.2em] rounded-xl border-border/50 bg-background/50 backdrop-blur-md hover:bg-foreground hover:text-background transition-all duration-300 italic shadow-xl shadow-black/5"
             onClick={openSupportWidget}
+            aria-haspopup="dialog"
           >
             Open Channel
           </Button>

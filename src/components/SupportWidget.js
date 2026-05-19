@@ -2,11 +2,14 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import styles from "./SupportWidget.module.css";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Loader2 } from "lucide-react";
 
 const FEEDBACK_TYPES = [
-  { value: "bug", label: "🐛 Bug Report", color: "#EF4444" },
-  { value: "suggestion", label: "💡 Suggestion", color: "#F59E0B" },
-  { value: "improvement", label: "✨ Improvement", color: "#3B82F6" },
+  { value: "bug", label: "🐛 Bug Report", color: "var(--destructive)" },
+  { value: "suggestion", label: "💡 Suggestion", color: "var(--chart-2)" },
+  { value: "improvement", label: "✨ Improvement", color: "var(--primary)" },
 ];
 
 export default function SupportWidget() {
@@ -24,6 +27,8 @@ export default function SupportWidget() {
   const overlayRef = useRef(null);
   const isDrawingRef = useRef(false);
   const lastPosRef = useRef({ x: 0, y: 0 });
+  const modalRef = useRef(null);
+  const previousActiveElementRef = useRef(null);
 
   const resetForm = () => {
     setStep("form");
@@ -37,10 +42,28 @@ export default function SupportWidget() {
     setError(null);
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsOpen(false);
     setTimeout(resetForm, 300);
-  };
+  }, []);
+
+  // Handle Escape key to close with confirmation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && isOpen) {
+        const isDirty = (step === "form" && (message.trim().length > 0 || screenshot)) || step === "annotate";
+        if (isDirty) {
+          if (window.confirm("Are you sure you want to discard your feedback?")) {
+            handleClose();
+          }
+        } else {
+          handleClose();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, step, message, screenshot, handleClose]);
 
   // Auto-close on success
   useEffect(() => {
@@ -51,6 +74,73 @@ export default function SupportWidget() {
       return () => clearTimeout(timer);
     }
   }, [step]);
+
+  // Cache and restore active element focus
+  useEffect(() => {
+    if (isOpen) {
+      previousActiveElementRef.current = document.activeElement;
+      setTimeout(() => {
+        if (modalRef.current) {
+          modalRef.current.focus();
+        }
+      }, 50);
+    } else {
+      if (previousActiveElementRef.current) {
+        previousActiveElementRef.current.focus();
+        previousActiveElementRef.current = null;
+      }
+    }
+  }, [isOpen]);
+
+  // Focus trap inside the modal
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Tab") {
+        if (!modalRef.current) return;
+        const focusableSelectors = [
+          'a[href]',
+          'area[href]',
+          'input:not([disabled])',
+          'select:not([disabled])',
+          'textarea:not([disabled])',
+          'button:not([disabled])',
+          'iframe',
+          'object',
+          'embed',
+          '[contenteditable]',
+          '[tabindex]:not([tabindex^="-"])'
+        ];
+        const focusableElements = Array.from(
+          modalRef.current.querySelectorAll(focusableSelectors.join(','))
+        );
+
+        if (focusableElements.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === firstElement) {
+            lastElement.focus();
+            e.preventDefault();
+          }
+        } else {
+          if (document.activeElement === lastElement) {
+            firstElement.focus();
+            e.preventDefault();
+          }
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, step]);
 
   // ---- Screenshot Capture ----
   const captureScreenshot = useCallback(async () => {
@@ -196,6 +286,8 @@ export default function SupportWidget() {
           className={styles.fab}
           onClick={() => setIsOpen(true)}
           aria-label="Open support"
+          aria-haspopup="dialog"
+          aria-expanded={false}
           title="Need help? Report an issue."
         >
           <svg
@@ -215,11 +307,19 @@ export default function SupportWidget() {
 
       {/* Modal Overlay */}
       {isOpen && (
-        <div className={styles.overlay} onClick={handleClose}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.overlay}>
+          <div
+            ref={modalRef}
+            tabIndex={-1}
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="support-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Header */}
             <div className={styles.modalHeader}>
-              <h3 className={styles.modalTitle}>
+              <h3 id="support-modal-title" className={styles.modalTitle}>
                 {step === "annotate"
                   ? "Annotate Screenshot"
                   : step === "success"
@@ -254,12 +354,9 @@ export default function SupportWidget() {
                   Your feedback has been submitted successfully. We appreciate
                   you helping us improve Prolve.
                 </p>
-                <button
-                  className="btn btn-primary btn-sm"
-                  onClick={handleClose}
-                >
+                <Button size="sm" onClick={handleClose}>
                   Done
-                </button>
+                </Button>
               </div>
             )}
 
@@ -273,6 +370,8 @@ export default function SupportWidget() {
                   <canvas
                     ref={canvasRef}
                     className={styles.canvas}
+                    aria-label="Draw on the screenshot to highlight the issue area"
+                    role="img"
                     onMouseDown={startDraw}
                     onMouseMove={draw}
                     onMouseUp={stopDraw}
@@ -283,21 +382,19 @@ export default function SupportWidget() {
                   />
                 </div>
                 <div className={styles.annotateActions}>
-                  <button
-                    className="btn btn-ghost btn-sm"
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => {
                       setScreenshot(null);
                       setStep("form");
                     }}
                   >
                     Remove Screenshot
-                  </button>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={confirmAnnotation}
-                  >
+                  </Button>
+                  <Button size="sm" onClick={confirmAnnotation}>
                     Use This Screenshot
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -325,12 +422,13 @@ export default function SupportWidget() {
                 )}
                 {/* Type Selection */}
                 <div className={styles.field}>
-                  <label className={styles.label}>What kind of feedback?</label>
-                  <div className={styles.typeGrid}>
+                  <span id="feedback-type-label" className={styles.label}>What kind of feedback?</span>
+                  <div className={styles.typeGrid} role="group" aria-labelledby="feedback-type-label">
                     {FEEDBACK_TYPES.map((t) => (
                       <button
                         key={t.value}
                         type="button"
+                        aria-pressed={feedbackType === t.value}
                         className={`${styles.typeBtn} ${feedbackType === t.value ? styles.typeBtnActive : ""}`}
                         onClick={() => setFeedbackType(t.value)}
                         style={
@@ -350,16 +448,17 @@ export default function SupportWidget() {
 
                 {/* Message */}
                 <div className={styles.field}>
-                  <label className={styles.label}>
+                  <label htmlFor="feedback-message" className={styles.label}>
                     Describe the issue or suggestion
                   </label>
-                  <textarea
-                    className={styles.textarea}
+                  <Textarea
+                    id="feedback-message"
                     rows={4}
                     placeholder="Tell us what happened, what you expected, or what you'd like to see..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     required
+                    autoFocus
                   />
                 </div>
 
@@ -427,13 +526,20 @@ export default function SupportWidget() {
                 </div>
 
                 {/* Submit */}
-                <button
+                <Button
                   type="submit"
-                  className={`btn btn-primary ${styles.submitBtn}`}
+                  className={styles.submitBtn}
                   disabled={!feedbackType || !message.trim() || isSubmitting}
                 >
-                  {isSubmitting ? "Sending…" : "Submit Feedback"}
-                </button>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Sending…
+                    </>
+                  ) : (
+                    "Submit Feedback"
+                  )}
+                </Button>
               </form>
             )}
           </div>

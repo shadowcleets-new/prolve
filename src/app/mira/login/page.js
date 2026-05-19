@@ -101,12 +101,13 @@ export default function LoginPage() {
             <CardContent>
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">
+                  <label htmlFor="mira-email" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">
                     Credential Identifier
                   </label>
                   <div className="relative group">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input
+                      id="mira-email"
                       type="email"
                       placeholder="admin@prolve.com"
                       className="pl-10 h-12 bg-background/50 border-border/50 focus:border-primary/50 focus:ring-primary/20 rounded-xl transition-all"
@@ -119,12 +120,13 @@ export default function LoginPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">
+                  <label htmlFor="mira-password" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">
                     Security Cipher
                   </label>
                   <div className="relative group">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input
+                      id="mira-password"
                       type="password"
                       placeholder="••••••••"
                       className="pl-10 h-12 bg-background/50 border-border/50 focus:border-primary/50 focus:ring-primary/20 rounded-xl transition-all"

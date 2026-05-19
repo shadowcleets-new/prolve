@@ -16,6 +16,7 @@ function ProblemCard({ problem, onVote, votedIds }) {
         onClick={() => !hasVoted && onVote(problem.id)}
         disabled={hasVoted}
         aria-label={`Upvote: ${problem.vote_count} votes`}
+        aria-pressed={hasVoted}
       >
         <span className={styles.voteArrow}>▲</span>
         <span className={styles.voteCount}>{formatNumber(problem.vote_count)}</span>
@@ -93,19 +94,44 @@ function FeedContent() {
       </div>
 
       <div className={styles.filters}>
-        <div className={styles.categoryFilters}>
-          <button className={`chip ${category === 'all' ? 'active' : ''}`} onClick={() => setCategory('all')}>
+        <div className={styles.categoryFilters} role="group" aria-label="Filter signals by category">
+          <button 
+            type="button" 
+            aria-pressed={category === 'all'} 
+            className={`chip ${category === 'all' ? 'active' : ''}`} 
+            onClick={() => setCategory('all')}
+          >
             All Signals
           </button>
           {CATEGORY_LIST.map(cat => (
-            <button key={cat.id} className={`chip ${category === cat.id ? 'active' : ''}`} onClick={() => setCategory(cat.id)}>
+            <button 
+              key={cat.id} 
+              type="button" 
+              aria-pressed={category === cat.id} 
+              className={`chip ${category === cat.id ? 'active' : ''}`} 
+              onClick={() => setCategory(cat.id)}
+            >
               <span style={{ color: cat.color }}>{cat.marker}</span> {cat.label}
             </button>
           ))}
         </div>
-        <div className={styles.sortBtns}>
-          <button className={`chip ${sort === 'votes' ? 'active' : ''}`} onClick={() => setSort('votes')}>Highest Validated</button>
-          <button className={`chip ${sort === 'newest' ? 'active' : ''}`} onClick={() => setSort('newest')}>Most Recent</button>
+        <div className={styles.sortBtns} role="group" aria-label="Sort signals">
+          <button 
+            type="button" 
+            aria-pressed={sort === 'votes'} 
+            className={`chip ${sort === 'votes' ? 'active' : ''}`} 
+            onClick={() => setSort('votes')}
+          >
+            Highest Validated
+          </button>
+          <button 
+            type="button" 
+            aria-pressed={sort === 'newest'} 
+            className={`chip ${sort === 'newest' ? 'active' : ''}`} 
+            onClick={() => setSort('newest')}
+          >
+            Most Recent
+          </button>
         </div>
       </div>
 

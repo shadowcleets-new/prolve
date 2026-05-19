@@ -27,11 +27,12 @@ export default function Header() {
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-2 px-1.5 py-1.5 bg-muted/30 border border-border/30 rounded-2xl backdrop-blur-md">
+        <nav aria-label="Global navigation" className="hidden md:flex items-center gap-2 px-1.5 py-1.5 bg-muted/30 border border-border/30 rounded-2xl backdrop-blur-md">
           {navItems.map(item => (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
               className={cn(
                 "px-5 py-2 text-[10px] font-black uppercase tracking-[0.2em] rounded-xl transition-all duration-300 italic",
                 pathname === item.href 
@@ -49,7 +50,7 @@ export default function Header() {
             <Link href="/submit">Establish Signal</Link>
           </Button>
           <Button asChild variant="outline" className="sm:hidden flex h-10 w-10 p-0 rounded-xl border-border/50 bg-background/50 backdrop-blur-md">
-            <Link href="/submit">
+            <Link href="/submit" aria-label="Establish Signal">
               <Zap className="w-4 h-4 fill-primary text-primary" />
             </Link>
           </Button>
