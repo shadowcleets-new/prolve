@@ -3,6 +3,7 @@
 ## [ag/women-first-redesign] - Style Update
 - Redesigned color tokens in globals.css to use a warm cream background, deep charcoal text, terracotta rust accent, and Outfit/Playfair Display fonts.
 - Rebranded Header logo to PROLVE: Clothing Feedback Initiative, replaced Zap icon with Sparkles, and updated navigation labels to feel more approachable.
+- Redesigned Footer to replace industrial/telemetry copy with trustworthy messaging about the initiative and anonymous feedback collection.
 
 - Set global border radius to 6px in globals.css
 - Redesigned Header to use a flat border navigation layout, removed display italics, and simplified typography.
