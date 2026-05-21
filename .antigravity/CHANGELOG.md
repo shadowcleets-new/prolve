@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/women-first-redesign] - Visual Polish (ba1102de)
+- Mapped missing custom CSS variables (radii, transition, fonts, and borders) to globals.css to restore broken SupportWidget styling.
+- Constrained Header and Footer container widths to max-w-5xl, aligning them with the main body grid on wide monitors.
+- Restrained SecurityGuard event listeners so they only run on admin pages (/mira, /dashboard, /admin), resolving the hostile blackout overlay on public pages.
+- Harmonized homepage quick-taps color palette to a unified terracotta/warm sand blush styling and incorporated apparel-centric icons (Ruler, Shirt).
+
 ## [ag/women-first-redesign] - Style Update
 - Redesigned color tokens in globals.css to use a warm cream background, deep charcoal text, terracotta rust accent, and Outfit/Playfair Display fonts.
 - Rebranded Header logo to PROLVE: Clothing Feedback Initiative, replaced Zap icon with Sparkles, and updated navigation labels to feel more approachable.
