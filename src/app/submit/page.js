@@ -1,11 +1,22 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { CATEGORY_LIST, CATEGORIES } from '@/lib/categories';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, CheckCircle2, AlertCircle, ArrowRight, CornerDownRight } from "lucide-react";
+import { 
+  Loader2, 
+  CheckCircle2, 
+  AlertCircle, 
+  ArrowRight, 
+  ArrowLeft,
+  ShieldCheck, 
+  Sparkles, 
+  MapPin, 
+  ShoppingBag,
+  Info
+} from "lucide-react";
 
 const PLACEHOLDERS = [
   "Yaar kurti mein pockets hi nahi hote, phone rakhne ki jagah nahi hai...",
@@ -16,32 +27,62 @@ const PLACEHOLDERS = [
   "Lingerie strap elastic loses tension after a couple of machine washes...",
 ];
 
-export default function SubmitPage() {
+const POCKET_PLACEHOLDERS = [
+  "Bought a beautiful dress but there are no pockets at all. Where do I keep my car keys or phone?",
+  "The pockets on these new jeans are barely two inches deep. My phone slips out every time I sit down...",
+  "Why do women's blazers have fake pocket flaps stitched shut with absolutely nothing underneath?"
+];
+
+const SIZING_PLACEHOLDERS = [
+  "I am a Size M in one brand and a Size XL in another. It makes online shopping a complete guessing game...",
+  "The pants fit my hips perfectly but there is a massive three-inch gap at the waistband in the back.",
+  "Bought three shirts of the same size and brand, but all three fit completely differently."
+];
+
+const TRANSPARENCY_PLACEHOLDERS = [
+  "This white button-down shirt is so transparent you can see my bra color through it. Why can't we get solid cotton?",
+  "These gym leggings look great in the mirror, but the fabric stretches thin and is see-through during squats...",
+  "The fabric of this western top is paper-thin and requires buying a separate inner camisole just to wear it."
+];
+
+const QUALITY_PLACEHOLDERS = [
+  "The side seams on my new tunic started unravelling after the very first gentle machine wash...",
+  "The fabric started pilling after two wear sessions, making the top look worn out and cheap.",
+  "Washed this t-shirt once according to the care label, and it shrank a full size and went out of shape."
+];
+
+function SubmitFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const issueParam = searchParams.get('issue');
+
   const [text, setText] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [loading, setLoading] = useState(false);
   const [majorOutfitSource, setMajorOutfitSource] = useState('');
-  const [step, setStep] = useState('input'); // input | confirm | success
+  const [selectedCategory, setSelectedCategory] = useState('');
+  
+  const [step, setStep] = useState('description'); // description | details | verify | success
+  const [loading, setLoading] = useState(false);
   const [classification, setClassification] = useState(null);
   const [error, setError] = useState('');
   const [placeholder, setPlaceholder] = useState('');
 
   useEffect(() => {
-    // Select placeholder on mount
-    setPlaceholder(PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)]);
-  }, [step]);
+    // Select placeholder dynamically based on URL parameter
+    let list = PLACEHOLDERS;
+    if (issueParam === 'pockets') list = POCKET_PLACEHOLDERS;
+    else if (issueParam === 'sizing') list = SIZING_PLACEHOLDERS;
+    else if (issueParam === 'transparency') list = TRANSPARENCY_PLACEHOLDERS;
+    else if (issueParam === 'fabric') list = QUALITY_PLACEHOLDERS;
 
-  async function handleSubmit(e) {
+    setPlaceholder(list[Math.floor(Math.random() * list.length)]);
+  }, [issueParam, step]);
+
+  async function handleAnalyzeDescription(e) {
     e.preventDefault();
     if (text.trim().length < 5) { 
-      setError('Please describe the defect in at least 5 characters.'); 
-      return; 
-    }
-    if (!city.trim() || !state.trim()) { 
-      setError('Please specify both City and State.'); 
+      setError('Please describe your frustration in at least 5 characters.'); 
       return; 
     }
     setError('');
@@ -54,29 +95,50 @@ export default function SubmitPage() {
         body: JSON.stringify({ text: text.trim() })
       });
       const data = await res.json();
+      
       if (data.error === 'not_apparel') { 
-        setError("Input validation failed: This doesn't seem to be a description of an apparel defect. Please check your text."); 
+        setError("We couldn't identify this as an apparel frustration. Could you please double check your description or share more specific details?"); 
         setLoading(false); 
         return; 
       }
       if (data.error) { 
-        setError(data.message || 'Classification pipeline error.'); 
+        setError(data.message || 'We encountered an issue analyzing your input. Please try again.'); 
         setLoading(false); 
         return; 
       }
 
-      // If user selected a category manually, override AI recommendation
-      if (selectedCategory) data.category = selectedCategory;
       setClassification(data);
-      setStep('confirm');
+      setStep('details');
     } catch (err) {
-      setError('Network communication failed. Please check connection and try again.');
+      setError('Connection lost. Please check your network and try again.');
     }
     setLoading(false);
   }
 
-  async function handleConfirm() {
+  function handleGoToVerify(e) {
+    e.preventDefault();
+    if (!city.trim() || !state.trim()) {
+      setError('City and State are required so we can track regional apparel trends.');
+      return;
+    }
+    setError('');
+    
+    // Merge manual category override if selected during step 1
+    if (selectedCategory && classification) {
+      setClassification(prev => ({
+        ...prev,
+        category: selectedCategory,
+        issueType: CATEGORIES[selectedCategory]?.issues[classification.issueType] 
+          ? classification.issueType 
+          : Object.keys(CATEGORIES[selectedCategory].issues)[0]
+      }));
+    }
+    setStep('verify');
+  }
+
+  async function handleFinalSubmit() {
     setLoading(true);
+    setError('');
     try {
       const res = await fetch('/api/problems', {
         method: 'POST',
@@ -100,384 +162,465 @@ export default function SubmitPage() {
       if (res.ok) {
         setStep('success');
       } else {
-        setError('Ingestion pipeline failed to save. Please try again.');
+        setError('Failed to record submission. Please try again.');
       }
     } catch (err) {
-      setError('Database submission failed. Check network integrity.');
+      setError('Database submission failed. Check your connection.');
     }
     setLoading(false);
   }
 
-  function handleEdit(field, value) {
-    setClassification(prev => ({ ...prev, [field]: value }));
+  function handleEditClassification(field, value) {
+    setClassification(prev => {
+      const updated = { ...prev, [field]: value };
+      // Reset issueType if category changed and old issueType is not in new category
+      if (field === 'category') {
+        const issues = CATEGORIES[value]?.issues || {};
+        if (!issues[prev.issueType]) {
+          updated.issueType = Object.keys(issues)[0] || 'other';
+        }
+      }
+      return updated;
+    });
   }
 
   const stepsInfo = [
-    { id: 'input', label: '1. Ingestion' },
-    { id: 'confirm', label: '2. Verification' },
-    { id: 'success', label: '3. Integration' }
+    { id: 'description', label: 'Your Frustration' },
+    { id: 'details', label: 'Item Origin' },
+    { id: 'verify', label: 'Review Classification' }
   ];
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-16">
-      <div className="container max-w-2xl px-4 mx-auto space-y-8">
-        
-        {/* Step Indicator Header */}
-        <div className="flex items-center justify-between border-b border-border/40 pb-6 text-xs font-mono">
+    <div className="container max-w-2xl px-6 mx-auto space-y-8">
+      
+      {/* Calm Step Indicator */}
+      {step !== 'success' && (
+        <div className="flex items-center justify-between border-b border-border/40 pb-6 text-xs font-sans">
           {stepsInfo.map((s, idx) => {
             const isCurrent = step === s.id;
             const isCompleted = 
-              (step === 'confirm' && s.id === 'input') || 
-              (step === 'success' && (s.id === 'input' || s.id === 'confirm'));
+              (step === 'details' && s.id === 'description') || 
+              (step === 'verify' && (s.id === 'description' || s.id === 'details'));
             
             return (
               <div key={s.id} className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                   isCurrent 
-                    ? 'bg-foreground text-background' 
+                    ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
                     : isCompleted
-                    ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                    ? 'bg-primary/10 text-primary border border-primary/20'
                     : 'bg-muted text-muted-foreground'
                 }`}>
-                  {s.label}
+                  {idx + 1}. {s.label}
                 </span>
-                {idx < 2 && <span className="text-muted-foreground/45">→</span>}
+                {idx < 2 && <span className="text-muted-foreground/30 font-light">·</span>}
               </div>
             );
           })}
         </div>
+      )}
 
-        {/* Step 3: Success View */}
-        {step === 'success' && (
-          <div className="border border-border/60 bg-card rounded p-8 text-center space-y-6">
-            <div className="flex justify-center">
-              <CheckCircle2 className="w-12 h-12 text-emerald-500" />
-            </div>
-            
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold text-foreground">Defect Signal Integrated</h2>
-              <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                The defect has been successfully parsed and injected into the database cluster: 
-                <span className="block font-medium text-foreground mt-2">"{classification?.suggestedTitle}"</span>
-              </p>
-            </div>
-
-            <div className="border-t border-border/40 pt-6 flex flex-col sm:flex-row gap-3 justify-center">
-              <Button 
-                onClick={() => { 
-                  setStep('input'); 
-                  setText(''); 
-                  setClassification(null); 
-                  setSelectedCategory('');
-                }}
-                className="font-medium text-xs rounded shadow-none"
-              >
-                Transmit Another Signal
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => router.push('/feed')}
-                className="font-medium text-xs rounded shadow-none"
-              >
-                Access Signal Feed
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Button>
-            </div>
+      {/* STEP 1: Description Ingestion */}
+      {step === 'description' && (
+        <form onSubmit={handleAnalyzeDescription} className="space-y-6 animate-fade-in">
+          <div className="space-y-2">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
+              What needs to improve?
+            </h1>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Share your clothing frustration in your own words. You can speak or write naturally. Mixing language dialects (e.g. Hinglish, Hindi, Bengali) is fully supported.
+            </p>
           </div>
-        )}
 
-        {/* Step 2: Verification View */}
-        {step === 'confirm' && classification && (
-          <div className="space-y-6">
-            <div className="space-y-1">
-              <h1 className="text-xl font-semibold text-foreground">Verify Extraction Parameters</h1>
-              <p className="text-muted-foreground text-xs">
-                Our NLP parser has structured your complaint. Please verify and refine parameters prior to commit.
-              </p>
-            </div>
-
-            <div className="border border-border/60 bg-card rounded p-6 space-y-5">
-              
-              {/* Raw Input */}
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Raw Input Ingestion</span>
-                <div className="p-3 bg-muted/40 border border-border/40 rounded text-xs text-muted-foreground leading-relaxed italic">
-                  "{text}"
-                </div>
-              </div>
-
-              {/* Translation (if applicable) */}
-              {classification.detectedLanguage !== 'english' && (
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    NLP Translation Output ({classification.detectedLanguage})
-                  </span>
-                  <div className="p-3 bg-muted/40 border border-border/40 rounded text-xs text-foreground leading-relaxed">
-                    {classification.translatedText}
-                  </div>
-                </div>
-              )}
-
-              {/* Category selector */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label htmlFor="confirm-category" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Product Cluster</label>
-                  <div className="relative">
-                    <select
-                      id="confirm-category"
-                      value={classification.category}
-                      onChange={e => handleEdit('category', e.target.value)}
-                      className="w-full appearance-none bg-card border border-border/60 px-3 py-2 pr-8 rounded text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring"
-                    >
-                      {CATEGORY_LIST.map(c => (
-                        <option key={c.id} value={c.id}>{c.label}</option>
-                      ))}
-                    </select>
-                    <CornerDownRight className="w-3.5 h-3.5 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
-
-                {/* Issue Type selector */}
-                <div className="space-y-1.5">
-                  <label htmlFor="confirm-issue-type" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Defect Vector</label>
-                  <div className="relative">
-                    <select
-                      id="confirm-issue-type"
-                      value={classification.issueType}
-                      onChange={e => handleEdit('issueType', e.target.value)}
-                      className="w-full appearance-none bg-card border border-border/60 px-3 py-2 pr-8 rounded text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring"
-                    >
-                      {CATEGORIES[classification.category] && 
-                        Object.entries(CATEGORIES[classification.category].issues).map(([key, label]) => (
-                          <option key={key} value={key}>{label}</option>
-                        ))
-                      }
-                    </select>
-                    <CornerDownRight className="w-3.5 h-3.5 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Title input */}
-              <div className="space-y-1.5">
-                <label htmlFor="confirm-title" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Signal Title</label>
-                <Input
-                  id="confirm-title"
-                  value={classification.suggestedTitle}
-                  onChange={e => handleEdit('suggestedTitle', e.target.value)}
-                  className="text-xs bg-card border-border/60 focus:ring-1 focus:ring-ring rounded"
-                />
-              </div>
-
-              {/* Severity & Confidence */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">Severity Score</span>
-                  <div className="flex gap-2">
-                    {['low', 'medium', 'high'].map(s => {
-                      const isActive = classification.severity === s;
-                      return (
-                        <button
-                          key={s}
-                          type="button"
-                          onClick={() => handleEdit('severity', s)}
-                          className={`flex-1 py-1 rounded text-xs font-semibold uppercase tracking-wider border transition-all ${
-                            isActive
-                              ? s === 'high'
-                                ? 'bg-destructive/15 text-destructive border-destructive/30'
-                                : s === 'medium'
-                                ? 'bg-amber-500/15 text-amber-600 border-amber-500/30'
-                                : 'bg-blue-500/15 text-blue-600 border-blue-500/30'
-                              : 'bg-card text-muted-foreground border-border/60 hover:text-foreground'
-                          }`}
-                        >
-                          {s}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">Extraction Confidence</span>
-                  <div className="flex items-center gap-3 h-8">
-                    <div className="flex-1 bg-muted border border-border/40 rounded-full h-3 overflow-hidden relative">
-                      <div 
-                        className="bg-foreground h-full rounded-full transition-all duration-300"
-                        style={{ width: `${classification.confidence * 100}%` }}
-                      />
-                    </div>
-                    <span className="font-mono text-xs font-bold text-foreground">
-                      {Math.round(classification.confidence * 100)}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            {error && (
-              <div className="border border-destructive/20 bg-destructive/10 text-destructive text-xs p-3 rounded flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button 
-                onClick={handleConfirm} 
-                disabled={loading}
-                className="flex-1 font-medium text-xs rounded shadow-none"
-              >
-                {loading ? (
-                  <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> Ingesting...</>
-                ) : (
-                  'Confirm & Ingest Signal'
-                )}
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => setStep('input')}
-                className="font-medium text-xs rounded shadow-none"
-              >
-                ← Back to Ingestion
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 1: Input Ingestion View */}
-        {step === 'input' && (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-1">
-              <h1 className="text-xl font-semibold text-foreground">Log Quality Failure Report</h1>
-              <p className="text-muted-foreground text-xs">
-                Your report will be processed, translated, and structured by our LLM pipeline. Zero tracking cookies or login parameters are set.
-              </p>
-            </div>
-
-            {/* Description textarea */}
-            <div className="space-y-1.5">
-              <label htmlFor="defect-description" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
-                Defect Vector Description (Required)
-              </label>
-              <div className="relative">
-                <Textarea
-                  id="defect-description"
-                  placeholder={placeholder}
-                  value={text}
-                  onChange={e => setText(e.target.value)}
-                  maxLength={2000}
-                  rows={6}
-                  className="bg-card border-border/60 focus:ring-1 focus:ring-ring rounded text-xs p-3 leading-relaxed"
-                  required
-                />
-                <span className="absolute bottom-2.5 right-3 text-[10px] font-mono text-muted-foreground/60">
-                  {text.length}/2000
-                </span>
-              </div>
-              <span className="text-[11px] text-muted-foreground block leading-normal">
-                Speak or write in any conversational format. Mixing dialects (Hinglish, Hindi, Bengali) is fully supported.
+          {/* Description Textarea */}
+          <div className="space-y-2">
+            <div className="relative">
+              <Textarea
+                id="frustration-description"
+                placeholder={placeholder}
+                value={text}
+                onChange={e => setText(e.target.value)}
+                maxLength={2000}
+                rows={7}
+                className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 leading-relaxed shadow-sm transition-all resize-none"
+                aria-label="Describe your clothing frustration"
+                required
+              />
+              <span className="absolute bottom-3 right-4 text-[10px] font-mono text-muted-foreground/60">
+                {text.length}/2000
               </span>
             </div>
+            <span className="text-xs text-muted-foreground/80 block leading-normal italic">
+              Example: "Jeans ka waistband perfect hai par bottom length is way too long, constant folding karni padti hai."
+            </span>
+          </div>
 
-            {/* Geography Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="city" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">City (Required)</label>
-                <Input 
-                  id="city" 
-                  type="text" 
-                  placeholder="e.g. Mumbai" 
-                  value={city} 
-                  onChange={e => setCity(e.target.value)} 
-                  className="text-xs bg-card border-border/60 focus:ring-1 focus:ring-ring rounded"
-                  required 
-                />
-              </div>
-              
-              <div className="space-y-1.5">
-                <label htmlFor="state" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">State (Required)</label>
-                <Input 
-                  id="state" 
-                  type="text" 
-                  placeholder="e.g. Maharashtra" 
-                  value={state} 
-                  onChange={e => setState(e.target.value)} 
-                  className="text-xs bg-card border-border/60 focus:ring-1 focus:ring-ring rounded"
-                  required 
-                />
-              </div>
+          {/* Manual category hint */}
+          <div className="space-y-3 pt-2">
+            <label id="category-hint-label" className="text-xs font-medium text-foreground block font-sans">
+              Help guide our classification (Optional)
+            </label>
+            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="category-hint-label">
+              {CATEGORY_LIST.map(cat => {
+                const isSelected = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(isSelected ? '' : cat.id)}
+                    className={`px-3 py-1.5 text-xs rounded-lg border transition-all ${
+                      isSelected 
+                        ? 'bg-primary text-primary-foreground border-primary font-medium shadow-sm' 
+                        : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
+                    }`}
+                  >
+                    <span className="mr-1.5" style={{ color: isSelected ? 'inherit' : cat.color }}>●</span>
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            {/* Source Outfit */}
-            <div className="space-y-1.5">
-              <label htmlFor="outfit-source" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Brand or Source Outlet (Optional)</label>
+          {error && (
+            <div className="border border-destructive/20 bg-destructive/5 text-destructive text-xs p-4 rounded-xl flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Privacy Signal */}
+          <div className="bg-accent/40 border border-border/40 p-4 rounded-xl flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h4 className="text-xs font-semibold text-foreground font-serif">Your privacy is respected</h4>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                No login required. We do not set identification cookies or log IP addresses. Your feedback will remain anonymous and is aggregated to create pressure on brands.
+              </p>
+            </div>
+          </div>
+
+          <Button 
+            type="submit" 
+            disabled={loading || text.trim().length < 5} 
+            className="w-full py-6 font-medium text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+          >
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" />
+                Listening & processing...
+              </span>
+            ) : (
+              <span className="flex items-center justify-center gap-1.5">
+                Continue
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            )}
+          </Button>
+        </form>
+      )}
+
+      {/* STEP 2: Geography & Source */}
+      {step === 'details' && (
+        <form onSubmit={handleGoToVerify} className="space-y-6 animate-fade-in">
+          <div className="space-y-2">
+            <button 
+              type="button" 
+              onClick={() => setStep('description')}
+              className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back
+            </button>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
+              Where did this happen?
+            </h1>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Sharing the brand and location helps us identify which supply chains and regional QA processes need the most improvement.
+            </p>
+          </div>
+
+          <div className="bg-muted/40 p-4 rounded-xl border border-border/40 text-xs text-muted-foreground italic leading-relaxed">
+            "{text}"
+          </div>
+
+          <div className="space-y-4">
+            {/* Brand / Outlet */}
+            <div className="space-y-2">
+              <label htmlFor="outfit-source" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <ShoppingBag className="w-4 h-4 text-primary" />
+                Brand or Store Name (Optional)
+              </label>
               <Input 
                 id="outfit-source"
                 type="text" 
                 placeholder="e.g. Zara, H&M, local boutique, Myntra" 
                 value={majorOutfitSource} 
                 onChange={e => setMajorOutfitSource(e.target.value)} 
-                className="text-xs bg-card border-border/60 focus:ring-1 focus:ring-ring rounded"
+                className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 h-11"
               />
               <span className="text-[10px] text-muted-foreground block">
-                Helps pinpoint brand QA pipelines. Leave blank for general local market complaints.
+                Leave blank if it's a general complaint or local market purchase.
               </span>
             </div>
 
-            {/* Manual Override Category selector */}
-            <div className="space-y-2 pt-2">
-              <label id="category-override-label" className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
-                Category Manual Guide (Optional)
-              </label>
-              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="category-override-label">
-                {CATEGORY_LIST.map(cat => {
-                  const isSelected = selectedCategory === cat.id;
+            {/* Geography Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label htmlFor="city" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  City (Required)
+                </label>
+                <Input 
+                  id="city" 
+                  type="text" 
+                  placeholder="e.g. Mumbai" 
+                  value={city} 
+                  onChange={e => setCity(e.target.value)} 
+                  className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 h-11"
+                  required 
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <label htmlFor="state" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  State (Required)
+                </label>
+                <Input 
+                  id="state" 
+                  type="text" 
+                  placeholder="e.g. Maharashtra" 
+                  value={state} 
+                  onChange={e => setState(e.target.value)} 
+                  className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 h-11"
+                  required 
+                />
+              </div>
+            </div>
+          </div>
+
+          {error && (
+            <div className="border border-destructive/20 bg-destructive/5 text-destructive text-xs p-4 rounded-xl flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <Button 
+            type="submit" 
+            className="w-full py-6 font-medium text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+          >
+            <span className="flex items-center justify-center gap-1.5">
+              Review Classification
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </Button>
+        </form>
+      )}
+
+      {/* STEP 3: Review / Verify */}
+      {step === 'verify' && classification && (
+        <div className="space-y-6 animate-fade-in">
+          <div className="space-y-2">
+            <button 
+              type="button" 
+              onClick={() => setStep('details')}
+              className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back
+            </button>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
+              Is this classification correct?
+            </h1>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Our initiative structures every frustration to identify macro trends. Feel free to refine how we categorized this.
+            </p>
+          </div>
+
+          <div className="border border-border/60 bg-card rounded-2xl p-6 space-y-6 shadow-sm">
+            {/* Raw Frustration Quote Box */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-sans text-muted-foreground uppercase tracking-wider block font-semibold">Your Shared Frustration</span>
+              <div className="p-4 bg-muted/30 border border-border/40 rounded-xl text-sm text-foreground leading-relaxed italic">
+                "{text}"
+              </div>
+            </div>
+
+            {/* Translation Output if applicable */}
+            {classification.detectedLanguage !== 'english' && (
+              <div className="space-y-2">
+                <span className="text-[10px] font-sans text-muted-foreground uppercase tracking-wider block font-semibold">
+                  English Translation ({classification.detectedLanguage})
+                </span>
+                <div className="p-4 bg-muted/20 border border-border/40 rounded-xl text-sm text-muted-foreground leading-relaxed">
+                  {classification.translatedText}
+                </div>
+              </div>
+            )}
+
+            {/* Category and Issue type selector */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label htmlFor="confirm-category" className="text-xs font-semibold text-foreground">Product Category</label>
+                <select
+                  id="confirm-category"
+                  value={classification.category}
+                  onChange={e => handleEditClassification('category', e.target.value)}
+                  className="w-full bg-card border border-border px-3 py-2.5 rounded-xl text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-sm h-11"
+                >
+                  {CATEGORY_LIST.map(c => (
+                    <option key={c.id} value={c.id}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="confirm-issue-type" className="text-xs font-semibold text-foreground">Specific Issue</label>
+                <select
+                  id="confirm-issue-type"
+                  value={classification.issueType}
+                  onChange={e => handleEditClassification('issueType', e.target.value)}
+                  className="w-full bg-card border border-border px-3 py-2.5 rounded-xl text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-sm h-11"
+                >
+                  {CATEGORIES[classification.category] && 
+                    Object.entries(CATEGORIES[classification.category].issues).map(([key, label]) => (
+                      <option key={key} value={key}>{label}</option>
+                    ))
+                  }
+                </select>
+              </div>
+            </div>
+
+            {/* Title input */}
+            <div className="space-y-2">
+              <label htmlFor="confirm-title" className="text-xs font-semibold text-foreground">Suggested Summary Title</label>
+              <Input
+                id="confirm-title"
+                value={classification.suggestedTitle}
+                onChange={e => handleEditClassification('suggestedTitle', e.target.value)}
+                className="text-xs bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl p-4 h-11"
+              />
+            </div>
+
+            {/* Severity selector */}
+            <div className="space-y-2">
+              <span className="text-xs font-semibold text-foreground block">How frustrating is this?</span>
+              <div className="flex gap-2">
+                {['low', 'medium', 'high'].map(s => {
+                  const isActive = classification.severity === s;
                   return (
                     <button
-                      key={cat.id}
+                      key={s}
                       type="button"
-                      onClick={() => setSelectedCategory(isSelected ? '' : cat.id)}
-                      className={`px-2.5 py-1 text-xs rounded border transition-all ${
-                        isSelected 
-                          ? 'bg-foreground text-background border-foreground font-medium' 
-                          : 'bg-card text-muted-foreground border-border/60 hover:text-foreground'
+                      onClick={() => handleEditClassification('severity', s)}
+                      className={`flex-1 py-2 rounded-xl text-xs font-medium uppercase tracking-wider border transition-all ${
+                        isActive
+                          ? s === 'high'
+                            ? 'bg-destructive/10 text-destructive border-destructive/20 font-semibold'
+                            : s === 'medium'
+                            ? 'bg-amber-500/10 text-amber-600 border-amber-500/20 font-semibold'
+                            : 'bg-blue-500/10 text-blue-600 border-blue-500/20 font-semibold'
+                          : 'bg-card text-muted-foreground border-border hover:text-foreground'
                       }`}
                     >
-                      <span className="mr-1" style={{ color: isSelected ? 'inherit' : cat.color }}>●</span>
-                      {cat.label}
+                      {s === 'low' ? 'Mild' : s === 'medium' ? 'Annoying' : 'Unwearable'}
                     </button>
                   );
                 })}
               </div>
-              <span className="text-[10px] text-muted-foreground block">
-                Provides a hint to the NLP parser to steer classification.
-              </span>
             </div>
 
-            {error && (
-              <div className="border border-destructive/20 bg-destructive/10 text-destructive text-xs p-3 rounded flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" />
-                <span>{error}</span>
-              </div>
+          </div>
+
+          {error && (
+            <div className="border border-destructive/20 bg-destructive/5 text-destructive text-xs p-4 rounded-xl flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <Button 
+            onClick={handleFinalSubmit} 
+            disabled={loading}
+            className="w-full py-6 font-medium text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+          >
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" />
+                Sharing anonymously...
+              </span>
+            ) : (
+              'Confirm & Share Frustration'
             )}
+          </Button>
+        </div>
+      )}
 
+      {/* STEP 4: Success View */}
+      {step === 'success' && (
+        <div className="border border-border/40 bg-card rounded-2xl p-8 text-center space-y-6 shadow-sm animate-fade-in">
+          <div className="flex justify-center">
+            <CheckCircle2 className="w-14 h-14 text-emerald-500" />
+          </div>
+          
+          <div className="space-y-3">
+            <h2 className="text-2xl font-bold text-foreground font-serif">Your voice has been added</h2>
+            <p className="text-muted-foreground text-sm max-w-md mx-auto leading-relaxed">
+              Thank you for sharing. We've anonymously recorded your frustration:
+              <span className="block font-medium text-foreground mt-2 italic">"{classification?.suggestedTitle}"</span>
+            </p>
+          </div>
+
+          <div className="bg-accent/40 border border-border/40 p-4 rounded-xl max-w-md mx-auto text-xs text-muted-foreground leading-relaxed flex gap-2 text-left">
+            <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <span>
+              By grouping comments together, we generate public reports to pressure apparel brands to fix these common design and manufacturing failures.
+            </span>
+          </div>
+
+          <div className="border-t border-border/40 pt-6 flex flex-col sm:flex-row gap-3 justify-center">
             <Button 
-              type="submit" 
-              disabled={loading || text.trim().length < 5} 
-              className="w-full font-medium text-xs rounded shadow-none py-5"
+              onClick={() => { 
+                setStep('description'); 
+                setText(''); 
+                setClassification(null); 
+                setSelectedCategory('');
+                setCity('');
+                setState('');
+                setMajorOutfitSource('');
+              }}
+              className="font-medium text-xs rounded-xl shadow-none py-5 px-5 bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {loading ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing Input...</>
-              ) : (
-                'Ingest & Analyze Signal'
-              )}
+              Share Another Frustration
             </Button>
-          </form>
-        )}
+            <Button 
+              variant="outline" 
+              onClick={() => router.push('/feed')}
+              className="font-medium text-xs rounded-xl shadow-none py-5 px-5 border-border hover:bg-muted"
+            >
+              View the Shared Voices Feed
+              <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+            </Button>
+          </div>
+        </div>
+      )}
 
-      </div>
     </div>
+  );
+}
+
+export default function SubmitPage() {
+  return (
+    <main className="min-h-screen bg-background pt-24 pb-16">
+      <Suspense fallback={
+        <div className="container max-w-2xl px-6 mx-auto text-center py-12 text-sm text-muted-foreground font-sans animate-pulse">
+          Opening submission flow...
+        </div>
+      }>
+        <SubmitFormContent />
+      </Suspense>
+    </main>
   );
 }
