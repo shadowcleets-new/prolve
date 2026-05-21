@@ -7,5 +7,6 @@
 - Redesigned Homepage as a structured telemetry dashboard and operations portal, replacing marketing hero with clean functional data widgets and a tabular category index.
 - Redesigned Signal Feed page from a card layout to a dense, systematic tabular data grid with advanced filtering dropdowns and upvote consensus indicators.
 - Redesigned Submit Page to introduce a three-step progressive workflow (Ingestion -> Verification -> Integration) with high-contrast static labels, direct parameter override fields, and clear inline instructions.
+- Redesigned Admin Console page to flatten stats cards, simplify source channel distribution, match filters and search with the signal feed toolbar layout, and standardize tables for systematic data grid scanning without flashy elements.
 
 
