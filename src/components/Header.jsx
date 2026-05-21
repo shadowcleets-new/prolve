@@ -16,7 +16,7 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 z-50 w-full border-b border-border/45 bg-background/95 backdrop-blur-sm">
-      <div className="container flex h-16 items-center justify-between">
+      <div className="max-w-5xl w-full mx-auto px-6 flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 transition-all hover:opacity-90">
           <Sparkles className="w-5 h-5 text-primary" />
           <div className="flex flex-col -space-y-0.5">

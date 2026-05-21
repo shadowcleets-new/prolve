@@ -10,7 +10,7 @@ export default function Footer() {
 
   return (
     <footer className="w-full border-t border-border/40 bg-background py-12 relative">
-      <div className="container flex flex-col md:flex-row justify-between items-start gap-8">
+      <div className="max-w-5xl w-full mx-auto px-6 flex flex-col md:flex-row justify-between items-start gap-8">
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-4 h-4 text-primary" />

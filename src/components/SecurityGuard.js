@@ -1,9 +1,21 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function SecurityGuard({ restrictCapture = true }) {
+  const pathname = usePathname();
+
   useEffect(() => {
+    const isSecureRoute = pathname?.startsWith('/mira') || pathname?.startsWith('/dashboard') || pathname?.startsWith('/admin');
+    if (!isSecureRoute) {
+      return;
+    }
+
+    if (process.env.NODE_ENV === 'development') {
+      return;
+    }
+
     // Prevent right click
     const handleContextMenu = (e) => {
       e.preventDefault();

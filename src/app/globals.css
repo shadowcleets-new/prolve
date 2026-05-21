@@ -31,14 +31,31 @@
   --font-sans: 'Outfit', sans-serif;
   --font-serif: 'Playfair Display', serif;
 
+  /* Border radii */
+  --radius-full: 9999px;
+  --radius-xl: 12px;
+  --radius-md: 8px;
+  --radius-sm: 4px;
+
+  /* Font mappings */
+  --font-sans: 'Outfit', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-body: var(--font-sans);
+  --font-display: var(--font-serif);
+
   /* Legacy mappings */
   --bg-primary: oklch(var(--background));
-  --bg-surface: oklch(var(--background));
+  --bg-secondary: oklch(var(--muted));
+  --bg-surface: oklch(var(--card));
   --bg-surface-hover: oklch(var(--accent));
   --text-primary: oklch(var(--foreground));
   --text-secondary: oklch(var(--muted-foreground));
+  --text-tertiary: oklch(var(--muted-foreground) / 0.7);
   --border-subtle: oklch(var(--border));
+  --border-default: oklch(var(--border) / 0.85);
   --color-accent: oklch(var(--primary));
+  --color-success: #10B981;
+  --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   --header-height: 4rem;
   --max-width: 1280px;
 }
@@ -81,12 +98,12 @@
 }
 
 /* Original legacy styles preserved for compatibility until fully migrated */
-.page-bg { position: fixed; inset: 0; background: var(--background); z-index: -2; }
+.page-bg { position: fixed; inset: 0; background: oklch(var(--background)); z-index: -2; }
 
 @keyframes fade-in { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
 .animate-fade-in { animation: fade-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-.shimmer { background: linear-gradient(90deg, var(--card) 25%, var(--muted) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 2s infinite linear; border-radius: var(--radius); }
+.shimmer { background: linear-gradient(90deg, oklch(var(--card)) 25%, oklch(var(--muted)) 50%, oklch(var(--card)) 75%); background-size: 200% 100%; animation: shimmer 2s infinite linear; border-radius: var(--radius); }
 @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
 
 ::-webkit-scrollbar { width: 4px; }

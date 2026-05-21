@@ -72,7 +72,7 @@ function FeedContent() {
   }
 
   return (
-    <div className="container max-w-5xl px-6 mx-auto space-y-10">
+    <div className="max-w-5xl w-full px-6 mx-auto space-y-10">
       
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-border/40 pb-8 gap-4">
@@ -338,7 +338,7 @@ export default function FeedPage() {
   return (
     <main className="min-h-screen bg-background pt-24 pb-16">
       <Suspense fallback={
-        <div className="container max-w-5xl px-6 mx-auto text-center py-12 text-sm text-muted-foreground font-sans animate-pulse">
+        <div className="max-w-5xl w-full px-6 mx-auto text-center py-12 text-sm text-muted-foreground font-sans animate-pulse">
           Opening Shared Voices feed...
         </div>
       }>

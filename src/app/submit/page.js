@@ -191,7 +191,7 @@ function SubmitFormContent() {
   ];
 
   return (
-    <div className="container max-w-2xl px-6 mx-auto space-y-8">
+    <div className="max-w-2xl w-full px-6 mx-auto space-y-8">
       
       {/* Calm Step Indicator */}
       {step !== 'success' && (
@@ -615,7 +615,7 @@ export default function SubmitPage() {
   return (
     <main className="min-h-screen bg-background pt-24 pb-16">
       <Suspense fallback={
-        <div className="container max-w-2xl px-6 mx-auto text-center py-12 text-sm text-muted-foreground font-sans animate-pulse">
+        <div className="max-w-2xl w-full px-6 mx-auto text-center py-12 text-sm text-muted-foreground font-sans animate-pulse">
           Opening submission flow...
         </div>
       }>

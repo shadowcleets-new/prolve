@@ -11,7 +11,9 @@ import {
   Scissors,
   Layers,
   Palette,
-  EyeOff
+  EyeOff,
+  Ruler,
+  Shirt
 } from 'lucide-react';
 
 function AnimatedCounter({ target, duration = 1500 }) {
@@ -108,37 +110,37 @@ export default function HomePage() {
       label: "Tiny or missing pockets",
       issue: "pockets",
       icon: Scissors,
-      color: "text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/20"
+      color: "text-primary bg-primary/5 dark:bg-primary/10 border border-primary/10"
     },
     {
       label: "See-through fabrics",
       issue: "transparency",
       icon: Layers,
-      color: "text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/20"
+      color: "text-primary bg-primary/5 dark:bg-primary/10 border border-primary/10"
     },
     {
       label: "Inconsistent sizing",
       issue: "sizing",
-      icon: Sparkles,
-      color: "text-purple-700 bg-purple-50 dark:text-purple-300 dark:bg-purple-950/20"
+      icon: Ruler,
+      color: "text-primary bg-primary/5 dark:bg-primary/10 border border-primary/10"
     },
     {
       label: "Poor fabric quality",
       issue: "fabric",
-      icon: Heart,
-      color: "text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-950/20"
+      icon: Shirt,
+      color: "text-primary bg-primary/5 dark:bg-primary/10 border border-primary/10"
     },
     {
       label: "Color bleeding & fading",
       issue: "fading",
       icon: Palette,
-      color: "text-orange-700 bg-orange-50 dark:text-orange-300 dark:bg-orange-950/20"
+      color: "text-primary bg-primary/5 dark:bg-primary/10 border border-primary/10"
     }
   ];
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-20">
-      <div className="container max-w-4xl px-6 mx-auto space-y-16">
+      <div className="max-w-5xl w-full px-6 mx-auto space-y-16">
         
         {/* Calm Editorial Hero */}
         <div className="space-y-6 text-center max-w-2xl mx-auto py-4">
