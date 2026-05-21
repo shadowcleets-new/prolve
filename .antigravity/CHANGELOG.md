@@ -5,6 +5,9 @@
 - Rebranded Header logo to PROLVE: Clothing Feedback Initiative, replaced Zap icon with Sparkles, and updated navigation labels to feel more approachable.
 - Redesigned Footer to replace industrial/telemetry copy with trustworthy messaging about the initiative and anonymous feedback collection.
 - Redesigned Homepage to remove all system telemetry, active pipeline indicators, and operations portals. Replaced with a welcoming conversational headline, quick-tap frustration blocks, dynamic community voices, and privacy trust cards.
+- Redesigned Submit page (/submit) to replace structured telemetry indicators with a warm, conversational progressive disclosure workflow, prioritizing mobile usability, quick-tap categories, and reassuring privacy callouts.
+- Redesigned Shared Voices feed page (/feed) to replace the dense tabular grid with a legible feed of blockquote quote cards, clean metadata indicators, and horizontal category scroll pills.
+- Redesigned Admin Moderation console (/mira) to transition widgets and tables to the warm neutral theme with Sparks logo, editorial headings, and clean inputs, preserving security protocols and administrative functionality.
 
 - Set global border radius to 6px in globals.css
 - Redesigned Header to use a flat border navigation layout, removed display italics, and simplified typography.
