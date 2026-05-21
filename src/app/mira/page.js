@@ -19,7 +19,7 @@ import {
   Inbox,
   Lock,
   ChevronDown,
-  Zap
+  Sparkles
 } from 'lucide-react';
 
 export default function AdminPage() {
@@ -143,26 +143,26 @@ export default function AdminPage() {
       <div>
         {/* Admin Navigation Bar */}
         <header className="fixed top-0 z-50 w-full border-b border-border/45 bg-background/95 backdrop-blur-sm">
-          <div className="container max-w-6xl px-4 mx-auto flex h-16 items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Zap className="w-5 h-5 text-foreground fill-foreground" />
+          <div className="container max-w-6xl px-6 mx-auto flex h-16 items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="w-5 h-5 text-primary" />
               <div className="flex flex-col -space-y-0.5">
-                <span className="text-sm font-bold tracking-tight text-foreground uppercase">PROLVE MIRA</span>
-                <span className="text-[8px] font-medium tracking-wider text-muted-foreground uppercase">Operations Registry</span>
+                <span className="text-sm font-bold tracking-tight text-foreground uppercase font-serif">PROLVE MIRA</span>
+                <span className="text-[8px] font-medium tracking-wider text-muted-foreground uppercase">Moderation & Insights</span>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
               <button 
                 onClick={exportCSV} 
-                className="inline-flex items-center justify-center gap-1.5 border border-border/60 bg-card hover:border-foreground hover:text-foreground px-3 py-1.5 rounded text-xs font-medium text-muted-foreground transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 border border-border bg-card hover:border-primary hover:text-primary px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
               </button>
               <button 
                 onClick={handleLogout} 
-                className="inline-flex items-center justify-center gap-1.5 border border-red-200 bg-red-500/5 hover:bg-red-500/10 hover:border-red-300 px-3 py-1.5 rounded text-xs font-medium text-red-600 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 border border-red-200 bg-red-500/5 hover:bg-red-500/10 hover:border-red-300 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 transition-colors shadow-sm"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -171,18 +171,18 @@ export default function AdminPage() {
           </div>
         </header>
 
-        <main className="container max-w-6xl px-4 mx-auto pt-24 pb-16 space-y-8">
+        <main className="container max-w-6xl px-6 mx-auto pt-24 pb-16 space-y-8">
           
           {/* Section Header */}
           <div className="space-y-2 border-b border-border/40 pb-6">
-            <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+            <span className="text-xs font-semibold text-primary uppercase tracking-wider block">
               System Console
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              Manufacturing Operations Registry
+            </span>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
+              Moderation & Insights Console
             </h1>
             <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
-              Real-time clustering of quality issues, feedback patterns, and demand-side failures across supply chain vectors.
+              Review submitted clothing frustrations, monitor voting validation weights, and inspect user feedback metrics.
             </p>
           </div>
 
@@ -194,14 +194,14 @@ export default function AdminPage() {
               aria-selected={activeTab === 'problems'}
               aria-controls="panel-problems"
               onClick={() => setActiveTab('problems')}
-              className={`flex items-center gap-2 pb-3 text-xs font-medium uppercase tracking-wider border-b-2 transition-all ${
+              className={`flex items-center gap-2 pb-3 text-xs font-semibold uppercase tracking-wider border-b-2 transition-all ${
                 activeTab === 'problems' 
-                  ? 'border-foreground text-foreground font-semibold' 
+                  ? 'border-primary text-primary' 
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
-              <span>Signals ({problems.length})</span>
+              <span>Frustrations ({problems.length})</span>
             </button>
             <button 
               id="tab-feedback"
@@ -209,9 +209,9 @@ export default function AdminPage() {
               aria-selected={activeTab === 'feedback'}
               aria-controls="panel-feedback"
               onClick={() => setActiveTab('feedback')}
-              className={`flex items-center gap-2 pb-3 text-xs font-medium uppercase tracking-wider border-b-2 transition-all ${
+              className={`flex items-center gap-2 pb-3 text-xs font-semibold uppercase tracking-wider border-b-2 transition-all ${
                 activeTab === 'feedback' 
-                  ? 'border-foreground text-foreground font-semibold' 
+                  ? 'border-primary text-primary' 
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -223,21 +223,21 @@ export default function AdminPage() {
           {/* Overview Metrics Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { label: 'Total Signals', value: totalProblems, icon: BarChart3, color: 'text-foreground' },
+              { label: 'Total Frustrations', value: totalProblems, icon: BarChart3, color: 'text-foreground' },
               { label: 'Community Votes', value: formatNumber(totalVotes), icon: TrendingUp, color: 'text-emerald-600' },
               { label: 'Critical Alerts', value: highSeverity, icon: AlertTriangle, color: 'text-amber-600' },
-              { label: 'AI Confidence', value: `${avgConfidence}%`, icon: CheckCircle2, color: 'text-blue-600' }
+              { label: 'AI Confidence', value: `${avgConfidence}%`, icon: CheckCircle2, color: 'text-primary' }
             ].map((stat, i) => (
-              <div key={i} className="border border-border/40 bg-card p-5 rounded flex items-center justify-between">
+              <div key={i} className="border border-border bg-card p-5 rounded-2xl flex items-center justify-between shadow-sm">
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                  <span className="text-[10px] font-sans text-muted-foreground uppercase tracking-wider block font-semibold">
                     {stat.label}
                   </span>
-                  <span className={`text-2xl font-semibold tracking-tight font-mono ${stat.color}`}>
+                  <span className={`text-2xl font-bold tracking-tight font-serif ${stat.color}`}>
                     {stat.value}
                   </span>
                 </div>
-                <div className="p-2.5 bg-muted/30 border border-border/20 rounded">
+                <div className="p-2.5 bg-muted/40 border border-border/20 rounded-xl">
                   <stat.icon className="w-4 h-4 text-muted-foreground" />
                 </div>
               </div>
@@ -247,26 +247,26 @@ export default function AdminPage() {
           {/* Source Distribution Panel */}
           {activeTab === 'problems' && problems.length > 0 && (
             <div className="space-y-3">
-              <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                <span>Source Channel Share</span>
+              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-primary" />
+                <span>Top Product Channels</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
                 {sortedSources.map(([source, count]) => {
                   const percent = totalWithSource ? ((count / totalWithSource) * 100).toFixed(0) : 0;
                   return (
-                    <div key={source} className="border border-border/40 bg-card p-3 rounded space-y-2">
-                      <div className="flex justify-between items-baseline text-[10px] font-mono">
+                    <div key={source} className="border border-border bg-card p-4 rounded-xl space-y-2 shadow-sm">
+                      <div className="flex justify-between items-baseline text-[10px] font-sans">
                         <span className="text-muted-foreground font-semibold truncate max-w-[80%]">{source}</span>
                         <span className="text-foreground font-bold">{percent}%</span>
                       </div>
                       <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
                         <div 
-                          className="h-full bg-foreground transition-all duration-500" 
+                          className="h-full bg-primary transition-all duration-500" 
                           style={{ width: `${percent}%` }} 
                         />
                       </div>
-                      <div className="text-xs font-semibold font-mono">
+                      <div className="text-xs font-bold font-sans">
                         {count} <span className="text-[9px] font-normal text-muted-foreground uppercase tracking-wider font-sans">signals</span>
                       </div>
                     </div>
@@ -285,14 +285,14 @@ export default function AdminPage() {
               className="space-y-6"
             >
               {/* Toolbar */}
-              <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center bg-muted/20 border border-border/60 p-4 rounded text-xs">
+              <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center bg-muted/20 border border-border p-4 rounded-2xl text-xs">
                 <div className="relative flex-1 w-full">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                   <input 
                     id="search-input"
                     type="text"
-                    placeholder="Search signals by title or original text..." 
-                    className="w-full bg-card border border-border/60 pl-9 pr-3 py-1.5 rounded text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    placeholder="Search frustrations by title or original text..." 
+                    className="w-full bg-card border border-border pl-10 pr-4 py-2 rounded-xl text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-sm h-10"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -303,13 +303,13 @@ export default function AdminPage() {
                     <select
                       value={categoryFilter} 
                       onChange={(e) => setCategoryFilter(e.target.value)}
-                      className="appearance-none bg-card border border-border/60 px-3 py-1.5 pr-8 rounded font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring w-full sm:w-auto min-w-[160px]"
+                      className="appearance-none bg-card border border-border px-3 py-2 pr-8 rounded-xl text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-sm h-10 w-full sm:w-auto min-w-[160px]"
                       aria-label="Filter by category"
                     >
-                      <option value="all">All Product Clusters</option>
+                      <option value="all">All Product Categories</option>
                       {CATEGORY_LIST.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
 
                   {/* Status Filter */}
@@ -317,7 +317,7 @@ export default function AdminPage() {
                     <select
                       value={statusFilter} 
                       onChange={(e) => setStatusFilter(e.target.value)}
-                      className="appearance-none bg-card border border-border/60 px-3 py-1.5 pr-8 rounded font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring w-full sm:w-auto min-w-[140px]"
+                      className="appearance-none bg-card border border-border px-3 py-2 pr-8 rounded-xl text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-sm h-10 w-full sm:w-auto min-w-[140px]"
                       aria-label="Filter by status"
                     >
                       <option value="all">All Statuses</option>
@@ -326,52 +326,52 @@ export default function AdminPage() {
                       <option value="in_progress">In Progress</option>
                       <option value="solved">Solved</option>
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 </div>
               </div>
 
               {/* Signals Grid Table */}
-              <div className="border border-border/40 rounded overflow-hidden">
+              <div className="border border-border rounded-2xl overflow-hidden shadow-sm bg-card">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-muted/40 border-b border-border/40 font-mono text-muted-foreground text-[10px] uppercase tracking-wider">
-                        <th className="p-4 font-semibold min-w-[280px]">Signal Detail</th>
-                        <th className="p-4 font-semibold min-w-[140px]">Cluster / Priority</th>
-                        <th className="p-4 font-semibold min-w-[120px]">Impact Metrics</th>
-                        <th className="p-4 font-semibold min-w-[140px]">Channel & Origin</th>
-                        <th className="p-4 font-semibold min-w-[140px]">Control Status</th>
-                        <th className="p-4 font-semibold text-right w-24">Age</th>
+                      <tr className="bg-muted/40 border-b border-border font-sans text-muted-foreground text-[10px] uppercase tracking-wider font-semibold">
+                        <th className="p-4 min-w-[280px]">Signal Detail</th>
+                        <th className="p-4 min-w-[140px]">Cluster / Priority</th>
+                        <th className="p-4 min-w-[120px]">Impact Metrics</th>
+                        <th className="p-4 min-w-[140px]">Channel & Origin</th>
+                        <th className="p-4 min-w-[140px]">Control Status</th>
+                        <th className="p-4 text-right w-24">Age</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/40 bg-card">
+                    <tbody className="divide-y divide-border">
                       {loading ? (
                         <tr>
-                          <td colSpan={6} className="p-12 text-center text-muted-foreground font-mono">
-                            <Activity className="w-5 h-5 animate-spin mx-auto mb-2 opacity-50" />
+                          <td colSpan={6} className="p-12 text-center text-muted-foreground font-sans">
+                            <Activity className="w-5 h-5 animate-spin mx-auto mb-2 opacity-50 text-primary" />
                             <span>Parsing pipeline clusters...</span>
                           </td>
                         </tr>
                       ) : filtered.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="p-12 text-center text-muted-foreground font-mono">
-                            <Inbox className="w-5 h-5 mx-auto mb-2 opacity-40" />
-                            <span>No administrative signals match criteria</span>
+                          <td colSpan={6} className="p-12 text-center text-muted-foreground font-sans">
+                            <Inbox className="w-5 h-5 mx-auto mb-2 opacity-40 text-primary" />
+                            <span>No signals match criteria</span>
                           </td>
                         </tr>
                       ) : filtered.map(p => (
                         <tr key={p.id} className="hover:bg-muted/10 transition-colors align-top">
                           <td className="p-4 space-y-2 max-w-md">
                             <div>
-                              <span className="font-semibold text-sm text-foreground block">
-                                {p.suggested_title}
+                              <span className="font-bold text-sm text-foreground block font-serif">
+                                "{p.suggested_title}"
                               </span>
                               <span className="text-[10px] font-mono text-muted-foreground uppercase block mt-0.5">
                                 ID: {p.id.slice(0, 8)}
                               </span>
                             </div>
-                            <div className="text-muted-foreground/80 text-[11px] leading-relaxed bg-muted/40 px-2.5 py-1.5 rounded border border-border/30 font-mono">
+                            <div className="text-muted-foreground text-xs leading-relaxed bg-muted/30 px-3 py-2 rounded-xl border border-border/40 italic font-sans">
                               "{p.original_text}"
                             </div>
                           </td>
@@ -380,29 +380,31 @@ export default function AdminPage() {
                               <span style={{ color: CATEGORIES[p.category]?.color || '#ccc' }}>●</span>
                               {CATEGORIES[p.category]?.label || p.category}
                             </div>
-                            <div className={`w-fit px-1.5 py-0.5 rounded text-[9px] font-mono font-medium border uppercase tracking-wider ${
+                            <div className={`w-fit px-2 py-0.5 rounded-full text-[9px] font-medium border uppercase tracking-wider ${
                               p.severity === 'high' 
                                 ? 'bg-red-500/10 text-red-600 border-red-500/20' 
                                 : p.severity === 'medium'
                                 ? 'bg-amber-500/10 text-amber-600 border-amber-500/20'
-                                : 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
+                                : 'bg-blue-500/10 text-blue-600 border-blue-500/20'
                             }`}>
-                              {p.severity} Priority
+                              {p.severity}
                             </div>
                           </td>
                           <td className="p-4 space-y-1 font-mono">
-                            <div className="text-xs font-semibold text-foreground">
-                              {p.vote_count} <span className="text-[10px] font-normal text-muted-foreground uppercase font-sans">votes</span>
+                            <div className="text-xs font-bold text-foreground">
+                              {p.vote_count} <span className="text-[9px] font-normal text-muted-foreground uppercase font-sans">votes</span>
                             </div>
-                            <div className="text-[10px] text-muted-foreground uppercase">
-                              Impact: {getPriorityScore(p).toFixed(0)}
+                            <div className="text-[10px] text-muted-foreground">
+                              Priority: {getPriorityScore(p).toFixed(0)}
                             </div>
                           </td>
                           <td className="p-4 space-y-1 text-xs">
-                            <div className="text-foreground font-medium">
+                            <div className="text-foreground font-semibold flex items-center gap-1">
+                              <ShoppingBag className="w-3.5 h-3.5 text-primary shrink-0" />
                               {p.major_outfit_source || 'Direct Channel'}
                             </div>
-                            <div className="text-muted-foreground font-mono text-[10px]">
+                            <div className="text-muted-foreground font-sans text-[10px] flex items-center gap-1">
+                              <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
                               {[p.city, p.state].filter(Boolean).join(', ') || 'Global'}
                             </div>
                           </td>
@@ -411,7 +413,7 @@ export default function AdminPage() {
                               <select 
                                 value={p.status} 
                                 aria-label={`Update status for signal: ${p.suggested_title || p.id}`}
-                                className="appearance-none bg-card border border-border/60 pl-2.5 pr-8 py-1.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring w-full min-w-[130px]"
+                                className="appearance-none bg-card border border-border pl-2.5 pr-8 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary w-full min-w-[130px]"
                                 onChange={(e) => updateStatus(p.id, e.target.value)}
                               >
                                 <option value="open">OPEN</option>
@@ -422,7 +424,7 @@ export default function AdminPage() {
                               <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                             </div>
                           </td>
-                          <td className="p-4 text-muted-foreground font-mono text-[11px] whitespace-nowrap text-right">
+                          <td className="p-4 text-muted-foreground text-[10px] whitespace-nowrap text-right">
                             <div className="inline-flex items-center gap-1">
                               <Clock className="w-3 h-3 text-muted-foreground/60" />
                               {timeAgo(p.created_at)}
@@ -443,61 +445,62 @@ export default function AdminPage() {
               className="space-y-6"
             >
               {/* Feedback Table */}
-              <div className="border border-border/40 rounded overflow-hidden">
+              <div className="border border-border rounded-2xl overflow-hidden shadow-sm bg-card">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-muted/40 border-b border-border/40 font-mono text-muted-foreground text-[10px] uppercase tracking-wider">
-                        <th className="p-4 font-semibold min-w-[320px]">User Voice</th>
-                        <th className="p-4 font-semibold min-w-[120px]">Classification</th>
-                        <th className="p-4 font-semibold min-w-[160px]">Origin Context</th>
-                        <th className="p-4 font-semibold text-right w-24">Age</th>
+                      <tr className="bg-muted/40 border-b border-border font-sans text-muted-foreground text-[10px] uppercase tracking-wider font-semibold">
+                        <th className="p-4 min-w-[320px]">User Voice</th>
+                        <th className="p-4 min-w-[120px]">Classification</th>
+                        <th className="p-4 min-w-[160px]">Origin Context</th>
+                        <th className="p-4 text-right w-24">Age</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/40 bg-card">
+                    <tbody className="divide-y divide-border">
                       {loading ? (
                         <tr>
-                          <td colSpan={4} className="p-12 text-center text-muted-foreground font-mono">
-                            <Activity className="w-5 h-5 animate-spin mx-auto mb-2 opacity-50" />
+                          <td colSpan={4} className="p-12 text-center text-muted-foreground font-sans">
+                            <Activity className="w-5 h-5 animate-spin mx-auto mb-2 opacity-50 text-primary" />
                             <span>Syncing feedback inbox...</span>
                           </td>
                         </tr>
                       ) : feedback.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="p-12 text-center text-muted-foreground font-mono">
-                            <Inbox className="w-5 h-5 mx-auto mb-2 opacity-40" />
+                          <td colSpan={4} className="p-12 text-center text-muted-foreground font-sans">
+                            <Inbox className="w-5 h-5 mx-auto mb-2 opacity-40 text-primary" />
                             <span>Feedback inbox is empty</span>
                           </td>
                         </tr>
                       ) : feedback.map(f => (
                         <tr key={f.id} className="hover:bg-muted/10 transition-colors align-top">
                           <td className="p-4 space-y-2">
-                            <p className="text-sm font-medium leading-relaxed max-w-2xl text-foreground">
-                              {f.message}
+                            <p className="text-sm font-medium leading-relaxed max-w-2xl text-foreground font-serif">
+                              "{f.message}"
                             </p>
                             {f.screenshot && (
-                              <div className="mt-2 p-2 bg-muted/20 rounded border border-border/30 w-fit">
-                                <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider block mb-1">
+                              <div className="mt-2 p-2 bg-muted/20 rounded-xl border border-border w-fit">
+                                <span className="text-[9px] font-sans text-muted-foreground uppercase tracking-wider block mb-1 font-semibold">
                                   Attached Evidence
                                 </span>
-                                <img src={f.screenshot} className="max-h-32 rounded border border-border/30 shadow-none" alt="Feedback evidence" />
+                                <img src={f.screenshot} className="max-h-32 rounded-lg border border-border shadow-sm" alt="Feedback evidence" />
                               </div>
                             )}
                           </td>
                           <td className="p-4">
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium border border-border/60 bg-muted/40 uppercase tracking-wider text-foreground">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-medium border border-border bg-muted/45 uppercase tracking-wider text-foreground">
                               {f.type}
                             </span>
                           </td>
                           <td className="p-4 space-y-1">
-                            <div className="font-mono text-[10px] text-foreground font-semibold">
+                            <div className="text-[10px] text-foreground font-semibold flex items-center gap-1">
+                              <ShoppingBag className="w-3.5 h-3.5 text-primary shrink-0" />
                               {f.purchase_location || 'General'}
                             </div>
-                            <div className="text-[10px] text-muted-foreground font-mono truncate max-w-[150px]">
+                            <div className="text-[10px] text-muted-foreground truncate max-w-[150px]">
                               Path: {f.page}
                             </div>
                           </td>
-                          <td className="p-4 text-muted-foreground font-mono text-[11px] whitespace-nowrap text-right">
+                          <td className="p-4 text-muted-foreground text-[10px] whitespace-nowrap text-right">
                             <div className="inline-flex items-center gap-1">
                               <Clock className="w-3 h-3 text-muted-foreground/60" />
                               {timeAgo(f.created_at)}
@@ -514,10 +517,10 @@ export default function AdminPage() {
         </main>
       </div>
 
-      <footer className="border-t border-border/40 bg-muted/10 mt-16 py-8">
-        <div className="container max-w-6xl px-4 mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] font-mono text-muted-foreground">
+      <footer className="border-t border-border bg-muted/10 mt-16 py-8">
+        <div className="container max-w-6xl px-6 mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] font-sans text-muted-foreground font-semibold">
           <div className="flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-foreground" />
+            <Lock className="w-3.5 h-3.5 text-primary" />
             <span>MIRA PROTOCOL ACTIVE — SECURE COMPLIANT SESSION</span>
           </div>
           <div>
