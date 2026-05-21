@@ -40,5 +40,12 @@
     "description": "style: redesign signal feed page into dense tabular data grid",
     "files": ["src/app/feed/page.js", "src/app/feed/page.module.css"],
     "tests_passed": true
+  },
+  {
+    "commit": "b954ee8716da5b52bc8e73dd0e0efa8642a45b9d",
+    "timestamp": "2026-05-21T08:03:40Z",
+    "description": "style: redesign submit page with structured step-by-step progress tracking",
+    "files": ["src/app/submit/page.js", "src/app/submit/page.module.css"],
+    "tests_passed": true
   }
 ]
