@@ -1,0 +1,9 @@
+# Antigravity Redesign UI Changelog
+
+## [ag/redesign-ui] - Style Update
+- Set global border radius to 6px in globals.css
+- Redesigned Header to use a flat border navigation layout, removed display italics, and simplified typography.
+- Redesigned Footer to remove background animations, reduce visual padding, and standardize alignment.
+- Redesigned Homepage as a structured telemetry dashboard and operations portal, replacing marketing hero with clean functional data widgets and a tabular category index.
+
+
