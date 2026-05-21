@@ -1,6 +1,6 @@
 'use client';
 import { Button } from '@/components/ui/button';
-import { Zap } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 export default function Footer() {
   const openSupportWidget = () => {
@@ -9,38 +9,38 @@ export default function Footer() {
   };
 
   return (
-    <footer className="w-full border-t border-border/45 bg-background py-12 relative">
+    <footer className="w-full border-t border-border/40 bg-background py-12 relative">
       <div className="container flex flex-col md:flex-row justify-between items-start gap-8">
         <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-foreground fill-foreground" />
-            <span className="text-lg font-bold tracking-tight uppercase">PROLVE</span>
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-lg font-bold tracking-tight text-foreground font-serif">PROLVE</span>
           </div>
-          <p className="text-muted-foreground text-xs max-w-sm leading-relaxed">
-            Apparel defect intelligence system. Aggregating structured quality failure signals to drive manufacturing improvements.
+          <p className="text-muted-foreground text-sm max-w-md leading-relaxed">
+            A public initiative dedicated to improving clothing quality, sizing consistency, and design standards for women. We believe clothes should fit and last. Share your voice—no login required.
           </p>
-          <div className="flex items-center gap-4 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-            <span>© 2026 Prolve System</span>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground/80">
+            <span>© 2026 Prolve Initiative</span>
             <span className="w-1.5 h-1.5 rounded-full bg-border" />
-            <span className="text-muted-foreground/60">Secure Telemetry Link</span>
+            <span className="hover:text-primary transition-colors cursor-pointer" onClick={openSupportWidget}>Privacy & Help</span>
           </div>
         </div>
         
-        <div className="flex flex-col items-start md:items-end gap-3">
-          <div className="space-y-1 text-left md:text-right">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground">Support Channel</h4>
-            <p className="text-muted-foreground text-xs max-w-xs leading-relaxed">
-              Report system anomalies or request diagnostic support.
+        <div className="flex flex-col items-start md:items-end gap-3 max-w-sm">
+          <div className="space-y-1.5 text-left md:text-right">
+            <h4 className="text-sm font-semibold text-foreground font-serif">Have questions?</h4>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              We're here to help. Reach out to learn more about how we handle feedback to drive product improvements.
             </p>
           </div>
           <Button
             variant="outline"
             size="sm"
-            className="font-medium text-xs rounded border-border/60 hover:bg-muted transition-all duration-200 shadow-none"
+            className="font-medium text-xs rounded-lg border-border hover:bg-muted text-foreground transition-all shadow-none mt-1"
             onClick={openSupportWidget}
             aria-haspopup="dialog"
           >
-            Open Support Channel
+            Ask a Question
           </Button>
         </div>
       </div>
