@@ -1,4 +1,18 @@
 import './globals.css';
+import { Plus_Jakarta_Sans, Fraunces } from 'next/font/google';
+
+const sansFont = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const serifFont = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
 
 export const metadata = {
   title: 'Prolve — Your Clothes Have a Problem. Share It Anonymously.',
@@ -21,7 +35,7 @@ export default async function RootLayout({ children }) {
   const restrictCapture = headersList.get('x-restrict-capture') !== 'false';
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${sansFont.variable} ${serifFont.variable}`}>
       <body>
         <SecurityGuard restrictCapture={restrictCapture} />
         <div className="page-bg" aria-hidden="true" />

@@ -1,5 +1,18 @@
 export const CHANGELOG_ITEMS = [
   {
+    version: "v1.2.1",
+    date: "2026-05-25",
+    title: "Typography Refresh & Performance Optimization",
+    commits: [
+      { hash: "67241ed", author: "shadowcleets-new", msg: "style: refresh typography with Fraunces and Plus Jakarta Sans and fix Tailwind overriding" }
+    ],
+    details: [
+      "Upgraded Prolve typography pairing to Fraunces (serif for headings) and Plus Jakarta Sans (sans-serif for body and UI).",
+      "Replaced blocking external CSS Google Fonts @import with optimized next/font/google loading to prevent layout shifts (CLS) and speed up page rendering.",
+      "Updated tailwind.config.mjs to map default sans and serif fonts to CSS variables, resolving the Tailwind font override issue."
+    ]
+  },
+  {
     version: "v1.2.0",
     date: "2026-05-25",
     title: "Live Stats Reset & Voice Removal Integration",
