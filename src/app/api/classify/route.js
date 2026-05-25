@@ -19,7 +19,7 @@ function isRateLimited(ip) {
 
 export async function POST(request) {
   try {
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
+    const ip = request.ip || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     if (isRateLimited(ip)) {
       return NextResponse.json({ error: 'rate_limited', message: 'Too many requests. Please try again later.' }, { status: 429 });
     }
