@@ -228,7 +228,7 @@ function SubmitFormContent() {
               What needs to improve?
             </h1>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Share your clothing frustration in your own words. You can speak or write naturally. Mixing language dialects (e.g. Hinglish, Hindi, Bengali) is fully supported.
+              Share your clothing frustration in your own words. You can write naturally. Mixing language dialects (e.g. Hinglish, Hindi, Bengali) is fully supported.
             </p>
           </div>
 
@@ -308,7 +308,7 @@ function SubmitFormContent() {
             {loading ? (
               <span className="flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" />
-                Listening & processing...
+                Analyzing & processing...
               </span>
             ) : (
               <span className="flex items-center justify-center gap-1.5">

@@ -41,7 +41,7 @@ function AnimatedCounter({ target, duration = 1500 }) {
 }
 
 export default function HomePage() {
-  const [stats, setStats] = useState({ totalProblems: 0, totalVotes: 0 });
+  const [stats, setStats] = useState({ totalProblems: 0, totalVotes: 0, categories: 0 });
   const [recentProblems, setRecentProblems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -74,6 +74,13 @@ export default function HomePage() {
 
     fetchStats();
     fetchRecent();
+
+    const interval = setInterval(() => {
+      fetchStats();
+      fetchRecent();
+    }, 5000);
+
+    return () => clearInterval(interval);
   }, []);
 
   const fallbackProblems = [
@@ -204,22 +211,30 @@ export default function HomePage() {
         </div>
 
         {/* Soft Trust Statistics */}
-        <div className="border border-border/40 bg-accent/30 rounded-2xl p-6 text-center max-w-xl mx-auto space-y-3">
+        <div className="border border-border/40 bg-accent/30 rounded-2xl p-6 text-center max-w-2xl mx-auto space-y-3">
           <div className="flex justify-center items-center gap-6 divide-x divide-border/60">
             <div className="px-2">
               <span className="text-3xl font-bold text-primary font-serif">
-                <AnimatedCounter target={stats.totalProblems ? stats.totalProblems + 5240 : 5420} />
+                <AnimatedCounter target={stats.totalProblems} />
               </span>
-              <span className="block text-xs text-muted-foreground uppercase tracking-wider mt-1 font-sans">
-                Voices Shared
+              <span className="block text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-sans">
+                Problems Shared
+              </span>
+            </div>
+            <div className="pl-6 px-4">
+              <span className="text-3xl font-bold text-foreground font-serif">
+                <AnimatedCounter target={stats.totalVotes} />
+              </span>
+              <span className="block text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-sans">
+                Validations
               </span>
             </div>
             <div className="pl-6 pr-2">
-              <span className="text-3xl font-bold text-foreground font-serif">
-                <AnimatedCounter target={stats.totalVotes ? stats.totalVotes + 12840 : 13240} />
+              <span className="text-3xl font-bold text-primary font-serif">
+                <AnimatedCounter target={stats.categories} />
               </span>
-              <span className="block text-xs text-muted-foreground uppercase tracking-wider mt-1 font-sans">
-                Upvotes & Validations
+              <span className="block text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-sans">
+                Data Clusters
               </span>
             </div>
           </div>

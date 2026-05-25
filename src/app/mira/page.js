@@ -19,8 +19,86 @@ import {
   Inbox,
   Lock,
   ChevronDown,
-  Sparkles
+  Sparkles,
+  ShoppingBag,
+  MapPin
 } from 'lucide-react';
+import { CHANGELOG_ITEMS } from './changelogData';
+
+function ChangelogTab() {
+  const [expandedVersions, setExpandedVersions] = useState({});
+
+  const toggleExpand = (version) => {
+    setExpandedVersions(prev => ({
+      ...prev,
+      [version]: !prev[version]
+    }));
+  };
+
+  return (
+    <div className="border border-border rounded-2xl p-6 bg-card shadow-sm space-y-8 animate-fade-in">
+      <div className="border-b border-border/40 pb-4">
+        <h3 className="text-lg font-bold text-foreground font-serif">Project Update Ledger</h3>
+        <p className="text-xs text-muted-foreground mt-1">Official release log and git ledger of the Prolve initiative.</p>
+      </div>
+
+      <div className="relative border-l border-border/60 ml-4 pl-6 space-y-10">
+        {CHANGELOG_ITEMS.map((item) => {
+          const isExpanded = !!expandedVersions[item.version];
+          return (
+            <div key={item.version} className="relative">
+              {/* Timeline dot */}
+              <div className="absolute -left-[33px] top-1.5 w-4 h-4 rounded-full border border-primary bg-background flex items-center justify-center">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono text-[9px] font-bold">
+                    {item.version}
+                  </span>
+                  <h4 className="text-sm font-bold text-foreground font-serif">{item.title}</h4>
+                  <span className="text-[10px] text-muted-foreground font-sans font-medium">{item.date}</span>
+                </div>
+
+                <ul className="list-disc list-inside space-y-1.5 pl-1 text-xs text-muted-foreground leading-relaxed">
+                  {item.details.map((detail, dIdx) => (
+                    <li key={dIdx} className="font-sans font-medium text-muted-foreground">
+                      {detail}
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Commits Section */}
+                <div className="pt-1">
+                  <button
+                    onClick={() => toggleExpand(item.version)}
+                    className="flex items-center gap-1 text-[9px] font-sans font-bold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                  >
+                    <span>{isExpanded ? "Hide Commit Logs" : "Show Commit Logs"}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                  </button>
+
+                  {isExpanded && (
+                    <div className="mt-3 p-4 bg-muted/20 border border-border/40 rounded-xl space-y-2 font-mono text-[10px] text-muted-foreground leading-normal">
+                      {item.commits.map((c) => (
+                        <div key={c.hash} className="flex gap-2 items-start">
+                          <span className="text-primary font-bold">{c.hash}</span>
+                          <span className="text-foreground/80 font-bold shrink-0">[{c.author}]</span>
+                          <span className="text-muted-foreground">{c.msg}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function AdminPage() {
   const [problems, setProblems] = useState([]);
@@ -217,6 +295,21 @@ export default function AdminPage() {
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Feedback ({feedback.length})</span>
+            </button>
+            <button 
+              id="tab-changelog"
+              role="tab"
+              aria-selected={activeTab === 'changelog'}
+              aria-controls="panel-changelog"
+              onClick={() => setActiveTab('changelog')}
+              className={`flex items-center gap-2 pb-3 text-xs font-semibold uppercase tracking-wider border-b-2 transition-all ${
+                activeTab === 'changelog' 
+                  ? 'border-primary text-primary' 
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>System Changelog</span>
             </button>
           </div>
 
@@ -437,7 +530,7 @@ export default function AdminPage() {
                 </div>
               </div>
             </div>
-          ) : (
+          ) : activeTab === 'feedback' ? (
             <div 
               id="panel-feedback"
               role="tabpanel"
@@ -512,6 +605,16 @@ export default function AdminPage() {
                   </table>
                 </div>
               </div>
+            </div>
+          ) : (
+            <div 
+              id="panel-changelog"
+              role="tabpanel"
+              aria-labelledby="tab-changelog"
+              className="space-y-6"
+            >
+              {/* Changelog timeline */}
+              <ChangelogTab />
             </div>
           )}
         </main>

@@ -1,5 +1,19 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/women-first-polish] - Voice Removal, Live Stats Reset, and Admin Changelog Timeline
+- Removed "voice-enabled" claims from the site's metadata description in layout.js.
+- Updated title from "Prolve — Your Clothes Have a Problem. We're Listening." to "Prolve — Your Clothes Have a Problem. Share It Anonymously." to align with text-only submissions.
+- Removed "speak or" from the submit page instructions to guide users to only write naturally.
+- Changed the loader state text on submission from "Listening & processing..." to "Analyzing & processing...".
+- Replaced mock statistics offsets (+5240, +12840) with actual live database values.
+- Refactored homepage stats block into a three-column layout (Problems Shared, Validations, Data Clusters) matching the screenshot design.
+- Implemented real-time polling to silently update counts every 5 seconds.
+- Generated a structured project release history and git commit ledger dating back to the start of the project.
+- Integrated a new "System Changelog" tab in the MIRA moderation console.
+- Created an interactive timeline component showing release titles, dates, descriptions, and expandable commit logs.
+- Fixed a silent bug by properly importing the `ShoppingBag` and `MapPin` components in the MIRA module.
+- Backported button element 'asChild' cloning logic and tailwind container centering configurations to prevent layout breakage.
+
 ## [ag/women-first-redesign] - Visual Polish (ba1102de)
 - Mapped missing custom CSS variables (radii, transition, fonts, and borders) to globals.css to restore broken SupportWidget styling.
 - Constrained Header and Footer container widths to max-w-5xl, aligning them with the main body grid on wide monitors.

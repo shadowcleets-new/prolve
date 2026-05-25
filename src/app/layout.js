@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Prolve — Your Clothes Have a Problem. We\'re Listening.',
-  description: 'Tell us what frustrates you about Indian fashion. Anonymous, multilingual, voice-enabled. Your problems drive better manufacturing.',
+  title: 'Prolve — Your Clothes Have a Problem. Share It Anonymously.',
+  description: 'Tell us what frustrates you about Indian fashion. Anonymous and multilingual. Your problems drive better manufacturing.',
   keywords: 'women apparel, fashion feedback, Indian clothing, kurti problems, jeans issues, activewear feedback',
   openGraph: {
     title: 'Prolve — Problems Are Products Waiting To Be Born',
