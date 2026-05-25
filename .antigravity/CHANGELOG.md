@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/dark-mode] - Dark Mode Theme Support (a08b2a0b)
+- Designed and integrated a smooth, high-fidelity light/dark mode toggle button inside the header bar.
+- Implemented a pre-hydration inline script inside layout.js to prevent light/dark theme flashing during initial paint.
+- Added CSS transitions in globals.css for background, border, and text properties to enable smooth visual theme switching.
+- Updated administrative changelogData.js to include v1.2.2 release detailing dark mode theme support.
+
 ## [ag/fix-sso-redirect] - Fix Admin SSO Redirect to Homepage
 - **Root cause:** `auth/callback/route.js` called `createClient()` (cookie store) to exchange the OAuth code, then created a *separate* `NextResponse.redirect()` — so Supabase's `Set-Cookie` headers were written into the cookie store but never attached to the actual HTTP response the browser received. The browser arrived at `/mira` with no session cookie, the middleware bounced it back to `/mira/login`, which then auto-redirected to `/` as an unauthenticated state.
 - **Fix 1 (callback):** Rewrote `auth/callback/route.js` to use `createServerClient` with a `setAll` hook that writes cookies directly onto the `redirectResponse` object (not a separate cookie store). Session cookie is now guaranteed to be in the browser before it follows the 307 to `/mira`.

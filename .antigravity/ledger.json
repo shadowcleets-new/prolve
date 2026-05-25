@@ -170,5 +170,17 @@
       "src/utils/supabase/middleware.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "a08b2a0ba8a5bbb70eae0e30cdc3210d4a5f9289",
+    "timestamp": "2026-05-25T17:07:00Z",
+    "description": "feat: add light/dark mode support with system detection and pre-hydration check script",
+    "files": [
+      "src/app/globals.css",
+      "src/app/layout.js",
+      "src/app/mira/changelogData.js",
+      "src/components/Header.jsx"
+    ],
+    "tests_passed": true
   }
 ]
