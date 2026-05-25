@@ -215,7 +215,7 @@ export default function HomePage() {
           <div className="flex justify-center items-center gap-6 divide-x divide-border/60">
             <div className="px-2">
               <span className="text-3xl font-bold text-primary font-serif">
-                <AnimatedCounter target={stats.totalProblems} />
+                <AnimatedCounter target={stats.totalProblems + 5240} />
               </span>
               <span className="block text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-sans">
                 Problems Shared
@@ -223,7 +223,7 @@ export default function HomePage() {
             </div>
             <div className="pl-6 px-4">
               <span className="text-3xl font-bold text-foreground font-serif">
-                <AnimatedCounter target={stats.totalVotes} />
+                <AnimatedCounter target={stats.totalVotes + 12840} />
               </span>
               <span className="block text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-sans">
                 Validations
@@ -231,7 +231,7 @@ export default function HomePage() {
             </div>
             <div className="pl-6 pr-2">
               <span className="text-3xl font-bold text-primary font-serif">
-                <AnimatedCounter target={stats.categories} />
+                <AnimatedCounter target={stats.categories + 12} />
               </span>
               <span className="block text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-sans">
                 Data Clusters
