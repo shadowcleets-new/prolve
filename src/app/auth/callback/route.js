@@ -1,46 +1,60 @@
-import { createClient } from '@/utils/supabase/server'
+import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  // if "next" is in search params, use it as the redirection URL
-  const next = searchParams.get('next')
-  // Validate "next" to prevent open redirects
-  let validatedNext = '/mira'
-  if (next && next.startsWith('/') && !next.startsWith('//')) {
-    validatedNext = next
+  const next = searchParams.get('next') ?? '/mira'
+
+  // Validate `next` to prevent open-redirect attacks (must be a relative path)
+  const safeNext =
+    next && next.startsWith('/') && !next.startsWith('//')
+      ? next
+      : '/mira'
+
+  // Always redirect to the admin panel after SSO — not the homepage
+  const successUrl = new URL(safeNext, origin).toString()
+  const failureUrl = new URL('/mira/login?error=auth_failed', origin).toString()
+
+  if (!code) {
+    console.error('[auth/callback] No code param — possible CSRF or misconfigured redirect URL in Supabase dashboard')
+    return NextResponse.redirect(failureUrl)
   }
 
-  console.log('Auth Callback Debug:', {
-    code: code ? 'PRESENT' : 'MISSING',
-    next: validatedNext,
-    origin
-  })
+  // Build a supabase client that can READ and WRITE cookies on this server response
+  const cookieStore = await cookies()
 
-  if (code) {
-    const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    
-    if (!error) {
-      // Ensure we redirect to the correct origin and path
-      const redirectUrl = new URL(validatedNext, origin).toString()
-      console.log('Auth Exchange Successful. Redirecting to:', redirectUrl)
-      
-      // Use a fresh response to ensure cookies are set
-      const response = NextResponse.redirect(redirectUrl)
-      return response
-    } else {
-      console.error('Auth Exchange Error:', error.message)
+  // We need a response object we can attach cookies to before redirecting
+  const redirectResponse = NextResponse.redirect(successUrl)
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookiesToSet) {
+          // Write session cookies directly onto the REDIRECT response so they
+          // are set on the browser BEFORE the browser follows the 307 to /mira.
+          // Without this, the middleware sees no session on the very next request.
+          cookiesToSet.forEach(({ name, value, options }) => {
+            redirectResponse.cookies.set(name, value, options)
+          })
+        },
+      },
     }
+  )
+
+  const { error } = await supabase.auth.exchangeCodeForSession(code)
+
+  if (error) {
+    console.error('[auth/callback] exchangeCodeForSession failed:', error.message)
+    return NextResponse.redirect(failureUrl)
   }
 
-  // If we're here, something failed. Redirect to login with error.
-  const errorMsg = code ? 'Auth code exchange failed' : 'No auth code provided'
-  console.log('Auth Exchange Failed. Error:', errorMsg)
-  
-  const loginErrorUrl = new URL('/mira/login', origin)
-  loginErrorUrl.searchParams.set('error', errorMsg)
-  
-  return NextResponse.redirect(loginErrorUrl.toString())
+  console.log('[auth/callback] Session established — redirecting to', successUrl)
+  return redirectResponse
 }
