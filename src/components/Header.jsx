@@ -1,12 +1,31 @@
 'use client';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Sun, Moon } from 'lucide-react';
 
 export default function Header() {
   const pathname = usePathname();
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 
+      (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    setTheme(savedTheme);
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    localStorage.setItem('theme', nextTheme);
+    if (nextTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
 
   const navItems = [
     { href: '/', label: 'Our Initiative' },
@@ -43,7 +62,21 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="rounded-lg h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 h-4 text-primary" />
+            ) : (
+              <Moon className="h-4 h-4 text-primary" />
+            )}
+          </Button>
+
           <Button asChild variant="default" size="sm" className="hidden sm:inline-flex font-medium text-xs rounded-lg px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm border border-transparent">
             <Link href="/submit">Share Frustration</Link>
           </Button>

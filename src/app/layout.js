@@ -36,6 +36,25 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en" className={`${sansFont.variable} ${serifFont.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var theme = localStorage.getItem('theme');
+                  var supportDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  if (theme === 'dark' || (!theme && supportDark)) {
+                    document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
       <body>
         <SecurityGuard restrictCapture={restrictCapture} />
         <div className="page-bg" aria-hidden="true" />

@@ -1,5 +1,18 @@
 export const CHANGELOG_ITEMS = [
   {
+    version: "v1.2.2",
+    date: "2026-05-25",
+    title: "Light/Dark Mode Theme Support",
+    commits: [
+      { hash: "81cbaf1", author: "shadowcleets-new", msg: "feat: add light/dark mode support with system detection and pre-hydration check script" }
+    ],
+    details: [
+      "Designed and integrated a smooth, high-fidelity light/dark mode toggle button inside the header bar.",
+      "Implemented a pre-hydration inline script inside layout.js to prevent light/dark theme flashing during initial paint.",
+      "Added CSS transitions in globals.css for background, border, and text properties to enable smooth visual theme switching."
+    ]
+  },
+  {
     version: "v1.2.1",
     date: "2026-05-25",
     title: "Typography Refresh & Performance Optimization",
