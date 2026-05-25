@@ -182,5 +182,14 @@
       "src/components/Header.jsx"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "209099f8653b3da7c6f78c545fae523ff47dcdb8",
+    "timestamp": "2026-05-25T17:18:00Z",
+    "description": "feat: reset homepage counters to live database values without mock offsets",
+    "files": [
+      "src/app/page.js"
+    ],
+    "tests_passed": true
   }
 ]

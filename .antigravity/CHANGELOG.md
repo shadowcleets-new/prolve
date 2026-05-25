@@ -1,5 +1,8 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/reset-counters] - Reset Homepage Counters to Live Values (209099f8)
+- Reset all homepage statistics counters (Problems Shared, Validations, Data Clusters) to use pure live database counts, removing all static mock offsets (+5240, +12840, +12).
+
 ## [ag/dark-mode] - Dark Mode Theme Support (a08b2a0b)
 - Designed and integrated a smooth, high-fidelity light/dark mode toggle button inside the header bar.
 - Implemented a pre-hydration inline script inside layout.js to prevent light/dark theme flashing during initial paint.
