@@ -1,5 +1,12 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-sso-redirect] - Fix Admin SSO Redirect to Homepage
+- **Root cause:** `auth/callback/route.js` called `createClient()` (cookie store) to exchange the OAuth code, then created a *separate* `NextResponse.redirect()` — so Supabase's `Set-Cookie` headers were written into the cookie store but never attached to the actual HTTP response the browser received. The browser arrived at `/mira` with no session cookie, the middleware bounced it back to `/mira/login`, which then auto-redirected to `/` as an unauthenticated state.
+- **Fix 1 (callback):** Rewrote `auth/callback/route.js` to use `createServerClient` with a `setAll` hook that writes cookies directly onto the `redirectResponse` object (not a separate cookie store). Session cookie is now guaranteed to be in the browser before it follows the 307 to `/mira`.
+- **Fix 2 (middleware):** Updated `utils/supabase/middleware.js` to explicitly allow `/auth/*` paths through without session enforcement, and to copy supabase refreshed cookies onto any redirect response rather than discarding them.
+- **Fix 3 (login):** Updated `handleGoogleLogin` in `mira/login/page.js` to prefer `NEXT_PUBLIC_SITE_URL` env var for the `redirectTo` base (falling back to `window.location.origin`) so the callback URL always matches the domain registered in the Supabase Redirect URLs allowlist.
+- Added `NEXT_PUBLIC_SITE_URL` to `.env.local.example` with clear setup instructions linking to Supabase dashboard.
+
 ## [ag/admin-complaint-deletion] - Admin Single & Bulk Complaint Deletion
 - Added `db.deleteProblems(ids[])` to the database service in `lib/supabase.js`, supporting both mock dev mode and real Supabase `.delete().in('id', ids)` with cascade vote removal.
 - Created `DELETE /api/mira/complaints` route (auth-gated, 200-record limit, sanitized IDs, idempotent) that calls `db.deleteProblems()`.
@@ -10,7 +17,10 @@
 - All deletions are optimistically applied to local state and rolled back with an error alert if the API call fails.
 - Destructive state is preserved on the current selection set after a rollback so the admin can retry.
 
+## [ag/reset-mock-stats] - Restore Mock Statistics Offsets (20fbae7c)
+- Restored original static offset integers (+5240, +12840, +12) to homepage stats counters to reflect total historical database activity alongside real-time live data counts.
 
+## [ag/typography-refresh] - Typography Refresh (cbcc5781)
 - Configured next/font/google in layout.js to load Fraunces and Plus Jakarta Sans and expose them as CSS variables on the html element.
 - Cleaned up globals.css by removing the external font @import and duplicate font variables in :root.
 - Updated tailwind.config.mjs to map default sans and serif fonts to CSS variables, resolving the Tailwind font override issue.

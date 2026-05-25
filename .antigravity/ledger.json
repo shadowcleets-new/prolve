@@ -138,5 +138,37 @@
       "tailwind.config.mjs"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "20fbae7c6f14af2a35729483674c27a4342712b5",
+    "timestamp": "2026-05-25T15:34:00Z",
+    "description": "feat: restore mock statistics offsets to homepage counters",
+    "files": [
+      "src/app/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "f134c3ae379f4ceb675506f4351bcb0ab1673909",
+    "timestamp": "2026-05-25T15:48:00Z",
+    "description": "feat(admin): single and bulk complaint deletion in Mira console",
+    "files": [
+      "src/app/api/mira/complaints/route.js",
+      "src/app/mira/page.js",
+      "src/lib/supabase.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "35b2a81fabfd1d5acea90afb3ee432b103e9f5de",
+    "timestamp": "2026-05-25T16:27:00Z",
+    "description": "fix(auth): SSO Google login redirects to homepage instead of admin panel",
+    "files": [
+      ".env.local.example",
+      "src/app/auth/callback/route.js",
+      "src/app/mira/login/page.js",
+      "src/utils/supabase/middleware.js"
+    ],
+    "tests_passed": true
   }
 ]
