@@ -126,5 +126,17 @@
       "tailwind.config.mjs"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "cbcc578161eb404a23e000228a00a95491fca8f7",
+    "timestamp": "2026-05-25T15:32:00Z",
+    "description": "style: refresh typography with Fraunces and Plus Jakarta Sans and fix Tailwind overriding",
+    "files": [
+      "src/app/globals.css",
+      "src/app/layout.js",
+      "src/app/mira/changelogData.js",
+      "tailwind.config.mjs"
+    ],
+    "tests_passed": true
   }
 ]

@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/typography-refresh] - Typography Refresh (cbcc5781)
+- Configured next/font/google in layout.js to load Fraunces and Plus Jakarta Sans and expose them as CSS variables on the html element.
+- Cleaned up globals.css by removing the external font @import and duplicate font variables in :root.
+- Updated tailwind.config.mjs to map default sans and serif fonts to CSS variables, resolving the Tailwind font override issue.
+- Updated administrative changelogData.js to include v1.2.1 release detailing typography changes.
+
 ## [ag/women-first-polish] - Voice Removal, Live Stats Reset, and Admin Changelog Timeline
 - Removed "voice-enabled" claims from the site's metadata description in layout.js.
 - Updated title from "Prolve — Your Clothes Have a Problem. We're Listening." to "Prolve — Your Clothes Have a Problem. Share It Anonymously." to align with text-only submissions.
