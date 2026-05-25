@@ -1,6 +1,16 @@
 # Antigravity Redesign UI Changelog
 
-## [ag/typography-refresh] - Typography Refresh (cbcc5781)
+## [ag/admin-complaint-deletion] - Admin Single & Bulk Complaint Deletion
+- Added `db.deleteProblems(ids[])` to the database service in `lib/supabase.js`, supporting both mock dev mode and real Supabase `.delete().in('id', ids)` with cascade vote removal.
+- Created `DELETE /api/mira/complaints` route (auth-gated, 200-record limit, sanitized IDs, idempotent) that calls `db.deleteProblems()`.
+- Added `ConfirmDeleteModal` component in `mira/page.js` — renders as a fixed overlay with backdrop blur, red destructive CTA, loading spinner during deletion, and accessible ARIA roles.
+- Added per-row `Trash2` icon delete button that opens the modal for single complaint deletion.
+- Added row checkboxes (`Square`/`SquareCheck` icons) with a select-all header checkbox for bulk selection.
+- Added a contextual bulk-action bar (appears when ≥1 row is selected) showing selection count, Deselect All and bulk Delete buttons.
+- All deletions are optimistically applied to local state and rolled back with an error alert if the API call fails.
+- Destructive state is preserved on the current selection set after a rollback so the admin can retry.
+
+
 - Configured next/font/google in layout.js to load Fraunces and Plus Jakarta Sans and expose them as CSS variables on the html element.
 - Cleaned up globals.css by removing the external font @import and duplicate font variables in :root.
 - Updated tailwind.config.mjs to map default sans and serif fonts to CSS variables, resolving the Tailwind font override issue.

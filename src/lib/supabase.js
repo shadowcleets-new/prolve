@@ -181,6 +181,22 @@ export const db = {
     return await client.from('problems').delete().neq('id', '00000000-0000-0000-0000-000000000000');
   },
 
+  // Delete specific problems by ID array (admin) — single or bulk
+  async deleteProblems(ids = [], client = supabase) {
+    if (!ids || ids.length === 0) return { error: { message: 'No IDs provided' } };
+    if (isMock) {
+      const idSet = new Set(ids);
+      // Also evict votes for deleted problems
+      Object.keys(mockVotes).forEach(k => {
+        const problemId = k.split('_')[0];
+        if (idSet.has(problemId)) delete mockVotes[k];
+      });
+      mockProblems = mockProblems.filter(p => !idSet.has(p.id));
+      return { error: null };
+    }
+    return await client.from('problems').delete().in('id', ids);
+  },
+
   // Create a feedback entry
   async createFeedback(feedback, client = supabase) {
     if (isMock) {

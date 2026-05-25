@@ -21,7 +21,11 @@ import {
   ChevronDown,
   Sparkles,
   ShoppingBag,
-  MapPin
+  MapPin,
+  Trash2,
+  X,
+  SquareCheck,
+  Square
 } from 'lucide-react';
 import { CHANGELOG_ITEMS } from './changelogData';
 
@@ -100,6 +104,74 @@ function ChangelogTab() {
   );
 }
 
+// ── Confirmation Modal ─────────────────────────────────────────────────────
+function ConfirmDeleteModal({ count, onConfirm, onCancel, isDeleting }) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-modal-title"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onCancel}
+        aria-hidden="true"
+      />
+      {/* Card */}
+      <div className="relative z-10 w-full max-w-sm bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20">
+            <Trash2 className="w-5 h-5 text-red-600" />
+          </div>
+          <button
+            onClick={onCancel}
+            aria-label="Close"
+            className="text-muted-foreground hover:text-foreground transition-colors mt-0.5"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="space-y-1.5">
+          <h2 id="delete-modal-title" className="text-base font-bold text-foreground font-serif">
+            Delete {count === 1 ? '1 complaint' : `${count} complaints`}?
+          </h2>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            This action is <span className="font-semibold text-red-600">permanent</span> and
+            cannot be undone. The selected {count === 1 ? 'complaint' : 'complaints'} and all
+            associated votes will be removed from the database.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 pt-1">
+          <button
+            onClick={onCancel}
+            disabled={isDeleting}
+            className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted/30 transition-colors disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirm-delete-btn"
+            onClick={onConfirm}
+            disabled={isDeleting}
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors disabled:opacity-60"
+          >
+            {isDeleting ? (
+              <Activity className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="w-3.5 h-3.5" />
+            )}
+            {isDeleting ? 'Deleting…' : 'Yes, Delete'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [problems, setProblems] = useState([]);
   const [feedback, setFeedback] = useState([]);
@@ -108,6 +180,10 @@ export default function AdminPage() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  // ── Deletion state
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [deleteModal, setDeleteModal] = useState({ open: false, ids: [] });
+  const [isDeleting, setIsDeleting] = useState(false);
   const supabase = createClient();
   const router = useRouter();
 
@@ -169,6 +245,61 @@ export default function AdminPage() {
         body: JSON.stringify({ status })
       });
     } catch (err) { console.error(err); }
+  }
+
+  // ── Selection helpers ──────────────────────────────────────────────────
+  function toggleSelect(id) {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    if (selectedIds.size === filtered.length && filtered.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map(p => p.id)));
+    }
+  }
+
+  function openDeleteModal(ids) {
+    setDeleteModal({ open: true, ids });
+  }
+
+  async function executeDelete() {
+    const { ids } = deleteModal;
+    setIsDeleting(true);
+    // Optimistic update
+    const prevProblems = problems;
+    setProblems(prev => prev.filter(p => !ids.includes(p.id)));
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      ids.forEach(id => next.delete(id));
+      return next;
+    });
+
+    try {
+      const res = await fetch('/api/mira/complaints', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Delete failed');
+      }
+    } catch (err) {
+      console.error('[mira] delete error:', err);
+      // Rollback on failure
+      setProblems(prevProblems);
+      setSelectedIds(new Set(ids));
+      alert(`Failed to delete: ${err.message}`);
+    } finally {
+      setIsDeleting(false);
+      setDeleteModal({ open: false, ids: [] });
+    }
   }
 
   const sourceStats = problems.reduce((acc, p) => {
@@ -424,37 +555,100 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              {/* Bulk Action Bar — appears when ≥1 row selected */}
+              {selectedIds.size > 0 && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-center justify-between gap-4 px-4 py-3 rounded-2xl bg-red-500/5 border border-red-500/20 text-xs animate-fade-in"
+                >
+                  <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-semibold">
+                    <SquareCheck className="w-4 h-4" />
+                    <span>
+                      {selectedIds.size} {selectedIds.size === 1 ? 'complaint' : 'complaints'} selected
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setSelectedIds(new Set())}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground text-[10px] font-semibold transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                      Deselect All
+                    </button>
+                    <button
+                      id="bulk-delete-btn"
+                      onClick={() => openDeleteModal([...selectedIds])}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold transition-colors shadow-sm"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Delete {selectedIds.size === 1 ? '1 Selected' : `${selectedIds.size} Selected`}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Signals Grid Table */}
               <div className="border border-border rounded-2xl overflow-hidden shadow-sm bg-card">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-muted/40 border-b border-border font-sans text-muted-foreground text-[10px] uppercase tracking-wider font-semibold">
+                        {/* Select-all checkbox */}
+                        <th className="p-4 w-10">
+                          <button
+                            aria-label={selectedIds.size === filtered.length && filtered.length > 0 ? 'Deselect all' : 'Select all visible'}
+                            onClick={toggleSelectAll}
+                            className="text-muted-foreground hover:text-primary transition-colors"
+                          >
+                            {selectedIds.size === filtered.length && filtered.length > 0
+                              ? <SquareCheck className="w-4 h-4 text-primary" />
+                              : <Square className="w-4 h-4" />}
+                          </button>
+                        </th>
                         <th className="p-4 min-w-[280px]">Signal Detail</th>
                         <th className="p-4 min-w-[140px]">Cluster / Priority</th>
                         <th className="p-4 min-w-[120px]">Impact Metrics</th>
                         <th className="p-4 min-w-[140px]">Channel & Origin</th>
                         <th className="p-4 min-w-[140px]">Control Status</th>
                         <th className="p-4 text-right w-24">Age</th>
+                        <th className="p-4 w-12"><span className="sr-only">Actions</span></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
                       {loading ? (
                         <tr>
-                          <td colSpan={6} className="p-12 text-center text-muted-foreground font-sans">
+                          <td colSpan={8} className="p-12 text-center text-muted-foreground font-sans">
                             <Activity className="w-5 h-5 animate-spin mx-auto mb-2 opacity-50 text-primary" />
                             <span>Parsing pipeline clusters...</span>
                           </td>
                         </tr>
                       ) : filtered.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="p-12 text-center text-muted-foreground font-sans">
+                          <td colSpan={8} className="p-12 text-center text-muted-foreground font-sans">
                             <Inbox className="w-5 h-5 mx-auto mb-2 opacity-40 text-primary" />
                             <span>No signals match criteria</span>
                           </td>
                         </tr>
                       ) : filtered.map(p => (
-                        <tr key={p.id} className="hover:bg-muted/10 transition-colors align-top">
+                        <tr
+                          key={p.id}
+                          className={`hover:bg-muted/10 transition-colors align-top ${
+                            selectedIds.has(p.id) ? 'bg-red-500/5 border-l-2 border-l-red-400' : ''
+                          }`}
+                        >
+                          {/* Row checkbox */}
+                          <td className="p-4">
+                            <button
+                              aria-label={selectedIds.has(p.id) ? `Deselect complaint ${p.id.slice(0,8)}` : `Select complaint ${p.id.slice(0,8)}`}
+                              onClick={() => toggleSelect(p.id)}
+                              className="text-muted-foreground hover:text-primary transition-colors"
+                            >
+                              {selectedIds.has(p.id)
+                                ? <SquareCheck className="w-4 h-4 text-primary" />
+                                : <Square className="w-4 h-4" />}
+                            </button>
+                          </td>
                           <td className="p-4 space-y-2 max-w-md">
                             <div>
                               <span className="font-bold text-sm text-foreground block font-serif">
@@ -522,6 +716,16 @@ export default function AdminPage() {
                               <Clock className="w-3 h-3 text-muted-foreground/60" />
                               {timeAgo(p.created_at)}
                             </div>
+                          </td>
+                          {/* Per-row delete */}
+                          <td className="p-4">
+                            <button
+                              aria-label={`Delete complaint: ${p.suggested_title || p.id.slice(0,8)}`}
+                              onClick={() => openDeleteModal([p.id])}
+                              className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors border border-transparent hover:border-red-500/20"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -620,6 +824,16 @@ export default function AdminPage() {
         </main>
       </div>
 
+      {/* Confirmation modal (portal-level) */}
+      {deleteModal.open && (
+        <ConfirmDeleteModal
+          count={deleteModal.ids.length}
+          onConfirm={executeDelete}
+          onCancel={() => !isDeleting && setDeleteModal({ open: false, ids: [] })}
+          isDeleting={isDeleting}
+        />
+      )}
+
       <footer className="border-t border-border bg-muted/10 mt-16 py-8">
         <div className="container max-w-6xl px-6 mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] font-sans text-muted-foreground font-semibold">
           <div className="flex items-center gap-1.5">
@@ -634,3 +848,4 @@ export default function AdminPage() {
     </div>
   );
 }
+
