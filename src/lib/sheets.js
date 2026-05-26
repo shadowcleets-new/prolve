@@ -1,8 +1,9 @@
-
+import { supabase } from './supabaseClient';
 
 // Read script URL from environment
 const scriptUrl = process.env.GOOGLE_SHEETS_SCRIPT_URL;
 const isMock = !scriptUrl || scriptUrl.includes('placeholder') || scriptUrl === '';
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const csvUrl = 'https://docs.google.com/spreadsheets/d/1GC_Z-TFGdTdyVIWJkUtziaYF3o1mc_ANNRznHpPF5GY/export?format=csv';
 
@@ -219,6 +220,33 @@ export const db = {
       const responseData = JSON.parse(responseText);
       if (responseData.status === 'error') throw new Error(responseData.message);
 
+      if (supabase) {
+        try {
+          const { error: pgError } = await supabase.from('problems').insert([{
+            id,
+            original_text: problem.original_text,
+            translated_text: problem.translated_text,
+            detected_language: problem.detected_language,
+            category: problem.category,
+            issue_type: problem.issue_type,
+            suggested_title: problem.suggested_title,
+            severity: problem.severity,
+            sentiment: problem.sentiment,
+            confidence: problem.confidence,
+            vote_count: 0,
+            status: 'open',
+            user_edited: !!problem.user_edited,
+            city: problem.city,
+            state: problem.state,
+            major_outfit_source: problem.major_outfit_source,
+            created_at: `${date}T${time}Z`
+          }]);
+          if (pgError) console.error('Error creating problem in Supabase:', pgError);
+        } catch (err) {
+          console.error('Unexpected error creating problem in Supabase:', err);
+        }
+      }
+
       return { data: { ...problem, id, created_at: `${date}T${time}Z` }, error: null };
     } catch (err) {
       console.error('Error creating problem in sheets:', err);
@@ -234,6 +262,63 @@ export const db = {
       const problem = mockProblems.find(p => p.id === problemId);
       if (problem) problem.vote_count += 1;
       return { data: { vote_count: problem?.vote_count }, error: null };
+    }
+
+    if (supabase) {
+      if (!uuidRegex.test(problemId)) {
+        return { data: null, error: { message: 'Invalid problem ID format' } };
+      }
+      try {
+        // Fetch current problem details to sync/ensure row exists in Supabase
+        const { data: problems } = await this.getProblems({ limit: 10000 });
+        const problem = problems?.find(p => p.id === problemId);
+        if (!problem) {
+          return { data: null, error: { message: 'Problem not found' } };
+        }
+
+        // Upsert problem details to Supabase to satisfy FK constraint
+        const { error: upsertError } = await supabase.from('problems').upsert({
+          id: problem.id,
+          original_text: problem.original_text,
+          translated_text: problem.translated_text,
+          detected_language: problem.detected_language,
+          category: problem.category,
+          issue_type: problem.issue_type,
+          suggested_title: problem.suggested_title,
+          severity: problem.severity,
+          sentiment: problem.sentiment,
+          confidence: problem.confidence,
+          vote_count: problem.vote_count,
+          status: problem.status,
+          user_edited: problem.user_edited,
+          city: problem.city,
+          state: problem.state,
+          major_outfit_source: problem.major_outfit_source,
+          created_at: problem.created_at
+        });
+
+        if (upsertError) {
+          console.error('Error upserting problem in Supabase:', upsertError);
+          return { data: null, error: upsertError };
+        }
+
+        // Record the vote in Supabase (violating unique constraint means already voted)
+        const { error: voteError } = await supabase.from('votes').insert([{
+          problem_id: problemId,
+          voter_cookie: voterCookie
+        }]);
+
+        if (voteError) {
+          if (voteError.code === '23505') { // Postgres unique_violation code
+            return { data: null, error: { message: 'Already voted' } };
+          }
+          console.error('Error inserting vote in Supabase:', voteError);
+          return { data: null, error: voteError };
+        }
+      } catch (err) {
+        console.error('Database error in voteProblem:', err);
+        return { data: null, error: err };
+      }
     }
 
     try {
@@ -256,7 +341,28 @@ export const db = {
 
   async hasVoted(problemId, voterCookie) {
     if (isMock) return !!mockVotes[`${problemId}_${voterCookie}`];
-    return false; // Handled client-side via cookies
+    
+    if (supabase) {
+      if (!uuidRegex.test(problemId)) return false;
+      try {
+        const { data, error } = await supabase
+          .from('votes')
+          .select('id')
+          .eq('problem_id', problemId)
+          .eq('voter_cookie', voterCookie)
+          .maybeSingle();
+        
+        if (error) {
+          console.error('Error checking vote in Supabase:', error);
+          return false;
+        }
+        return !!data;
+      } catch (err) {
+        console.error('Unexpected error checking vote in Supabase:', err);
+        return false;
+      }
+    }
+    return false;
   },
 
   async getStats() {
@@ -316,6 +422,18 @@ export const db = {
       return { error: null };
     }
 
+    if (supabase) {
+      try {
+        const { error: pgError } = await supabase
+          .from('problems')
+          .delete()
+          .neq('id', '00000000-0000-0000-0000-000000000000');
+        if (pgError) console.error('Error clearing Supabase problems:', pgError);
+      } catch (err) {
+        console.error('Unexpected error clearing Supabase:', err);
+      }
+    }
+
     try {
       const payload = { action: 'clear' };
       const res = await fetch(scriptUrl, {
@@ -335,6 +453,21 @@ export const db = {
       const idSet = new Set(ids);
       mockProblems = mockProblems.filter(p => !idSet.has(p.id));
       return { error: null };
+    }
+
+    if (supabase) {
+      try {
+        const validUuids = ids.filter(id => uuidRegex.test(id));
+        if (validUuids.length > 0) {
+          const { error: pgError } = await supabase
+            .from('problems')
+            .delete()
+            .in('id', validUuids);
+          if (pgError) console.error('Error deleting from Supabase:', pgError);
+        }
+      } catch (err) {
+        console.error('Unexpected error deleting from Supabase:', err);
+      }
     }
 
     try {
