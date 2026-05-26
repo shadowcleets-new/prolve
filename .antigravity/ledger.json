@@ -267,5 +267,34 @@
       "src/app/mira/login/page.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "bdb71387f8c05f5ebaeeda122898c4b5dde7ac95",
+    "timestamp": "2026-05-26T12:46:00Z",
+    "description": "feat(nav): add mobile bottom-tab navigation bar, 30s cache revalidate, and rate limits",
+    "files": [
+      "src/components/MobileNav.jsx",
+      "src/components/PublicChrome.jsx",
+      "src/components/ThemeToggle.jsx",
+      "src/lib/rateLimit.js",
+      "src/lib/sheets.js",
+      "src/app/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "e3b1be64651b10c05e5dbe6592c94951e3da2311",
+    "timestamp": "2026-05-26T17:16:00Z",
+    "description": "feat(admin): robust CSV escape, detail modal, shared theme toggles, security guard path dependency, feed timeouts & page layouts",
+    "files": [
+      "src/app/mira/page.js",
+      "src/app/mira/login/page.js",
+      "src/components/SecurityGuard.js",
+      "src/components/Header.jsx",
+      "src/app/feed/page.js",
+      "src/app/feed/layout.js",
+      "src/app/submit/layout.js"
+    ],
+    "tests_passed": true
   }
 ]

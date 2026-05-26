@@ -1,5 +1,13 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/prolve-improvements] - Robust Export, Complaint Detail Profile, Shared ThemeToggle, SecurityGuard Fix, Feed Timeout & Errors (e3b1be6)
+- Made admin CSV exports robust against entries containing commas, quotation marks, or line breaks by properly escaping all cell values.
+- Built a high-fidelity, accessible `ComplaintDetailModal` profile view in the administrative dashboard, showing side-by-side translation logs, sentiment parameters, and custom status updates.
+- Refactored administrative logins and dashboard headers to use the shared, drop-in `<ThemeToggle />` component, eliminating duplicate state logic.
+- Patched a missing dependency bug in `SecurityGuard`'s hook array by adding `pathname` to trigger security updates on client route changes.
+- Standardized route-level SEO layout metadata for public `/feed` and `/submit` gateways to avoid client-component restrictions.
+- Integrated standard 10-second `AbortController` timeouts and human-readable recovery/retry dialogs inside the public shared voices feed.
+
 ## [ag/login-theme-toggle] - Admin Login Theme Toggle (e881aee)
 - Added a floating light/dark mode theme toggle button to the top-right corner of the MIRA admin login screen.
 - Integrated localStorage state checks to maintain consistent theme state upon loading the login gateway.
