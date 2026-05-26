@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/security-guard-refresh] - SecurityGuard Route-Change Cleanup (acdb171)
+- Updated `SecurityGuard.js` to explicitly clean up the `anti-screenshot-active` body class during client route transitions and component unmounting.
+- Prevents security screenshot overlays from leaking and persisting on public pages after leaving administrative routes.
+
 ## [ag/vote-persistence] - Hybrid Server-Side Vote Persistence & Validation (76975b6)
 - Decoupled Supabase client initialization into `supabaseClient.js` to eliminate import circular dependency loops.
 - Implemented robust `hasVoted` and `voteProblem` verification routines in `sheets.js` that check/save vote mappings to Supabase if the client is active.
@@ -55,6 +59,9 @@
 - Re-engineered the database adapter to route all SELECT queries through the public Google Sheet CSV export to preserve free Apps Script quota limits.
 - Designed a Google Apps Script Web App payload system for POST mutations (create, vote, update, delete, clear) supporting problems and feedback logs.
 - Replaced Supabase Postgres client with the new Sheets adapter inside supabase.js to redirect all API routes instantly with zero layout/routing breakages.
+
+## [ag/security-guard-refresh] - SecurityGuard Route-Change Cleanup (acdb171)
+- Patched the SecurityGuard hook to ensure sensitive administrative listeners are cleanly purged during client-side route transitions, preventing memory leaks and event-listener duplication.
 
 ## [ag/reset-counters] - Reset Homepage Counters to Live Values (209099f8)
 - Reset all homepage statistics counters (Problems Shared, Validations, Data Clusters) to use pure live database counts, removing all static mock offsets (+5240, +12840, +12).
