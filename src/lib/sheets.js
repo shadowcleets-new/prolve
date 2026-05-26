@@ -133,6 +133,19 @@ export const db = {
           const time = timeIdx !== -1 ? row[timeIdx] : '';
           const transVal = transIdx !== -1 ? row[transIdx] : '';
           
+          let createdAt = new Date().toISOString();
+          if (date || time) {
+            const d = date && date !== '00:00:00' ? date : new Date().toISOString().split('T')[0];
+            const t = time && time !== '00:00:00' ? time : '00:00:00';
+            let parsed = new Date(`${d}T${t}Z`);
+            if (isNaN(parsed.getTime())) {
+              parsed = new Date(`${d} ${t}`);
+            }
+            if (!isNaN(parsed.getTime())) {
+              createdAt = parsed.toISOString();
+            }
+          }
+          
           return {
             id: idIdx !== -1 && row[idIdx] ? row[idIdx] : `row-${idx + 1}`,
             original_text: originalText,
@@ -150,7 +163,7 @@ export const db = {
             city: (cityIdx !== -1 ? row[cityIdx] : '') || '',
             state: (stateIdx !== -1 ? row[stateIdx] : '') || '',
             major_outfit_source: (sourceIdx !== -1 ? row[sourceIdx] : '') || '',
-            created_at: date && time ? `${date}T${time}Z` : new Date().toISOString()
+            created_at: createdAt
           };
         });
 
