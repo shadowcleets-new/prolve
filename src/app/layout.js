@@ -18,10 +18,23 @@ export const metadata = {
   title: 'Prolve — Your Clothes Have a Problem. Share It Anonymously.',
   description: 'Tell us what frustrates you about Indian fashion. Anonymous and multilingual. Your problems drive better manufacturing.',
   keywords: 'women apparel, fashion feedback, Indian clothing, kurti problems, jeans issues, activewear feedback',
+  metadataBase: new URL('https://prolve.vercel.app'),
   openGraph: {
     title: 'Prolve — Problems Are Products Waiting To Be Born',
     description: 'Report apparel problems anonymously. Join thousands of women making Indian fashion better.',
     type: 'website',
+    url: 'https://prolve.vercel.app',
+    images: [{
+      url: '/og-image.png',
+      width: 1200,
+      height: 630,
+      alt: 'Prolve — Women\'s Clothing Feedback Initiative',
+    }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Prolve — Share Your Clothing Frustrations',
+    description: 'Anonymous apparel feedback platform for Indian women. No login required.',
   },
 };
 

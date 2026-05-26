@@ -60,7 +60,7 @@ export default function HomePage() {
 
     const fetchRecent = async () => {
       try {
-        const res = await fetch('/api/problems?sort=recent&limit=3');
+        const res = await fetch('/api/problems?sort=newest&limit=3');
         const data = await res.json();
         if (data && data.problems) {
           setRecentProblems(data.problems);
@@ -78,7 +78,7 @@ export default function HomePage() {
     const interval = setInterval(() => {
       fetchStats();
       fetchRecent();
-    }, 5000);
+    }, 60000); // Poll every 60s — Google Sheets CSV is cached for 30s, no benefit polling faster
 
     return () => clearInterval(interval);
   }, []);
@@ -90,7 +90,7 @@ export default function HomePage() {
       category: "jeans",
       issue_type: "pockets",
       suggested_title: "Phone-sized pockets should be standard",
-      votes: 142
+      vote_count: 142
     },
     {
       id: 'mock-2',
@@ -98,7 +98,7 @@ export default function HomePage() {
       category: "western_tops",
       issue_type: "transparency",
       suggested_title: "Transparent white tops are impractical",
-      votes: 98
+      vote_count: 98
     },
     {
       id: 'mock-3',
@@ -106,7 +106,7 @@ export default function HomePage() {
       category: "kurtis",
       issue_type: "sizing",
       suggested_title: "Wild sizing differences between major brands",
-      votes: 75
+      vote_count: 75
     }
   ];
 
@@ -287,7 +287,7 @@ export default function HomePage() {
                 </div>
                 <div className="pt-2 border-t border-border/40 flex justify-between items-center text-[10px] text-muted-foreground">
                   <span>Anonymous voice</span>
-                  <span className="font-mono text-primary font-medium">{problem.votes || 0} agreed</span>
+                  <span className="font-mono text-primary font-medium">{problem.vote_count || 0} agreed</span>
                 </div>
               </div>
             ))}

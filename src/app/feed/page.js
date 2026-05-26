@@ -27,6 +27,16 @@ function FeedContent() {
   const [loading, setLoading] = useState(true);
   const [votedIds, setVotedIds] = useState(new Set());
 
+  // Load persisted votes from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('prolve_voted_ids');
+      if (stored) {
+        setVotedIds(new Set(JSON.parse(stored)));
+      }
+    } catch { /* ignore parse errors */ }
+  }, []);
+
   // Keep URL parameters in sync
   useEffect(() => {
     const params = new URLSearchParams();
@@ -61,7 +71,11 @@ function FeedContent() {
         body: JSON.stringify({ problemId, voterCookie: cookie })
       });
       if (res.ok) {
-        setVotedIds(prev => new Set([...prev, problemId]));
+        setVotedIds(prev => {
+          const next = new Set([...prev, problemId]);
+          try { localStorage.setItem('prolve_voted_ids', JSON.stringify([...next])); } catch { }
+          return next;
+        });
         setProblems(prev => prev.map(p =>
           p.id === problemId ? { ...p, vote_count: p.vote_count + 1 } : p
         ));

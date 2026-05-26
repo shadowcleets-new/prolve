@@ -86,7 +86,7 @@ export const db = {
     }
 
     try {
-      const res = await fetch(csvUrl, { next: { revalidate: 0 } });
+      const res = await fetch(csvUrl, { next: { revalidate: 30 }, cache: 'force-cache' });
       if (!res.ok) throw new Error('Failed to fetch spreadsheet CSV');
       const text = await res.ok ? await res.text() : '';
       const lines = parseCSV(text);

@@ -3,9 +3,10 @@ import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SupportWidget from '@/components/SupportWidget';
+import MobileNav from '@/components/MobileNav';
 
 /**
- * Renders the public Header, Footer, and SupportWidget only
+ * Renders the public Header, Footer, SupportWidget, and MobileNav only
  * on non-admin routes. Admin routes (/mira) get a clean slate.
  */
 export default function PublicChrome({ children }) {
@@ -19,9 +20,12 @@ export default function PublicChrome({ children }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header />
-      {children}
+      <div className="pb-16 md:pb-0">
+        {children}
+      </div>
       <Footer />
       <SupportWidget />
+      <MobileNav />
     </div>
   );
 }
