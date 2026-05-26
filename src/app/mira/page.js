@@ -25,7 +25,9 @@ import {
   Trash2,
   X,
   SquareCheck,
-  Square
+  Square,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { CHANGELOG_ITEMS } from './changelogData';
 
@@ -177,6 +179,24 @@ export default function AdminPage() {
   const [feedback, setFeedback] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('problems');
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 
+      (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    setTheme(savedTheme);
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    localStorage.setItem('theme', nextTheme);
+    if (nextTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -362,6 +382,17 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
+              <button
+                onClick={toggleTheme}
+                className="inline-flex items-center justify-center border border-border bg-card hover:border-primary hover:text-primary h-8 w-8 rounded-lg text-muted-foreground transition-colors shadow-sm"
+                aria-label="Toggle theme"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5 text-primary" />
+                )}
+              </button>
               <button 
                 onClick={exportCSV} 
                 className="inline-flex items-center justify-center gap-1.5 border border-border bg-card hover:border-primary hover:text-primary px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors shadow-sm"
