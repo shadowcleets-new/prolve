@@ -1,5 +1,16 @@
 [
   {
+    "commit": "313b55dc378a84117c256affe2dc9a1c876e5fed",
+    "timestamp": "2026-05-26T18:32:31Z",
+    "description": "feat(sheets): add Apps Script secret verification token & auto-geolocation ingestion",
+    "files": [
+      ".env.local.example",
+      "src/app/api/problems/route.js",
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "5b39237beb895225c2807a14fd76ba78001c8875",
     "timestamp": "2026-05-26T18:07:00Z",
     "description": "perf(sheets): server-side in-memory caching and Route Handler caching optimizations",

@@ -1,7 +1,8 @@
 import { supabase } from './supabaseClient';
 
-// Read script URL from environment
+// Read script URL and API key from environment
 const scriptUrl = process.env.GOOGLE_SHEETS_SCRIPT_URL;
+const sheetsApiKey = process.env.GOOGLE_SHEETS_API_KEY;
 const isMock = !scriptUrl || scriptUrl.includes('placeholder') || scriptUrl === '';
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -228,9 +229,18 @@ export const db = {
         user_edited: problem.user_edited
       };
 
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
+
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to append row to Sheets');
@@ -342,9 +352,16 @@ export const db = {
 
     try {
       const payload = { action: 'vote', problemId };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to vote in sheets');
@@ -419,9 +436,16 @@ export const db = {
 
     try {
       const payload = { action: 'update_status', problemId, status };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to update status in sheets');
@@ -457,9 +481,16 @@ export const db = {
 
     try {
       const payload = { action: 'clear' };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to clear sheets');
@@ -494,9 +525,16 @@ export const db = {
 
     try {
       const payload = { action: 'delete', ids };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to delete rows in sheets');
@@ -527,9 +565,17 @@ export const db = {
         created_at: new Date().toISOString()
       };
 
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
+
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to create feedback in sheets');
@@ -544,7 +590,15 @@ export const db = {
     if (isMock) return { data: [...mockFeedback].reverse(), error: null };
 
     try {
-      const res = await fetch(`${scriptUrl}?tab=feedback`, { next: { revalidate: 0 } });
+      let url = `${scriptUrl}?tab=feedback`;
+      if (sheetsApiKey) {
+        url += `&secret=${encodeURIComponent(sheetsApiKey)}`;
+      }
+      const headers = {};
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
+      const res = await fetch(url, { headers, next: { revalidate: 0 } });
       if (!res.ok) throw new Error('Failed to fetch feedback logs');
       const data = await res.json();
       return { data: data.reverse(), error: null };
