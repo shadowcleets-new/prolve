@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/telemetry-and-changelog-polish] - Telemetry Integration & MIRA Changelog UI Sync (5369c4c)
+- Integrated `@vercel/speed-insights` in root layout to capture real-time performance and page load metrics.
+- Synchronized `changelogData.js` to expose version `v1.2.3` within the MIRA admin dashboard's System Changelog timeline.
+
 ## [ag/google-sheets-migration] - Google Sheets Database Backend Migration (2cdfe423)
 - Created a zero-dependency CSV state-machine parser in sheets.js to support highly efficient CDN-cached GET requests to the public Google Sheet export endpoint.
 - Re-engineered the database adapter to route all SELECT queries through the public Google Sheet CSV export to preserve free Apps Script quota limits.

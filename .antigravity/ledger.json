@@ -201,5 +201,17 @@
       "src/lib/supabase.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "5369c4c7c88f158be65cf14e7a8360d03b0c9f13",
+    "timestamp": "2026-05-26T10:41:00Z",
+    "description": "chore: enable SpeedInsights and document v1.2.3 in MIRA changelog UI",
+    "files": [
+      "package.json",
+      "package-lock.json",
+      "src/app/layout.js",
+      "src/app/mira/changelogData.js"
+    ],
+    "tests_passed": true
   }
 ]
