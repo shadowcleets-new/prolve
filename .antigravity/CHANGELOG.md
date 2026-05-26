@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/admin-theme-toggle] - Admin Console Theme Toggle (aaff70f)
+- Integrated the light/dark mode toggle button into the header of the MIRA moderation and insights console.
+- Synchronized the theme selection state with localStorage to allow seamless theme persistency between public pages and the admin panel.
+
 ## [ag/robust-date-parsing] - Robust Date Parsing Fallbacks (c0ff6bc)
 - Implemented robust date/time parsing fallback in sheets.js to handle default sheet values like 00:00:00.
 - Replaces invalid date strings with today's date, resolving the "NaNmo ago" UI rendering bug in the shared voices feed.
