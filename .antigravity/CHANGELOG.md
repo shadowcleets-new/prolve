@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/robust-date-parsing] - Robust Date Parsing Fallbacks (c0ff6bc)
+- Implemented robust date/time parsing fallback in sheets.js to handle default sheet values like 00:00:00.
+- Replaces invalid date strings with today's date, resolving the "NaNmo ago" UI rendering bug in the shared voices feed.
+
 ## [ag/robust-google-sheets-parser] - Robust Google Sheets CSV Parser (fa0a0c8)
 - Upgraded the Google Sheets CSV parser to support case-insensitive header mapping, synonyms, and dynamic fallback bindings.
 - Added native compatibility for the user's legacy 4-column layout (`Date`, `Time`, `Feedback`, `Category`), allowing data in sheets without `ID` or `Votes` columns to be read and counted on the homepage.

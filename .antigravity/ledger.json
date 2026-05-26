@@ -240,5 +240,14 @@
       "src/lib/sheets.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "c0ff6bc5bf6250ccd954427d461e8fe0ceab57e2",
+    "timestamp": "2026-05-26T12:04:00Z",
+    "description": "fix(sheets): make date parser robust to 00:00:00 values from sheets",
+    "files": [
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
   }
 ]
