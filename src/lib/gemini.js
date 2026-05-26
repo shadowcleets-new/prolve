@@ -33,6 +33,9 @@ Respond ONLY with a valid JSON object (no markdown, no code fences):
   "suggestedTitle": "A concise, analytical summary of the defect (max 60 chars)"
 }
 
+DATA PRIVACY & COMPLIANCE:
+If the user signal contains any personal identifiable information (PII) such as human names, email addresses, or phone numbers, you must replace them with "[REDACTED]" in your outputs, including "translatedText" and "suggestedTitle". Never expose PII in the output.
+
 If the text is NOT about women's apparel, respond with: {"error": "not_apparel", "message": "Signal rejected: Content outside operational parameters."}
 If the text is abusive or inappropriate, respond with: {"error": "inappropriate", "message": "Signal rejected: Content violates processing guidelines."}`;
 
@@ -195,11 +198,30 @@ function mockClassify(text) {
   };
 }
 
+export function scrubPII(text) {
+  if (!text) return '';
+  let result = text;
+  
+  // 1. Email addresses
+  const emailRegex = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g;
+  result = result.replace(emailRegex, '[REDACTED EMAIL]');
+
+  // 2. Phone numbers (standard 10-digit Indian numbers, international codes, common separators)
+  const phoneRegex = /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3,5}\)?[-.\s]?\d{3,5}[-.\s]?\d{4}\b/g;
+  result = result.replace(phoneRegex, '[REDACTED PHONE]');
+  
+  const contiguousPhoneRegex = /\b[6-9]\d{9}\b/g;
+  result = result.replace(contiguousPhoneRegex, '[REDACTED PHONE]');
+
+  return result;
+}
+
 export async function classifyProblem(rawText) {
+  const scrubbedText = scrubPII(rawText);
   if (isMock) {
     // Simulate network delay
     await new Promise(r => setTimeout(r, 800));
-    return mockClassify(rawText);
+    return mockClassify(scrubbedText);
   }
 
   try {
@@ -210,7 +232,7 @@ export async function classifyProblem(rawText) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: [{ parts: [{ text: rawText }] }],
+          contents: [{ parts: [{ text: scrubbedText }] }],
           generationConfig: {
             temperature: 0.2,
             topP: 0.8,

@@ -12,8 +12,45 @@ import {
   AlertCircle, 
   Clock,
   Check,
-  Plus
+  Plus,
+  Share2
 } from 'lucide-react';
+
+function getTwitterShareUrl(problem) {
+  const brandName = problem.major_outfit_source ? problem.major_outfit_source.trim() : '';
+  const brandTag = brandName
+    ? brandName.toLowerCase() === 'zara'
+      ? '@ZARA'
+      : brandName.toLowerCase() === 'h&m' || brandName.toLowerCase() === 'hm'
+      ? '@hm'
+      : brandName.toLowerCase() === 'myntra'
+      ? '@myntra'
+      : brandName.toLowerCase() === 'ajio'
+      ? '@AJIOLife'
+      : brandName.replace(/[^a-zA-Z0-9]/g, '')
+      ? `@${brandName.replace(/[^a-zA-Z0-9]/g, '')}`
+      : ''
+    : '';
+
+  const brandText = brandTag ? ` ${brandTag}` : ' brands';
+  const issueText = problem.issue_type ? ` ${problem.issue_type.replace('_', ' ')}` : ' quality';
+  const categoryText = CATEGORIES[problem.category]?.label || problem.category;
+  const count = problem.vote_count || 1;
+
+  const tweetText = `Hey${brandText}, ${count} women have validated${issueText} issues in your ${categoryText} category via @Prolve. We want better designs! #BetterApparel #Prolve`;
+  const shareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent('https://prolve.vercel.app/feed')}`;
+  
+  return shareUrl;
+}
+
+function getWhatsAppShareUrl(problem) {
+  const brandText = problem.major_outfit_source ? ` by ${problem.major_outfit_source}` : '';
+  const categoryText = CATEGORIES[problem.category]?.label || problem.category;
+  
+  const text = `I just validated this clothing issue on Prolve: "${problem.suggested_title}" in ${categoryText}${brandText}. Add your voice to demand better designs: https://prolve.vercel.app/feed`;
+  
+  return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+}
 
 function FeedContent() {
   const router = useRouter();
@@ -27,6 +64,15 @@ function FeedContent() {
   const [loading, setLoading] = useState(true);
   const [votedIds, setVotedIds] = useState(new Set());
   const [error, setError] = useState(null);
+  const [activeShareId, setActiveShareId] = useState(null);
+
+  // Close share popup on click away
+  useEffect(() => {
+    if (!activeShareId) return;
+    const handleOutsideClick = () => setActiveShareId(null);
+    document.addEventListener('click', handleOutsideClick);
+    return () => document.removeEventListener('click', handleOutsideClick);
+  }, [activeShareId]);
 
   // Load persisted votes from localStorage on mount
   useEffect(() => {
@@ -393,6 +439,61 @@ function FeedContent() {
                         {severityLabel}
                       </span>
                     )}
+
+                    {/* Pressure Brand trigger */}
+                    <div className="relative">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveShareId(activeShareId === p.id ? null : p.id);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                          activeShareId === p.id
+                            ? 'bg-primary text-primary-foreground border-primary'
+                            : 'bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-primary'
+                        }`}
+                        aria-label="Pressure Brand on socials"
+                        title="Amplify on socials to pressure the brand"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Pressure Brand</span>
+                      </button>
+                      
+                      {activeShareId === p.id && (
+                        <div 
+                          className="absolute right-0 bottom-full mb-2 z-10 w-48 bg-card border border-border rounded-xl shadow-lg p-2 space-y-1 animate-in fade-in slide-in-from-bottom-2 duration-200"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="block text-[9px] font-semibold text-muted-foreground uppercase tracking-wider px-2.5 py-1">
+                            Amplify on Socials
+                          </span>
+                          <a
+                            href={getTwitterShareUrl(p)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setActiveShareId(null)}
+                            className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                          >
+                            <svg className="w-3.5 h-3.5 text-foreground shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            <span>Post on Twitter / X</span>
+                          </a>
+                          <a
+                            href={getWhatsAppShareUrl(p)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setActiveShareId(null)}
+                            className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                          >
+                            <svg className="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.528 2.01 14.07 1.006 11.953 1.006 6.51 1.006 2.086 5.378 2.082 10.807c-.001 1.687.455 3.328 1.32 4.787l-.99 3.612 3.635-.952zM17.11 14.18c-.28-.14-1.65-.815-1.91-.91-.26-.095-.45-.14-.64.14-.19.28-.73.91-.89 1.1-.16.19-.32.215-.6.075-.28-.14-1.18-.435-2.25-1.39-.83-.74-1.39-1.655-1.55-1.93-.16-.28-.015-.43.125-.57.13-.13.28-.325.42-.49.14-.165.19-.28.28-.465.09-.19.045-.355-.02-.495-.065-.14-.54-1.3-.74-1.78-.195-.48-.39-.415-.54-.425-.14-.005-.3-.005-.46-.005-.16 0-.42.06-.64.3-.22.24-.84.825-.84 2.01 0 1.185.86 2.33 1.01 2.535.15.2.19 1.84.45 2.585.115.33.275.64.475.925.195.275.39.43.59.56.29.19.57.26.78.23.235-.035.815-.33 1.01-.645.195-.315.195-.585.135-.645-.06-.06-.22-.14-.5-.28z"/>
+                            </svg>
+                            <span>Share on WhatsApp</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                 </div>

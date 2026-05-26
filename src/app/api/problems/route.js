@@ -1,6 +1,7 @@
 import { db } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
 import { isRateLimited, getClientIp } from '@/lib/rateLimit';
+import { CATEGORIES, SEVERITY_LEVELS } from '@/lib/categories';
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -68,6 +69,30 @@ export async function POST(request) {
 
     if (!original_text || !category) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Strict schema boundary validation
+    const categoryConfig = CATEGORIES[category];
+    if (!categoryConfig) {
+      return NextResponse.json({ error: 'Invalid product category' }, { status: 400 });
+    }
+
+    if (issue_type && !categoryConfig.issues[issue_type]) {
+      return NextResponse.json({ error: 'Invalid issue type for the selected category' }, { status: 400 });
+    }
+
+    if (severity && !SEVERITY_LEVELS[severity]) {
+      return NextResponse.json({ error: 'Invalid severity level' }, { status: 400 });
+    }
+
+    const floatConfidence = parseFloat(confidence);
+    if (confidence !== undefined && (isNaN(floatConfidence) || floatConfidence < 0 || floatConfidence > 1)) {
+      return NextResponse.json({ error: 'Invalid confidence score boundary' }, { status: 400 });
+    }
+
+    const validSentiments = ['frustrated', 'angry', 'disappointed', 'annoyed', 'neutral', 'constructive'];
+    if (sentiment && !validSentiments.includes(sentiment)) {
+      return NextResponse.json({ error: 'Invalid sentiment classification' }, { status: 400 });
     }
 
     // Auto-detect city/state from Vercel geolocation headers if not manually filled
