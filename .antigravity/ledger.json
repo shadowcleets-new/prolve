@@ -213,5 +213,14 @@
       "src/app/mira/changelogData.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "38f8a9db0c4fc56be007dbff40cb3298ecfe2284",
+    "timestamp": "2026-05-26T11:16:00Z",
+    "description": "fix(auth): add middleware code fallback redirect for misconfigured OAuth domains",
+    "files": [
+      "src/utils/supabase/middleware.js"
+    ],
+    "tests_passed": true
   }
 ]

@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-auth-redirect-fallback] - Fallback Auth Redirect Handling (38f8a9d)
+- Implemented a self-healing middleware check in `middleware.js` that intercepts requests landing on standard routes with a `code` query parameter and redirects them to `/auth/callback`.
+- Resolves SSO auth lockouts caused by misconfigured Allowed Redirect URLs in Supabase's Dashboard.
+
 ## [ag/telemetry-and-changelog-polish] - Telemetry Integration & MIRA Changelog UI Sync (5369c4c)
 - Integrated `@vercel/speed-insights` in root layout to capture real-time performance and page load metrics.
 - Synchronized `changelogData.js` to expose version `v1.2.3` within the MIRA admin dashboard's System Changelog timeline.
