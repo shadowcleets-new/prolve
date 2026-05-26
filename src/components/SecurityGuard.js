@@ -9,6 +9,9 @@ export default function SecurityGuard({ restrictCapture = true }) {
   useEffect(() => {
     const isSecureRoute = pathname?.startsWith('/mira') || pathname?.startsWith('/dashboard') || pathname?.startsWith('/admin');
     if (!isSecureRoute) {
+      if (typeof document !== 'undefined') {
+        document.body.classList.remove('anti-screenshot-active');
+      }
       return;
     }
 
@@ -119,6 +122,7 @@ export default function SecurityGuard({ restrictCapture = true }) {
         window.removeEventListener('blur', handleBlur);
         window.removeEventListener('focus', handleFocus);
         window.removeEventListener('keyup', handleKeyUpCapture);
+        document.body.classList.remove('anti-screenshot-active');
       }
     };
   }, [restrictCapture, pathname]);
