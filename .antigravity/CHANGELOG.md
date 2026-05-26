@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/google-sheets-migration] - Google Sheets Database Backend Migration (2cdfe423)
+- Created a zero-dependency CSV state-machine parser in sheets.js to support highly efficient CDN-cached GET requests to the public Google Sheet export endpoint.
+- Re-engineered the database adapter to route all SELECT queries through the public Google Sheet CSV export to preserve free Apps Script quota limits.
+- Designed a Google Apps Script Web App payload system for POST mutations (create, vote, update, delete, clear) supporting problems and feedback logs.
+- Replaced Supabase Postgres client with the new Sheets adapter inside supabase.js to redirect all API routes instantly with zero layout/routing breakages.
+
 ## [ag/reset-counters] - Reset Homepage Counters to Live Values (209099f8)
 - Reset all homepage statistics counters (Problems Shared, Validations, Data Clusters) to use pure live database counts, removing all static mock offsets (+5240, +12840, +12).
 
