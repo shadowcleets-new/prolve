@@ -10,7 +10,11 @@ export async function GET(request) {
 
   const { data, error } = await db.getProblems({ category, sort, limit });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ problems: data });
+  return NextResponse.json({ problems: data }, {
+    headers: {
+      'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=59'
+    }
+  });
 }
 
 export async function POST(request) {

@@ -5,6 +5,11 @@ const scriptUrl = process.env.GOOGLE_SHEETS_SCRIPT_URL;
 const isMock = !scriptUrl || scriptUrl.includes('placeholder') || scriptUrl === '';
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// In-memory cache for server-side sheets data
+let sheetsCache = null;
+let sheetsCacheTime = 0;
+const CACHE_TTL = 30000; // 30 seconds
+
 const csvUrl = 'https://docs.google.com/spreadsheets/d/1GC_Z-TFGdTdyVIWJkUtziaYF3o1mc_ANNRznHpPF5GY/export?format=csv';
 
 // ---- CSV Parser Helper ----
@@ -87,92 +92,105 @@ export const db = {
     }
 
     try {
-      const res = await fetch(csvUrl, { next: { revalidate: 30 }, cache: 'force-cache' });
-      if (!res.ok) throw new Error('Failed to fetch spreadsheet CSV');
-      const text = await res.ok ? await res.text() : '';
-      const lines = parseCSV(text);
-      if (lines.length <= 1) return { data: [], error: null };
+      const now = Date.now();
+      let results;
 
-      const headers = lines[0].map(h => h.trim().toLowerCase());
-      
-      const getColIdx = (names) => {
-        for (let name of names) {
-          const idx = headers.indexOf(name.toLowerCase());
-          if (idx !== -1) return idx;
-        }
-        return -1;
-      };
-
-      const idIdx = getColIdx(['id']);
-      const dateIdx = getColIdx(['date']);
-      const timeIdx = getColIdx(['time']);
-      const feedbackIdx = getColIdx(['feedback', 'message']);
-      const categoryIdx = getColIdx(['category']);
-      const titleIdx = getColIdx(['suggested title', 'title', 'suggested_title']);
-      const typeIdx = getColIdx(['issue type', 'type', 'issue_type']);
-      const votesIdx = getColIdx(['votes', 'vote_count']);
-      const statusIdx = getColIdx(['status']);
-      const langIdx = getColIdx(['language', 'lang']);
-      const cityIdx = getColIdx(['city']);
-      const stateIdx = getColIdx(['state']);
-      const sourceIdx = getColIdx(['major outfit source', 'source', 'major_outfit_source']);
-      const transIdx = getColIdx(['translated text', 'translated_text']);
-      const sevIdx = getColIdx(['severity']);
-      const sentIdx = getColIdx(['sentiment']);
-      const confIdx = getColIdx(['confidence']);
-      const editIdx = getColIdx(['user edited', 'user_edited']);
-
-      let results = lines.slice(1)
-        .filter(row => {
-          const val = feedbackIdx !== -1 ? row[feedbackIdx] : '';
-          return val && val.trim() !== '' && val.trim().toLowerCase() !== 'feedback';
-        })
-        .map((row, idx) => {
-          const originalText = feedbackIdx !== -1 ? row[feedbackIdx] : '';
-          const category = categoryIdx !== -1 ? row[categoryIdx] : 'general';
-          const date = dateIdx !== -1 ? row[dateIdx] : '';
-          const time = timeIdx !== -1 ? row[timeIdx] : '';
-          const transVal = transIdx !== -1 ? row[transIdx] : '';
+      if (sheetsCache && (now - sheetsCacheTime < CACHE_TTL)) {
+        results = [...sheetsCache];
+      } else {
+        const res = await fetch(csvUrl, { next: { revalidate: 30 }, cache: 'force-cache' });
+        if (!res.ok) throw new Error('Failed to fetch spreadsheet CSV');
+        const text = await res.text();
+        const lines = parseCSV(text);
+        if (lines.length <= 1) {
+          results = [];
+        } else {
+          const headers = lines[0].map(h => h.trim().toLowerCase());
           
-          let createdAt = new Date().toISOString();
-          if (date || time) {
-            const d = date && date !== '00:00:00' ? date : new Date().toISOString().split('T')[0];
-            const t = time && time !== '00:00:00' ? time : '00:00:00';
-            let parsed = new Date(`${d}T${t}Z`);
-            if (isNaN(parsed.getTime())) {
-              parsed = new Date(`${d} ${t}`);
+          const getColIdx = (names) => {
+            for (let name of names) {
+              const idx = headers.indexOf(name.toLowerCase());
+              if (idx !== -1) return idx;
             }
-            if (!isNaN(parsed.getTime())) {
-              createdAt = parsed.toISOString();
-            }
-          }
-          
-          return {
-            id: idIdx !== -1 && row[idIdx] ? row[idIdx] : `row-${idx + 1}`,
-            original_text: originalText,
-            translated_text: transVal || originalText,
-            detected_language: (langIdx !== -1 ? row[langIdx] : '') || 'en',
-            category: category || 'general',
-            issue_type: (typeIdx !== -1 ? row[typeIdx] : '') || 'general',
-            suggested_title: (titleIdx !== -1 ? row[titleIdx] : '') || 'Feedback Entry',
-            severity: (sevIdx !== -1 ? row[sevIdx] : '') || 'medium',
-            sentiment: (sentIdx !== -1 ? row[sentIdx] : '') || 'neutral',
-            confidence: confIdx !== -1 && row[confIdx] ? Number(row[confIdx]) : 0.8,
-            vote_count: votesIdx !== -1 && row[votesIdx] ? Number(row[votesIdx]) : 0,
-            status: (statusIdx !== -1 ? row[statusIdx] : '') || 'open',
-            user_edited: editIdx !== -1 ? row[editIdx] === 'TRUE' : false,
-            city: (cityIdx !== -1 ? row[cityIdx] : '') || '',
-            state: (stateIdx !== -1 ? row[stateIdx] : '') || '',
-            major_outfit_source: (sourceIdx !== -1 ? row[sourceIdx] : '') || '',
-            created_at: createdAt
+            return -1;
           };
-        });
 
-      if (category && category !== 'all') results = results.filter(p => p.category === category);
-      if (sort === 'votes') results.sort((a, b) => b.vote_count - a.vote_count);
-      else if (sort === 'newest') results.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      
-      return { data: results.slice(0, limit), error: null };
+          const idIdx = getColIdx(['id']);
+          const dateIdx = getColIdx(['date']);
+          const timeIdx = getColIdx(['time']);
+          const feedbackIdx = getColIdx(['feedback', 'message']);
+          const categoryIdx = getColIdx(['category']);
+          const titleIdx = getColIdx(['suggested title', 'title', 'suggested_title']);
+          const typeIdx = getColIdx(['issue type', 'type', 'issue_type']);
+          const votesIdx = getColIdx(['votes', 'vote_count']);
+          const statusIdx = getColIdx(['status']);
+          const langIdx = getColIdx(['language', 'lang']);
+          const cityIdx = getColIdx(['city']);
+          const stateIdx = getColIdx(['state']);
+          const sourceIdx = getColIdx(['major outfit source', 'source', 'major_outfit_source']);
+          const transIdx = getColIdx(['translated text', 'translated_text']);
+          const sevIdx = getColIdx(['severity']);
+          const sentIdx = getColIdx(['sentiment']);
+          const confIdx = getColIdx(['confidence']);
+          const editIdx = getColIdx(['user edited', 'user_edited']);
+
+          results = lines.slice(1)
+            .filter(row => {
+              const val = feedbackIdx !== -1 ? row[feedbackIdx] : '';
+              return val && val.trim() !== '' && val.trim().toLowerCase() !== 'feedback';
+            })
+            .map((row, idx) => {
+              const originalText = feedbackIdx !== -1 ? row[feedbackIdx] : '';
+              const category = categoryIdx !== -1 ? row[categoryIdx] : 'general';
+              const date = dateIdx !== -1 ? row[dateIdx] : '';
+              const time = timeIdx !== -1 ? row[timeIdx] : '';
+              const transVal = transIdx !== -1 ? row[transIdx] : '';
+              
+              let createdAt = new Date().toISOString();
+              if (date || time) {
+                const d = date && date !== '00:00:00' ? date : new Date().toISOString().split('T')[0];
+                const t = time && time !== '00:00:00' ? time : '00:00:00';
+                let parsed = new Date(`${d}T${t}Z`);
+                if (isNaN(parsed.getTime())) {
+                  parsed = new Date(`${d} ${t}`);
+                }
+                if (!isNaN(parsed.getTime())) {
+                  createdAt = parsed.toISOString();
+                }
+              }
+              
+              return {
+                id: idIdx !== -1 && row[idIdx] ? row[idIdx] : `row-${idx + 1}`,
+                original_text: originalText,
+                translated_text: transVal || originalText,
+                detected_language: (langIdx !== -1 ? row[langIdx] : '') || 'en',
+                category: category || 'general',
+                issue_type: (typeIdx !== -1 ? row[typeIdx] : '') || 'general',
+                suggested_title: (titleIdx !== -1 ? row[titleIdx] : '') || 'Feedback Entry',
+                severity: (sevIdx !== -1 ? row[sevIdx] : '') || 'medium',
+                sentiment: (sentIdx !== -1 ? row[sentIdx] : '') || 'neutral',
+                confidence: confIdx !== -1 && row[confIdx] ? Number(row[confIdx]) : 0.8,
+                vote_count: votesIdx !== -1 && row[votesIdx] ? Number(row[votesIdx]) : 0,
+                status: (statusIdx !== -1 ? row[statusIdx] : '') || 'open',
+                user_edited: editIdx !== -1 ? row[editIdx] === 'TRUE' : false,
+                city: (cityIdx !== -1 ? row[cityIdx] : '') || '',
+                state: (stateIdx !== -1 ? row[stateIdx] : '') || '',
+                major_outfit_source: (sourceIdx !== -1 ? row[sourceIdx] : '') || '',
+                created_at: createdAt
+              };
+            });
+
+          sheetsCache = results;
+          sheetsCacheTime = now;
+        }
+      }
+
+      let filteredResults = [...results];
+      if (category && category !== 'all') filteredResults = filteredResults.filter(p => p.category === category);
+      if (sort === 'votes') filteredResults.sort((a, b) => b.vote_count - a.vote_count);
+      else if (sort === 'newest') filteredResults.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      return { data: filteredResults.slice(0, limit), error: null };
     } catch (err) {
       console.error('Error fetching problems from sheets:', err);
       return { data: null, error: err };
@@ -247,6 +265,7 @@ export const db = {
         }
       }
 
+      sheetsCache = null;
       return { data: { ...problem, id, created_at: `${date}T${time}Z` }, error: null };
     } catch (err) {
       console.error('Error creating problem in sheets:', err);
@@ -332,6 +351,7 @@ export const db = {
       const responseData = await res.json();
       if (responseData.status === 'error') throw new Error(responseData.message);
 
+      sheetsCache = null;
       return { data: { success: true }, error: null };
     } catch (err) {
       console.error('Error voting in sheets:', err);
@@ -408,6 +428,7 @@ export const db = {
       const responseData = await res.json();
       if (responseData.status === 'error') throw new Error(responseData.message);
 
+      sheetsCache = null;
       return { error: null };
     } catch (err) {
       console.error('Error updating status in sheets:', err);
@@ -442,6 +463,7 @@ export const db = {
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to clear sheets');
+      sheetsCache = null;
       return { error: null };
     } catch (err) {
       return { error: err };
@@ -478,6 +500,7 @@ export const db = {
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to delete rows in sheets');
+      sheetsCache = null;
       return { error: null };
     } catch (err) {
       return { error: err };
