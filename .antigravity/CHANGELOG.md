@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/login-theme-toggle] - Admin Login Theme Toggle (e881aee)
+- Added a floating light/dark mode theme toggle button to the top-right corner of the MIRA admin login screen.
+- Integrated localStorage state checks to maintain consistent theme state upon loading the login gateway.
+
 ## [ag/admin-theme-toggle] - Admin Console Theme Toggle (aaff70f)
 - Integrated the light/dark mode toggle button into the header of the MIRA moderation and insights console.
 - Synchronized the theme selection state with localStorage to allow seamless theme persistency between public pages and the admin panel.
