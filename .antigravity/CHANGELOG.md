@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/wave-3-core] - Wave 3 Core Security & Geolocation Auto-Ingestion (313b55d)
+- Implemented zero-friction submission using auto-geolocation injection via Vercel IP headers (`x-vercel-ip-city`, `x-vercel-ip-country-region`) with an Indian state-code lookup dictionary fallback in `/api/problems`.
+- Integrated secure shared secret API token authorization (`GOOGLE_SHEETS_API_KEY`) sent in request headers (`X-Prolve-Secret`) and JSON payloads for all Apps Script web app interactions in `sheets.js`.
+- Configured fallback query params and headers for Google Sheets Apps Script feedback log GET requests.
+- Documented Google Sheets configuration variables in `.env.local.example`.
+
 ## [ag/perf-caching-optimization] - Performance & Caching Optimization (5b39237)
 - Implemented a server-side in-memory cache for parsed problems in `sheets.js` with a 30-second TTL to avoid redundant fetches to Google Sheets.
 - Added smart cache invalidation rules to reset the cache instantly on mutations (create, vote, update, clear, delete).
