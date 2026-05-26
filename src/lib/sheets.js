@@ -92,34 +92,64 @@ export const db = {
       const lines = parseCSV(text);
       if (lines.length <= 1) return { data: [], error: null };
 
-      const headers = lines[0];
-      const headersMap = {};
-      headers.forEach((h, idx) => {
-        headersMap[h.trim()] = idx;
-      });
+      const headers = lines[0].map(h => h.trim().toLowerCase());
+      
+      const getColIdx = (names) => {
+        for (let name of names) {
+          const idx = headers.indexOf(name.toLowerCase());
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      const idIdx = getColIdx(['id']);
+      const dateIdx = getColIdx(['date']);
+      const timeIdx = getColIdx(['time']);
+      const feedbackIdx = getColIdx(['feedback', 'message']);
+      const categoryIdx = getColIdx(['category']);
+      const titleIdx = getColIdx(['suggested title', 'title', 'suggested_title']);
+      const typeIdx = getColIdx(['issue type', 'type', 'issue_type']);
+      const votesIdx = getColIdx(['votes', 'vote_count']);
+      const statusIdx = getColIdx(['status']);
+      const langIdx = getColIdx(['language', 'lang']);
+      const cityIdx = getColIdx(['city']);
+      const stateIdx = getColIdx(['state']);
+      const sourceIdx = getColIdx(['major outfit source', 'source', 'major_outfit_source']);
+      const transIdx = getColIdx(['translated text', 'translated_text']);
+      const sevIdx = getColIdx(['severity']);
+      const sentIdx = getColIdx(['sentiment']);
+      const confIdx = getColIdx(['confidence']);
+      const editIdx = getColIdx(['user edited', 'user_edited']);
 
       let results = lines.slice(1)
-        .filter(row => row[headersMap['ID']])
-        .map(row => {
-          const date = row[headersMap['Date']] || '';
-          const time = row[headersMap['Time']] || '';
+        .filter(row => {
+          const val = feedbackIdx !== -1 ? row[feedbackIdx] : '';
+          return val && val.trim() !== '' && val.trim().toLowerCase() !== 'feedback';
+        })
+        .map((row, idx) => {
+          const originalText = feedbackIdx !== -1 ? row[feedbackIdx] : '';
+          const category = categoryIdx !== -1 ? row[categoryIdx] : 'general';
+          const date = dateIdx !== -1 ? row[dateIdx] : '';
+          const time = timeIdx !== -1 ? row[timeIdx] : '';
+          const transVal = transIdx !== -1 ? row[transIdx] : '';
+          
           return {
-            id: row[headersMap['ID']] || '',
-            original_text: row[headersMap['Feedback']] || '',
-            translated_text: row[headersMap['Translated Text']] || row[headersMap['Feedback']] || '',
-            detected_language: row[headersMap['Language']] || 'en',
-            category: row[headersMap['Category']] || '',
-            issue_type: row[headersMap['Issue Type']] || '',
-            suggested_title: row[headersMap['Suggested Title']] || '',
-            severity: row[headersMap['Severity']] || '',
-            sentiment: row[headersMap['Sentiment']] || '',
-            confidence: Number(row[headersMap['Confidence']]) || 0,
-            vote_count: Number(row[headersMap['Votes']]) || 0,
-            status: row[headersMap['Status']] || 'open',
-            user_edited: row[headersMap['User Edited']] === 'TRUE',
-            city: row[headersMap['City']] || '',
-            state: row[headersMap['State']] || '',
-            major_outfit_source: row[headersMap['Major Outfit Source']] || '',
+            id: idIdx !== -1 && row[idIdx] ? row[idIdx] : `row-${idx + 1}`,
+            original_text: originalText,
+            translated_text: transVal || originalText,
+            detected_language: (langIdx !== -1 ? row[langIdx] : '') || 'en',
+            category: category || 'general',
+            issue_type: (typeIdx !== -1 ? row[typeIdx] : '') || 'general',
+            suggested_title: (titleIdx !== -1 ? row[titleIdx] : '') || 'Feedback Entry',
+            severity: (sevIdx !== -1 ? row[sevIdx] : '') || 'medium',
+            sentiment: (sentIdx !== -1 ? row[sentIdx] : '') || 'neutral',
+            confidence: confIdx !== -1 && row[confIdx] ? Number(row[confIdx]) : 0.8,
+            vote_count: votesIdx !== -1 && row[votesIdx] ? Number(row[votesIdx]) : 0,
+            status: (statusIdx !== -1 ? row[statusIdx] : '') || 'open',
+            user_edited: editIdx !== -1 ? row[editIdx] === 'TRUE' : false,
+            city: (cityIdx !== -1 ? row[cityIdx] : '') || '',
+            state: (stateIdx !== -1 ? row[stateIdx] : '') || '',
+            major_outfit_source: (sourceIdx !== -1 ? row[sourceIdx] : '') || '',
             created_at: date && time ? `${date}T${time}Z` : new Date().toISOString()
           };
         });
