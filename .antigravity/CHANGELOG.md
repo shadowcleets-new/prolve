@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/vote-persistence] - Hybrid Server-Side Vote Persistence & Validation (76975b6)
+- Decoupled Supabase client initialization into `supabaseClient.js` to eliminate import circular dependency loops.
+- Implemented robust `hasVoted` and `voteProblem` verification routines in `sheets.js` that check/save vote mappings to Supabase if the client is active.
+- Added UUID regex formats to safeguard PostgreSQL inputs from invalid format strings during checking, upserting, and deleting.
+- Synchronized administrative complaint deletions and full clear operations to cascade changes to Supabase tables.
+
 ## [ag/prolve-improvements-seo-sync] - Canonical Tags, JSON-LD Structured Data, Premium OG Image, Auto-Refresh Sync, and City/State Filter (0508ad3)
 - Embedded alternates canonical URL configurations across root layout and individual subroute metadata layouts.
 - Integrated dynamic JSON-LD ItemList schemas directly on the public feed page to enhance Search Engine visibility and enable rich search listings.
