@@ -231,5 +231,14 @@
       "src/app/mira/login/page.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "fa0a0c8bf6ad3ceb4249a0d249d375bb4d976077",
+    "timestamp": "2026-05-26T11:42:00Z",
+    "description": "feat(sheets): make CSV parser robust and add fallback column mapping for 4-column sheets",
+    "files": [
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
   }
 ]

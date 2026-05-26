@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/robust-google-sheets-parser] - Robust Google Sheets CSV Parser (fa0a0c8)
+- Upgraded the Google Sheets CSV parser to support case-insensitive header mapping, synonyms, and dynamic fallback bindings.
+- Added native compatibility for the user's legacy 4-column layout (`Date`, `Time`, `Feedback`, `Category`), allowing data in sheets without `ID` or `Votes` columns to be read and counted on the homepage.
+- Excluded default template placeholder rows from counts.
+
 ## [ag/remove-ip-logged-text] - Remove IP Logged Security Label (12d5a38)
 - Removed 'IP Logged' text from the administrative MIRA login panel card footer.
 - Enhances operational security by avoiding disclosing any details about our access logging infrastructure to external visitors.
