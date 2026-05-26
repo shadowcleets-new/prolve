@@ -190,7 +190,7 @@ export default function LoginPage() {
             </CardContent>
             <CardFooter className="flex justify-center border-t border-border/30 pt-4">
               <p className="text-[10px] text-muted-foreground/50 font-bold uppercase tracking-widest text-center">
-                Authorized Personnel Only • IP Logged
+                Authorized Personnel Only
               </p>
             </CardFooter>
           </Card>
