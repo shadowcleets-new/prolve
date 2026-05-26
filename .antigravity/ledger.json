@@ -1,5 +1,17 @@
 [
   {
+    "commit": "34c04f0956135051876f95c16f90b1967d73758d",
+    "timestamp": "2026-05-26T18:52:18Z",
+    "description": "feat(security): unify rate-limiting, validate taxonomy API boundaries, redact PII, and add brand pressure share buttons",
+    "files": [
+      "src/app/api/classify/route.js",
+      "src/app/api/problems/route.js",
+      "src/lib/gemini.js",
+      "src/app/feed/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "313b55dc378a84117c256affe2dc9a1c876e5fed",
     "timestamp": "2026-05-26T18:32:31Z",
     "description": "feat(sheets): add Apps Script secret verification token & auto-geolocation ingestion",

@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/wave-4-core] - Wave 4 API Hardening, GDPR PII Redaction, and Brand Share Campaign (34c04f0)
+- Unified API rate-limiting across routes by refactoring `/api/classify` to use the shared helpers from `rateLimit.js`.
+- Implemented strict boundary schema validation in `/api/problems` to reject incoming payloads violating product taxonomy limits, severity codes, confidence bounds, or sentiment categories.
+- Programmed automated pre-scrubbing for phone numbers and email addresses using regex patterns, combined with Gemini system instruction directives to redact user names and personal details with `[REDACTED]` for GDPR compliance.
+- Built a brand pressure social sharing drawer (supporting Twitter/X and WhatsApp templated messages) directly on Signal feed cards to escalate community voices.
+
 ## [ag/wave-3-core] - Wave 3 Core Security & Geolocation Auto-Ingestion (313b55d)
 - Implemented zero-friction submission using auto-geolocation injection via Vercel IP headers (`x-vercel-ip-city`, `x-vercel-ip-country-region`) with an Indian state-code lookup dictionary fallback in `/api/problems`.
 - Integrated secure shared secret API token authorization (`GOOGLE_SHEETS_API_KEY`) sent in request headers (`X-Prolve-Secret`) and JSON payloads for all Apps Script web app interactions in `sheets.js`.
