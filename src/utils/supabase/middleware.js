@@ -2,6 +2,17 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 
 export async function updateSession(request) {
+  const pathname = request.nextUrl.pathname;
+
+  // Fallback: If landing on any page with a code parameter but not on the auth callback,
+  // redirect to the callback endpoint to exchange the code for a session.
+  const code = request.nextUrl.searchParams.get('code');
+  if (code && !pathname.startsWith('/auth/')) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = '/auth/callback';
+    return NextResponse.redirect(callbackUrl);
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -31,8 +42,6 @@ export async function updateSession(request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-
-  const pathname = request.nextUrl.pathname;
 
   // Paths that require an active admin session
   const protectedPaths = ['/mira', '/dashboard'];
