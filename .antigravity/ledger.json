@@ -222,5 +222,14 @@
       "src/utils/supabase/middleware.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "12d5a38efce30ce9b7754d9095bb129c5e3966ce",
+    "timestamp": "2026-05-26T11:36:00Z",
+    "description": "style(admin): remove IP logged security label from login UI",
+    "files": [
+      "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
   }
 ]

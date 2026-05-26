@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/remove-ip-logged-text] - Remove IP Logged Security Label (12d5a38)
+- Removed 'IP Logged' text from the administrative MIRA login panel card footer.
+- Enhances operational security by avoiding disclosing any details about our access logging infrastructure to external visitors.
+
 ## [ag/fix-auth-redirect-fallback] - Fallback Auth Redirect Handling (38f8a9d)
 - Implemented a self-healing middleware check in `middleware.js` that intercepts requests landing on standard routes with a `code` query parameter and redirects them to `/auth/callback`.
 - Resolves SSO auth lockouts caused by misconfigured Allowed Redirect URLs in Supabase's Dashboard.
