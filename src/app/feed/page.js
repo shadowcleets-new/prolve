@@ -26,6 +26,7 @@ function FeedContent() {
   const [problems, setProblems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [votedIds, setVotedIds] = useState(new Set());
+  const [error, setError] = useState(null);
 
   // Load persisted votes from localStorage on mount
   useEffect(() => {
@@ -52,11 +53,29 @@ function FeedContent() {
 
   async function fetchProblems() {
     setLoading(true);
+    setError(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10-second timeout
+
     try {
-      const res = await fetch(`/api/problems?category=${category}&sort=${sort}`);
+      const res = await fetch(`/api/problems?category=${category}&sort=${sort}`, {
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        throw new Error(`Failed to load feed (HTTP ${res.status})`);
+      }
+
       const data = await res.json();
       setProblems(data.problems || []);
     } catch (err) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setError('The request timed out. Please check your connection and try again.');
+      } else {
+        setError(err.message || 'Something went wrong while loading the feed.');
+      }
       console.error('Failed to fetch problems:', err);
     }
     setLoading(false);
@@ -176,7 +195,26 @@ function FeedContent() {
       </div>
 
       {/* Grid of Quote Cards */}
-      {loading ? (
+      {error ? (
+        <div className="border border-destructive/20 bg-destructive/5 rounded-2xl p-12 text-center space-y-4 max-w-lg mx-auto animate-in fade-in duration-300">
+          <div className="flex justify-center">
+            <AlertCircle className="w-10 h-10 text-destructive" />
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-bold text-base text-foreground font-serif">Unable to load feed</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed max-w-sm mx-auto">
+              {error}
+            </p>
+          </div>
+          <Button 
+            onClick={fetchProblems} 
+            variant="outline" 
+            className="rounded-xl text-xs font-semibold px-5 border-border hover:bg-accent"
+          >
+            Try Again
+          </Button>
+        </div>
+      ) : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[1, 2, 3, 4].map(i => (
             <div key={i} className="p-6 bg-card border border-border rounded-2xl animate-pulse flex flex-col gap-4">

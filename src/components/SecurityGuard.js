@@ -121,7 +121,7 @@ export default function SecurityGuard({ restrictCapture = true }) {
         window.removeEventListener('keyup', handleKeyUpCapture);
       }
     };
-  }, [restrictCapture]);
+  }, [restrictCapture, pathname]);
 
   return null;
 }

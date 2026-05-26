@@ -26,10 +26,9 @@ import {
   X,
   SquareCheck,
   Square,
-  Sun,
-  Moon
 } from 'lucide-react';
 import { CHANGELOG_ITEMS } from './changelogData';
+import ThemeToggle from '@/components/ThemeToggle';
 
 function ChangelogTab() {
   const [expandedVersions, setExpandedVersions] = useState({});
@@ -174,29 +173,176 @@ function ConfirmDeleteModal({ count, onConfirm, onCancel, isDeleting }) {
   );
 }
 
+// ── Complaint Detail Modal ───────────────────────────────────────────────────
+function ComplaintDetailModal({ problem, onClose, onStatusChange }) {
+  if (!problem) return null;
+
+  const cat = CATEGORIES[problem.category];
+  const severityLabel = problem.severity === 'high' ? 'Unwearable' : problem.severity === 'medium' ? 'Annoying' : 'Mild Defect';
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-modal-title"
+      className="fixed inset-0 z-[9990] flex items-center justify-center p-4 overflow-y-auto"
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      
+      {/* Card */}
+      <div className="relative z-10 w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-6 max-h-[90vh] overflow-y-auto font-sans">
+        {/* Header Row */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-semibold bg-muted text-muted-foreground uppercase tracking-wider">
+              <span className="mr-1" style={{ color: cat?.color || '#ccc' }}>●</span>
+              {cat?.label || problem.category}
+            </span>
+            <h2 id="detail-modal-title" className="text-xl font-bold text-foreground font-serif leading-tight mt-1">
+              "{problem.suggested_title}"
+            </h2>
+            <p className="text-[10px] font-mono text-muted-foreground uppercase">
+              UUID: {problem.id}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close details"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Content Tabs / Sections */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Left Column: Complaint & Translation */}
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Original Text ({problem.detected_language || 'Detected'})</h3>
+              <div className="bg-muted/30 border border-border/40 p-4 rounded-xl text-sm leading-relaxed text-foreground italic">
+                "{problem.original_text}"
+              </div>
+            </div>
+
+            {problem.translated_text && problem.translated_text !== problem.original_text && (
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">English Translation</h3>
+                <div className="bg-primary/5 border border-primary/10 p-4 rounded-xl text-sm leading-relaxed text-foreground">
+                  "{problem.translated_text}"
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Metadata & Actions */}
+          <div className="space-y-4 border-t md:border-t-0 md:border-l border-border/40 pt-4 md:pt-0 md:pl-6">
+            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Metadata Profile</h3>
+            
+            <div className="grid grid-cols-2 gap-4 text-xs">
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Severity</span>
+                <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${
+                  problem.severity === 'high' 
+                    ? 'bg-red-500/10 text-red-600 border-red-500/20' 
+                    : problem.severity === 'medium'
+                    ? 'bg-amber-500/10 text-amber-600 border-amber-500/20'
+                    : 'bg-blue-500/10 text-blue-600 border-blue-500/20'
+                }`}>
+                  {severityLabel} ({problem.severity})
+                </span>
+              </div>
+
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Status Action</span>
+                <div className="relative w-fit min-w-[130px] mt-0.5">
+                  <select 
+                    value={problem.status} 
+                    aria-label="Update status from detail modal"
+                    className="appearance-none bg-card border border-border pl-2.5 pr-8 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary w-full"
+                    onChange={(e) => onStatusChange(problem.id, e.target.value)}
+                  >
+                    <option value="open">OPEN</option>
+                    <option value="noted">NOTED</option>
+                    <option value="in_progress">IN PROGRESS</option>
+                    <option value="solved">SOLVED</option>
+                  </select>
+                  <ChevronDown className="w-3 h-3 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
+
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Votes / Priority</span>
+                <div className="font-semibold text-foreground">
+                  {problem.vote_count} votes <span className="text-muted-foreground font-normal font-sans">/ Score: {((problem.vote_count || 0) * (SEVERITY_LEVELS[problem.severity]?.weight || 1)).toFixed(0)}</span>
+                </div>
+              </div>
+
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Outfit Channel</span>
+                <div className="font-semibold text-foreground flex items-center gap-1 font-sans">
+                  <ShoppingBag className="w-3.5 h-3.5 text-primary shrink-0" />
+                  {problem.major_outfit_source || 'Direct'}
+                </div>
+              </div>
+
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Origin Location</span>
+                <div className="font-semibold text-foreground flex items-center gap-1 font-sans">
+                  <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                  {[problem.city, problem.state].filter(Boolean).join(', ') || 'Global'}
+                </div>
+              </div>
+
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Submission Date</span>
+                <div className="font-medium text-foreground flex items-center gap-1 font-sans">
+                  <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                  {new Date(problem.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                </div>
+              </div>
+
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Language / AI Confidence</span>
+                <div className="font-semibold text-foreground">
+                  {(problem.detected_language || 'unknown').toUpperCase()} / {(parseFloat(problem.confidence) * 100 || 0).toFixed(0)}%
+                </div>
+              </div>
+
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">AI Classifications</span>
+                <div className="text-foreground">
+                  <span className="font-semibold">Type:</span> {problem.issue_type || 'N/A'} <span className="text-[10px] text-muted-foreground">({problem.sentiment || 'neutral'})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="flex justify-end pt-3 border-t border-border/40">
+          <button
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted/30 transition-colors shadow-sm"
+          >
+            Close Profile
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [problems, setProblems] = useState([]);
   const [feedback, setFeedback] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('problems');
-  const [theme, setTheme] = useState('light');
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 
-      (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    setTheme(savedTheme);
-  }, []);
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    localStorage.setItem('theme', nextTheme);
-    if (nextTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -204,8 +350,19 @@ export default function AdminPage() {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [deleteModal, setDeleteModal] = useState({ open: false, ids: [] });
   const [isDeleting, setIsDeleting] = useState(false);
+  const [detailModal, setDetailModal] = useState({ open: false, problem: null });
   const supabase = createClient();
   const router = useRouter();
+
+  const handleDetailStatusChange = async (id, status) => {
+    await updateStatus(id, status);
+    setDetailModal(prev => {
+      if (prev.problem && prev.problem.id === id) {
+        return { ...prev, problem: { ...prev.problem, status } };
+      }
+      return prev;
+    });
+  };
 
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
@@ -355,11 +512,19 @@ export default function AdminPage() {
 
   function exportCSV() {
     const headers = ['Title', 'Category', 'Severity', 'Votes', 'Status', 'Source', 'Date'];
+    const escapeCSV = (val) => {
+      if (val === null || val === undefined) return '';
+      const str = String(val);
+      if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
     const rows = filtered.map(p => [
       p.suggested_title, p.category, p.severity, p.vote_count, p.status, p.major_outfit_source || 'Unknown', p.created_at
     ]);
-    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const csv = [headers.join(','), ...rows.map(r => r.map(escapeCSV).join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = `prolve-admin-export.csv`;
@@ -382,17 +547,7 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <button
-                onClick={toggleTheme}
-                className="inline-flex items-center justify-center border border-border bg-card hover:border-primary hover:text-primary h-8 w-8 rounded-lg text-muted-foreground transition-colors shadow-sm"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-3.5 w-3.5 text-primary" />
-                ) : (
-                  <Moon className="h-3.5 w-3.5 text-primary" />
-                )}
-              </button>
+              <ThemeToggle variant="outline" className="h-8 w-8 bg-card border-border hover:bg-muted/50" />
               <button 
                 onClick={exportCSV} 
                 className="inline-flex items-center justify-center gap-1.5 border border-border bg-card hover:border-primary hover:text-primary px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors shadow-sm"
@@ -682,9 +837,12 @@ export default function AdminPage() {
                           </td>
                           <td className="p-4 space-y-2 max-w-md">
                             <div>
-                              <span className="font-bold text-sm text-foreground block font-serif">
+                              <button
+                                onClick={() => setDetailModal({ open: true, problem: p })}
+                                className="font-bold text-sm text-foreground text-left block font-serif hover:text-primary transition-colors focus:outline-none"
+                              >
                                 "{p.suggested_title}"
-                              </span>
+                              </button>
                               <span className="text-[10px] font-mono text-muted-foreground uppercase block mt-0.5">
                                 ID: {p.id.slice(0, 8)}
                               </span>
@@ -862,6 +1020,15 @@ export default function AdminPage() {
           onConfirm={executeDelete}
           onCancel={() => !isDeleting && setDeleteModal({ open: false, ids: [] })}
           isDeleting={isDeleting}
+        />
+      )}
+
+      {/* Complaint Detail Modal */}
+      {detailModal.open && detailModal.problem && (
+        <ComplaintDetailModal
+          problem={detailModal.problem}
+          onClose={() => setDetailModal({ open: false, problem: null })}
+          onStatusChange={handleDetailStatusChange}
         />
       )}
 

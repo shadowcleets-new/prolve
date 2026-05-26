@@ -2,35 +2,18 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
-import { Mail, Lock, LogIn, AlertCircle, ShieldCheck, Sun, Moon } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [theme, setTheme] = useState('light');
   const router = useRouter();
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 
-      (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    setTheme(savedTheme);
-  }, []);
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    localStorage.setItem('theme', nextTheme);
-    if (nextTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
   const supabase = createClient();
 
   useEffect(() => {
@@ -102,19 +85,7 @@ export default function LoginPage() {
       <main className="flex-1 flex items-center justify-center p-6 relative overflow-hidden">
         {/* Floating Theme Toggle */}
         <div className="absolute top-6 right-6 z-50">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={toggleTheme}
-            className="rounded-lg h-9 w-9 bg-card border-border hover:bg-muted/50"
-            aria-label="Toggle theme"
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-primary" />
-            ) : (
-              <Moon className="h-4 w-4 text-primary" />
-            )}
-          </Button>
+          <ThemeToggle variant="outline" className="bg-card border-border hover:bg-muted/50" />
         </div>
 
         {/* Subtle background decorative elements */}

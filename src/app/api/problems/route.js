@@ -1,5 +1,6 @@
 import { db } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
+import { isRateLimited, getClientIp } from '@/lib/rateLimit';
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -14,6 +15,10 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    const ip = getClientIp(request);
+    if (isRateLimited(ip, 5, 5 * 60_000)) { // 5 submissions per 5 minutes per IP
+      return NextResponse.json({ error: 'Too many submissions. Please wait a few minutes.' }, { status: 429 });
+    }
     const body = await request.json();
     const { original_text, translated_text, detected_language, category, issue_type, suggested_title, severity, sentiment, confidence, user_edited, city, state, major_outfit_source } = body;
 
