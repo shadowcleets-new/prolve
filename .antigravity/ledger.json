@@ -296,5 +296,19 @@
       "src/app/submit/layout.js"
     ],
     "tests_passed": true
+  },
+  {
+    "commit": "0508ad30e296f071b591bcf188117dbb48c6c168",
+    "timestamp": "2026-05-26T17:32:00Z",
+    "description": "feat(seo): alternates canonical tags, JSON-LD on feed page, and premium og-image; feat(admin): live sync auto-refresh and city/state location search filters",
+    "files": [
+      "src/app/layout.js",
+      "src/app/feed/layout.js",
+      "src/app/feed/page.js",
+      "src/app/submit/layout.js",
+      "public/og-image.png",
+      "src/app/mira/page.js"
+    ],
+    "tests_passed": true
   }
 ]

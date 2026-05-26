@@ -1,5 +1,12 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/prolve-improvements-seo-sync] - Canonical Tags, JSON-LD Structured Data, Premium OG Image, Auto-Refresh Sync, and City/State Filter (0508ad3)
+- Embedded alternates canonical URL configurations across root layout and individual subroute metadata layouts.
+- Integrated dynamic JSON-LD ItemList schemas directly on the public feed page to enhance Search Engine visibility and enable rich search listings.
+- Generated and saved a high-fidelity, customized social share `og-image.png` inside the `public/` directory matching the cream/terracotta product layout aesthetics.
+- Added a "Live Sync" auto-refresh button in the admin moderation dashboard header allowing users to toggle background 30-second live polling.
+- Implemented a city/state location filter input in the admin control panel to perform instant text queries on user location variables.
+
 ## [ag/prolve-improvements] - Robust Export, Complaint Detail Profile, Shared ThemeToggle, SecurityGuard Fix, Feed Timeout & Errors (e3b1be6)
 - Made admin CSV exports robust against entries containing commas, quotation marks, or line breaks by properly escaping all cell values.
 - Built a high-fidelity, accessible `ComplaintDetailModal` profile view in the administrative dashboard, showing side-by-side translation logs, sentiment parameters, and custom status updates.
