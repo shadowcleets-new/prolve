@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { CATEGORIES, CATEGORY_LIST, SEVERITY_LEVELS } from '@/lib/categories';
-import { timeAgo, formatNumber } from '@/lib/utils';
+import { timeAgo, formatNumber, cn } from '@/lib/utils';
 import { createClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
 import { 
@@ -346,6 +346,8 @@ export default function AdminPage() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [locationFilter, setLocationFilter] = useState('');
+  const [autoRefresh, setAutoRefresh] = useState(false);
   // ── Deletion state
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [deleteModal, setDeleteModal] = useState({ open: false, ids: [] });
@@ -372,24 +374,33 @@ export default function AdminPage() {
     }
   }
 
+  const loadData = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
+    try {
+      if (activeTab === 'problems') {
+        const res = await fetch('/api/problems?limit=200&sort=votes');
+        const data = await res.json();
+        setProblems(data.problems || []);
+      } else {
+        const res = await fetch('/api/mira/feedback');
+        const data = await res.json();
+        setFeedback(data.feedback || []);
+      }
+    } catch (err) { console.error(err); }
+    if (showLoading) setLoading(false);
+  };
+
   useEffect(() => {
-    async function load() {
-      setLoading(true);
-      try {
-        if (activeTab === 'problems') {
-          const res = await fetch('/api/problems?limit=200&sort=votes');
-          const data = await res.json();
-          setProblems(data.problems || []);
-        } else {
-          const res = await fetch('/api/mira/feedback');
-          const data = await res.json();
-          setFeedback(data.feedback || []);
-        }
-      } catch (err) { console.error(err); }
-      setLoading(false);
-    }
-    load();
+    loadData(true);
   }, [activeTab]);
+
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const interval = setInterval(() => {
+      loadData(false);
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [autoRefresh, activeTab]);
 
   function getPriorityScore(p) {
     const severityWeight = SEVERITY_LEVELS[p.severity]?.weight || 1;
@@ -404,6 +415,13 @@ export default function AdminPage() {
     filtered = filtered.filter(p => 
       p.suggested_title?.toLowerCase().includes(q) || 
       p.original_text?.toLowerCase().includes(q)
+    );
+  }
+  if (locationFilter) {
+    const loc = locationFilter.toLowerCase();
+    filtered = filtered.filter(p => 
+      p.city?.toLowerCase().includes(loc) || 
+      p.state?.toLowerCase().includes(loc)
     );
   }
   filtered.sort((a, b) => getPriorityScore(b) - getPriorityScore(a));
@@ -549,15 +567,27 @@ export default function AdminPage() {
             <div className="flex items-center gap-3">
               <ThemeToggle variant="outline" className="h-8 w-8 bg-card border-border hover:bg-muted/50" />
               <button 
+                onClick={() => setAutoRefresh(prev => !prev)} 
+                className={cn(
+                  "inline-flex items-center justify-center gap-1.5 border px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shadow-sm h-8",
+                  autoRefresh 
+                    ? "bg-primary/10 border-primary/20 text-primary hover:bg-primary/20" 
+                    : "border-border bg-card hover:border-primary hover:text-primary text-muted-foreground"
+                )}
+              >
+                <Activity className={cn("w-3.5 h-3.5", autoRefresh && "animate-pulse")} />
+                <span>{autoRefresh ? 'Live Active' : 'Live Sync'}</span>
+              </button>
+              <button 
                 onClick={exportCSV} 
-                className="inline-flex items-center justify-center gap-1.5 border border-border bg-card hover:border-primary hover:text-primary px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors shadow-sm"
+                className="inline-flex items-center justify-center gap-1.5 border border-border bg-card hover:border-primary hover:text-primary px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors shadow-sm h-8"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
               </button>
               <button 
                 onClick={handleLogout} 
-                className="inline-flex items-center justify-center gap-1.5 border border-red-200 bg-red-500/5 hover:bg-red-500/10 hover:border-red-300 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 transition-colors shadow-sm"
+                className="inline-flex items-center justify-center gap-1.5 border border-red-200 bg-red-500/5 hover:bg-red-500/10 hover:border-red-300 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 transition-colors shadow-sm h-8"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -737,6 +767,17 @@ export default function AdminPage() {
                       <option value="solved">Solved</option>
                     </select>
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+
+                  {/* Location Filter */}
+                  <div className="relative w-full sm:w-auto">
+                    <input
+                      type="text"
+                      placeholder="Filter by city or state..."
+                      className="bg-card border border-border px-3.5 py-2 rounded-xl text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-sm h-10 w-full sm:w-auto min-w-[150px]"
+                      value={locationFilter}
+                      onChange={(e) => setLocationFilter(e.target.value)}
+                    />
                   </div>
                 </div>
               </div>

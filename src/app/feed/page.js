@@ -104,8 +104,36 @@ function FeedContent() {
     }
   }
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    'name': "Shared Voices Feed — Women's Clothing Frustrations | Prolve",
+    'description': 'Real apparel quality, sizing, and durability complaints shared anonymously by women across India.',
+    'url': 'https://prolve.vercel.app/feed',
+    'numberOfItems': problems.length,
+    'itemListElement': problems.map((p, idx) => ({
+      '@type': 'ListItem',
+      'position': idx + 1,
+      'item': {
+        '@type': 'Message',
+        'identifier': p.id,
+        'dateCreated': p.created_at,
+        'text': p.original_text,
+        'headline': p.suggested_title,
+        'about': {
+          '@type': 'Thing',
+          'name': CATEGORIES[p.category]?.label || p.category
+        }
+      }
+    }))
+  };
+
   return (
     <div className="max-w-5xl w-full px-6 mx-auto space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-border/40 pb-8 gap-4">

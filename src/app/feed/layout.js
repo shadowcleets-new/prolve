@@ -12,6 +12,9 @@ export const metadata = {
     title: 'Shared Voices Feed | Prolve',
     description: 'Real clothing frustrations from women across India.',
   },
+  alternates: {
+    canonical: 'https://prolve.vercel.app/feed',
+  },
 };
 
 export default function FeedLayout({ children }) {

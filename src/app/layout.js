@@ -36,6 +36,9 @@ export const metadata = {
     title: 'Prolve — Share Your Clothing Frustrations',
     description: 'Anonymous apparel feedback platform for Indian women. No login required.',
   },
+  alternates: {
+    canonical: 'https://prolve.vercel.app',
+  },
 };
 
 import { headers } from 'next/headers';

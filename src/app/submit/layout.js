@@ -12,6 +12,9 @@ export const metadata = {
     title: 'Share Your Frustration | Prolve',
     description: 'Tell us what\'s wrong with women\'s clothing. Anonymous. No login needed.',
   },
+  alternates: {
+    canonical: 'https://prolve.vercel.app/submit',
+  },
 };
 
 export default function SubmitLayout({ children }) {
