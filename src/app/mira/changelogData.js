@@ -1,5 +1,19 @@
 export const CHANGELOG_ITEMS = [
   {
+    version: "v1.2.3",
+    date: "2026-05-26",
+    title: "Google Sheets Database Backend Integration",
+    commits: [
+      { hash: "2cdfe42", author: "shadowcleets-new", msg: "feat: migrate database backend from Supabase to Google Sheets using Apps Script and CSV" }
+    ],
+    details: [
+      "Created a zero-dependency CSV state-machine parser in sheets.js to support highly efficient CDN-cached GET requests to the public Google Sheet export endpoint.",
+      "Re-engineered the database adapter to route all SELECT queries through the public Google Sheet CSV export to preserve free Apps Script quota limits.",
+      "Designed a Google Apps Script Web App payload system for POST mutations (create, vote, update, delete, clear) supporting problems and feedback logs.",
+      "Replaced Supabase Postgres client with the new Sheets adapter inside supabase.js to redirect all API routes instantly with zero layout/routing breakages."
+    ]
+  },
+  {
     version: "v1.2.2",
     date: "2026-05-25",
     title: "Light/Dark Mode Theme Support",

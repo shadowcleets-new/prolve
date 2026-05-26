@@ -29,6 +29,7 @@ import { headers } from 'next/headers';
 import SecurityGuard from '@/components/SecurityGuard';
 import PublicChrome from '@/components/PublicChrome';
 import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 export default async function RootLayout({ children }) {
   const headersList = await headers();
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }) {
           {children}
         </PublicChrome>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
