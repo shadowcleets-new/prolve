@@ -1,5 +1,16 @@
 [
   {
+    "commit": "5b39237beb895225c2807a14fd76ba78001c8875",
+    "timestamp": "2026-05-26T18:07:00Z",
+    "description": "perf(sheets): server-side in-memory caching and Route Handler caching optimizations",
+    "files": [
+      "src/lib/sheets.js",
+      "src/app/api/stats/route.js",
+      "src/app/api/problems/route.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "acdb171f8235a9854f3416f474e71ebc0d0903c8",
     "timestamp": "2026-05-26T17:54:00Z",
     "description": "fix(security): clean up anti-screenshot-active class on route transitions",

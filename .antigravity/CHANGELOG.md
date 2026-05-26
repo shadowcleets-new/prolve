@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/perf-caching-optimization] - Performance & Caching Optimization (5b39237)
+- Implemented a server-side in-memory cache for parsed problems in `sheets.js` with a 30-second TTL to avoid redundant fetches to Google Sheets.
+- Added smart cache invalidation rules to reset the cache instantly on mutations (create, vote, update, clear, delete).
+- Configured static route revalidation for `/api/stats` and Cache-Control edge caching headers for `/api/problems` to offload database load.
+
 ## [ag/security-guard-refresh] - SecurityGuard Route-Change Cleanup (acdb171)
 - Updated `SecurityGuard.js` to explicitly clean up the `anti-screenshot-active` body class during client route transitions and component unmounting.
 - Prevents security screenshot overlays from leaking and persisting on public pages after leaving administrative routes.
