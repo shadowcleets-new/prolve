@@ -66,6 +66,21 @@ function FeedContent() {
   const [error, setError] = useState(null);
   const [activeShareId, setActiveShareId] = useState(null);
 
+  // Brand/City search states & upvote pulse animations & expanded blockquotes
+  const [brandSearch, setBrandSearch] = useState('');
+  const [locationSearch, setLocationSearch] = useState('');
+  const [animatingVoteId, setAnimatingVoteId] = useState(null);
+  const [expandedIds, setExpandedIds] = useState(new Set());
+
+  function toggleExpand(id) {
+    setExpandedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   // Close share popup on click away
   useEffect(() => {
     if (!activeShareId) return;
@@ -129,6 +144,9 @@ function FeedContent() {
 
   async function handleVote(problemId) {
     const cookie = getVoterCookie();
+    setAnimatingVoteId(problemId);
+    setTimeout(() => setAnimatingVoteId(null), 400);
+
     try {
       const res = await fetch('/api/vote', {
         method: 'POST',
@@ -237,6 +255,38 @@ function FeedContent() {
           </div>
         </div>
 
+        {/* Search filters */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-border/40 pt-4">
+          <div className="relative">
+            <label htmlFor="brand-search-input" className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+              Search by Brand
+            </label>
+            <input
+              id="brand-search-input"
+              type="text"
+              placeholder="e.g. H&M, Zara, Myntra"
+              value={brandSearch}
+              onChange={e => setBrandSearch(e.target.value)}
+              className="w-full bg-card border border-border px-3.5 py-2 rounded-xl text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent shadow-sm h-10 transition-all"
+              aria-label="Search clothing problems by brand name"
+            />
+          </div>
+          <div className="relative">
+            <label htmlFor="location-search-input" className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+              Search by City or State
+            </label>
+            <input
+              id="location-search-input"
+              type="text"
+              placeholder="e.g. Mumbai, Delhi, Maharashtra"
+              value={locationSearch}
+              onChange={e => setLocationSearch(e.target.value)}
+              className="w-full bg-card border border-border px-3.5 py-2 rounded-xl text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent shadow-sm h-10 transition-all"
+              aria-label="Search clothing problems by city or state"
+            />
+          </div>
+        </div>
+
         {/* Sort selector */}
         <div className="flex justify-between items-center border-t border-border/40 pt-4">
           <div className="flex items-center gap-2 bg-muted/40 border border-border p-1 rounded-xl">
@@ -263,7 +313,7 @@ function FeedContent() {
           </div>
 
           <div className="text-muted-foreground text-xs font-sans">
-            Showing {problems.length} shared voices
+            Showing {filteredProblems.length} shared voices
           </div>
         </div>
       </div>
@@ -302,24 +352,24 @@ function FeedContent() {
             </div>
           ))}
         </div>
-      ) : problems.length === 0 ? (
+      ) : filteredProblems.length === 0 ? (
         <div className="border border-dashed border-border bg-card rounded-2xl p-16 text-center space-y-5">
           <div className="flex justify-center">
             <AlertCircle className="w-10 h-10 text-muted-foreground/45" />
           </div>
           <div className="space-y-2">
-            <h3 className="font-bold text-base text-foreground font-serif">No shared voices here yet</h3>
+            <h3 className="font-bold text-base text-foreground font-serif">No matching frustrations found</h3>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
-              There are currently no active frustrations shared in this category. Be the first to share your experience.
+              We couldn't find any clothing issues matching your search terms. Try refining your filters.
             </p>
           </div>
-          <Button asChild variant="outline" className="font-medium text-xs rounded-xl shadow-none border-border hover:bg-muted py-5 px-5">
-            <Link href="/submit">Share the First Frustration</Link>
+          <Button onClick={() => { setBrandSearch(''); setLocationSearch(''); }} variant="outline" className="font-medium text-xs rounded-xl shadow-none border-border hover:bg-muted py-5 px-5">
+            Clear Search Filters
           </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {problems.map((p) => {
+          {filteredProblems.map((p) => {
             const cat = CATEGORIES[p.category];
             const hasVoted = votedIds.has(p.id);
             const severityLabel = p.severity === 'high' ? 'Unwearable' : p.severity === 'medium' ? 'Annoying' : 'Mild Defect';
@@ -352,20 +402,41 @@ function FeedContent() {
 
                   {/* Suggested Title */}
                   <h3 className="text-base font-bold text-foreground font-serif leading-snug">
-                    "{p.suggested_title || p.translated_text}"
+                    "{p.suggested_title || p.translated_text || p.original_text}"
                   </h3>
 
                   {/* Main Blockquote */}
-                  <div className="relative pl-3.5 border-l-2 border-primary/20">
-                    <p className="text-muted-foreground text-xs leading-relaxed italic font-sans">
-                      "{p.original_text}"
-                    </p>
-                  </div>
+                  {(() => {
+                    const isLong = p.original_text.length > 180;
+                    const isExpanded = expandedIds.has(p.id);
+                    const displayText = isLong && !isExpanded 
+                      ? p.original_text.slice(0, 180) + '...'
+                      : p.original_text;
+
+                    return (
+                      <div className="relative pl-3.5 border-l-2 border-primary/20 space-y-2">
+                        <p className="text-muted-foreground text-xs leading-relaxed italic font-sans transition-all duration-300">
+                          "{displayText}"
+                        </p>
+                        {isLong && (
+                          <button
+                            onClick={() => toggleExpand(p.id)}
+                            className="text-[10px] font-semibold text-primary hover:underline hover:text-primary/80 transition-colors focus:outline-none focus:ring-1 focus:ring-primary rounded px-1"
+                          >
+                            {isExpanded ? 'Show less' : 'Read full description'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Translation (if applicable) */}
                   {p.translated_text !== p.original_text && (
-                    <p className="text-xs text-muted-foreground/80 leading-relaxed font-sans pt-1">
-                      {p.translated_text}
+                    <p className="text-xs text-muted-foreground/85 leading-relaxed font-sans pt-1">
+                      <strong>English Translation: </strong>
+                      {expandedIds.has(p.id) || p.translated_text.length <= 180
+                        ? p.translated_text
+                        : p.translated_text.slice(0, 180) + '...'}
                     </p>
                   )}
                 </div>
@@ -410,7 +481,7 @@ function FeedContent() {
                         hasVoted 
                           ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 cursor-default'
                           : 'bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-primary'
-                      }`}
+                      } ${animatingVoteId === p.id ? 'animate-heart-pulse shadow-sm' : ''}`}
                     >
                       {hasVoted ? (
                         <>
@@ -419,7 +490,7 @@ function FeedContent() {
                         </>
                       ) : (
                         <>
-                          <ArrowUp className="w-3.5 h-3.5 text-muted-foreground" />
+                          <ArrowUp className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${animatingVoteId === p.id ? 'animate-chevron-bounce text-primary' : ''}`} />
                           <span>I experience this too</span>
                         </>
                       )}
