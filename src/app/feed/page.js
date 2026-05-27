@@ -168,14 +168,25 @@ function FeedContent() {
     }
   }
 
+  const filteredProblems = problems.filter(p => {
+    const matchesBrand = brandSearch.trim() === '' || 
+      (p.major_outfit_source && p.major_outfit_source.toLowerCase().includes(brandSearch.toLowerCase()));
+    
+    const matchesLocation = locationSearch.trim() === '' || 
+      (p.city && p.city.toLowerCase().includes(locationSearch.toLowerCase())) ||
+      (p.state && p.state.toLowerCase().includes(locationSearch.toLowerCase()));
+      
+    return matchesBrand && matchesLocation;
+  });
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     'name': "Shared Voices Feed — Women's Clothing Frustrations | Prolve",
     'description': 'Real apparel quality, sizing, and durability complaints shared anonymously by women across India.',
     'url': 'https://prolve.vercel.app/feed',
-    'numberOfItems': problems.length,
-    'itemListElement': problems.map((p, idx) => ({
+    'numberOfItems': filteredProblems.length,
+    'itemListElement': filteredProblems.map((p, idx) => ({
       '@type': 'ListItem',
       'position': idx + 1,
       'item': {
