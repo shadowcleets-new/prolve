@@ -1,5 +1,13 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/ux-frictionless-audit] - Frictionless Submission & Audit Enhancements (1a4c205)
+- Added an infinite scrolling live activity telemetry ticker on the homepage utilizing recent real-time submissions.
+- Designed a custom minimalist fashion sketch graphic illustration asset and updated the hero layout on the homepage.
+- Introduced brand autocomplete filters and regional location quick-select grids to reduce typing friction.
+- Programmed a smart "One-Click Submit" checkbox leveraging high-confidence AI predictions (>=80%) to bypass verification screens.
+- Upgraded the public shared feed page with inline brand search, city/state filtering, accordion-expandable quote cards, and bouncy validations.
+- Standardized layout-shift bounds, ARIA attributes, and keyboard focus states to enforce WCAG AA accessibility compliance.
+
 ## [ag/wave-5-core] - Wave 5 Bulk Moderation, SVG Analytics Drawer, and Support PII Protection (e4fa6df)
 - Implemented a PATCH `/api/mira/complaints` route for bulk status updates (`open`, `noted`, `in_progress`, `solved`) restricted to authenticated admin sessions.
 - Added a `<select>` status control element to the MIRA selection action bar to perform batch status updates.
