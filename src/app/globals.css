@@ -97,6 +97,9 @@
 @keyframes fade-in { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
 .animate-fade-in { animation: fade-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+@keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.animate-slide-in { animation: slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
 .shimmer { background: linear-gradient(90deg, oklch(var(--card)) 25%, oklch(var(--muted)) 50%, oklch(var(--card)) 75%); background-size: 200% 100%; animation: shimmer 2s infinite linear; border-radius: var(--radius); }
 @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
 
@@ -122,3 +125,42 @@ body.anti-screenshot-active::after {
     display: none !important;
   }
 }
+
+/* Premium Marquee Telemetry Ticker */
+@keyframes marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 45s linear infinite;
+}
+.animate-marquee-container:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Micro-interactions & animations */
+@keyframes chevron-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.animate-chevron-bounce {
+  animation: chevron-bounce 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes heart-pulse {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.3); }
+  60% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.animate-heart-pulse {
+  animation: heart-pulse 0.4s ease-out;
+}
+
+/* Layout shift prevention on submission step boxes */
+.step-container-min-height {
+  min-height: 480px;
+}
+

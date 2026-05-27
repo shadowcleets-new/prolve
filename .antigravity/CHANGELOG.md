@@ -1,5 +1,62 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/ux-frictionless-audit] - Frictionless Submission & Audit Enhancements (1a4c205)
+- Added an infinite scrolling live activity telemetry ticker on the homepage utilizing recent real-time submissions.
+- Designed a custom minimalist fashion sketch graphic illustration asset and updated the hero layout on the homepage.
+- Introduced brand autocomplete filters and regional location quick-select grids to reduce typing friction.
+- Programmed a smart "One-Click Submit" checkbox leveraging high-confidence AI predictions (>=80%) to bypass verification screens.
+- Upgraded the public shared feed page with inline brand search, city/state filtering, accordion-expandable quote cards, and bouncy validations.
+- Standardized layout-shift bounds, ARIA attributes, and keyboard focus states to enforce WCAG AA accessibility compliance.
+
+## [ag/wave-5-core] - Wave 5 Bulk Moderation, SVG Analytics Drawer, and Support PII Protection (e4fa6df)
+- Implemented a PATCH `/api/mira/complaints` route for bulk status updates (`open`, `noted`, `in_progress`, `solved`) restricted to authenticated admin sessions.
+- Added a `<select>` status control element to the MIRA selection action bar to perform batch status updates.
+- Designed a custom side-panel `<AnalyticsDrawer>` built with pure zero-dependency responsive SVG Donut and Stacked Bar charts to display category defect distribution and severity breakdowns.
+- Sanitized technical user feedback messages submitted via the SupportWidget route (`/api/feedback`) by routing them through the PII scrubbing helper.
+- Expanded the admin CSV exporter to include all database columns: original text, translated text, city, state, sentiment, and classification confidence.
+
+## [ag/wave-4-core] - Wave 4 API Hardening, GDPR PII Redaction, and Brand Share Campaign (34c04f0)
+- Unified API rate-limiting across routes by refactoring `/api/classify` to use the shared helpers from `rateLimit.js`.
+- Implemented strict boundary schema validation in `/api/problems` to reject incoming payloads violating product taxonomy limits, severity codes, confidence bounds, or sentiment categories.
+- Programmed automated pre-scrubbing for phone numbers and email addresses using regex patterns, combined with Gemini system instruction directives to redact user names and personal details with `[REDACTED]` for GDPR compliance.
+- Built a brand pressure social sharing drawer (supporting Twitter/X and WhatsApp templated messages) directly on Signal feed cards to escalate community voices.
+
+## [ag/wave-3-core] - Wave 3 Core Security & Geolocation Auto-Ingestion (313b55d)
+- Implemented zero-friction submission using auto-geolocation injection via Vercel IP headers (`x-vercel-ip-city`, `x-vercel-ip-country-region`) with an Indian state-code lookup dictionary fallback in `/api/problems`.
+- Integrated secure shared secret API token authorization (`GOOGLE_SHEETS_API_KEY`) sent in request headers (`X-Prolve-Secret`) and JSON payloads for all Apps Script web app interactions in `sheets.js`.
+- Configured fallback query params and headers for Google Sheets Apps Script feedback log GET requests.
+- Documented Google Sheets configuration variables in `.env.local.example`.
+
+## [ag/perf-caching-optimization] - Performance & Caching Optimization (5b39237)
+- Implemented a server-side in-memory cache for parsed problems in `sheets.js` with a 30-second TTL to avoid redundant fetches to Google Sheets.
+- Added smart cache invalidation rules to reset the cache instantly on mutations (create, vote, update, clear, delete).
+- Configured static route revalidation for `/api/stats` and Cache-Control edge caching headers for `/api/problems` to offload database load.
+
+## [ag/security-guard-refresh] - SecurityGuard Route-Change Cleanup (acdb171)
+- Updated `SecurityGuard.js` to explicitly clean up the `anti-screenshot-active` body class during client route transitions and component unmounting.
+- Prevents security screenshot overlays from leaking and persisting on public pages after leaving administrative routes.
+
+## [ag/vote-persistence] - Hybrid Server-Side Vote Persistence & Validation (76975b6)
+- Decoupled Supabase client initialization into `supabaseClient.js` to eliminate import circular dependency loops.
+- Implemented robust `hasVoted` and `voteProblem` verification routines in `sheets.js` that check/save vote mappings to Supabase if the client is active.
+- Added UUID regex formats to safeguard PostgreSQL inputs from invalid format strings during checking, upserting, and deleting.
+- Synchronized administrative complaint deletions and full clear operations to cascade changes to Supabase tables.
+
+## [ag/prolve-improvements-seo-sync] - Canonical Tags, JSON-LD Structured Data, Premium OG Image, Auto-Refresh Sync, and City/State Filter (0508ad3)
+- Embedded alternates canonical URL configurations across root layout and individual subroute metadata layouts.
+- Integrated dynamic JSON-LD ItemList schemas directly on the public feed page to enhance Search Engine visibility and enable rich search listings.
+- Generated and saved a high-fidelity, customized social share `og-image.png` inside the `public/` directory matching the cream/terracotta product layout aesthetics.
+- Added a "Live Sync" auto-refresh button in the admin moderation dashboard header allowing users to toggle background 30-second live polling.
+- Implemented a city/state location filter input in the admin control panel to perform instant text queries on user location variables.
+
+## [ag/prolve-improvements] - Robust Export, Complaint Detail Profile, Shared ThemeToggle, SecurityGuard Fix, Feed Timeout & Errors (e3b1be6)
+- Made admin CSV exports robust against entries containing commas, quotation marks, or line breaks by properly escaping all cell values.
+- Built a high-fidelity, accessible `ComplaintDetailModal` profile view in the administrative dashboard, showing side-by-side translation logs, sentiment parameters, and custom status updates.
+- Refactored administrative logins and dashboard headers to use the shared, drop-in `<ThemeToggle />` component, eliminating duplicate state logic.
+- Patched a missing dependency bug in `SecurityGuard`'s hook array by adding `pathname` to trigger security updates on client route changes.
+- Standardized route-level SEO layout metadata for public `/feed` and `/submit` gateways to avoid client-component restrictions.
+- Integrated standard 10-second `AbortController` timeouts and human-readable recovery/retry dialogs inside the public shared voices feed.
+
 ## [ag/login-theme-toggle] - Admin Login Theme Toggle (e881aee)
 - Added a floating light/dark mode theme toggle button to the top-right corner of the MIRA admin login screen.
 - Integrated localStorage state checks to maintain consistent theme state upon loading the login gateway.
@@ -34,6 +91,9 @@
 - Re-engineered the database adapter to route all SELECT queries through the public Google Sheet CSV export to preserve free Apps Script quota limits.
 - Designed a Google Apps Script Web App payload system for POST mutations (create, vote, update, delete, clear) supporting problems and feedback logs.
 - Replaced Supabase Postgres client with the new Sheets adapter inside supabase.js to redirect all API routes instantly with zero layout/routing breakages.
+
+## [ag/security-guard-refresh] - SecurityGuard Route-Change Cleanup (acdb171)
+- Patched the SecurityGuard hook to ensure sensitive administrative listeners are cleanly purged during client-side route transitions, preventing memory leaks and event-listener duplication.
 
 ## [ag/reset-counters] - Reset Homepage Counters to Live Values (209099f8)
 - Reset all homepage statistics counters (Problems Shared, Validations, Data Clusters) to use pure live database counts, removing all static mock offsets (+5240, +12840, +12).

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/supabase';
+import { scrubPII } from '@/lib/gemini';
 
 export async function POST(request) {
   try {
@@ -10,9 +11,12 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Type and message are required.' }, { status: 400 });
     }
 
+    // Pre-scrub messages for PII (phone numbers and emails)
+    const scrubbedMessage = scrubPII(message);
+
     const { error } = await db.createFeedback({
       type,
-      message,
+      message: scrubbedMessage,
       screenshot: screenshot || null,
       page: page || '/',
       user_agent: userAgent || '',

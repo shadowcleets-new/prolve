@@ -1,6 +1,8 @@
 import { db } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
 
+export const revalidate = 30; // Cache stats for 30 seconds
+
 export async function GET() {
   try {
     const stats = await db.getStats();
