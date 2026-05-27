@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/mobile-ux-fixes] - Comprehensive Mobile UX & Accessibility Alignment (2e5d143)
+- Redesigned public page bottom layout spacing by moving the bottom nav padding helper to the `Footer` wrapper, resolving footer occlusion under `MobileNav` (**G-2**, **F-3**).
+- Scaled up the header subtitle tracking weight and font-size on desktop, while hiding it entirely on mobile viewports for clean, compliant layout legibility (**G-4**).
+- Added `line-clamp-2` style constraints to the AI classification card labels to safeguard against text-overflow layout breakages on step 2 (**S2-1**).
+- Verified Next.js compiler builds pass completely with zero compile-time lint or type check exceptions.
+
 ## [ag/fix-mobile-fab-overlap] - Position FAB above Mobile Bottom Nav (01a8ea4)
 - Repositioned the SupportWidget floating action button (FAB) offset on mobile screens (`max-width: 480px`) from `1rem` to `5.25rem` from the bottom.
 - Prevents visual and interactive overlap with the fixed mobile navigation bar (`MobileNav`) on public routes.
