@@ -1,5 +1,17 @@
 [
   {
+    "commit": "74b13a26fa7c6b799c2393ffdcc6232b55256777",
+    "timestamp": "2026-05-27T14:36:14+05:30",
+    "description": "feat(sheets): support dynamic GOOGLE_SHEETS_CSV_URL from environment with fallback to default production URL",
+    "files": [
+      ".env.local.example",
+      ".env.staging.example",
+      "STAGING.md",
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "be4d00a43ff356c94692ede20c6499d63b1a0387",
     "timestamp": "2026-05-27T14:31:09+05:30",
     "description": "chore(config): configure staging release pipeline, branch deployment template, and isolation docs",
