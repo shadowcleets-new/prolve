@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/interactive-blueprint] - Interactive Design Explorer Blueprint (3da4e0f)
+- Replaced the static placeholder sketch on the homepage with an interactive, responsive CSS-hotspot overlaid `InteractiveBlueprint` component.
+- Implemented accessible, pulsing hotspot buttons mapped to clothing regions (shoulders, pockets, sizing, durability, transparency) with >= 44px touch targets.
+- Programmed hover and click detail drawers with clean insights and direct deep-links that pre-fill submission parameters (category and issue) to guide users seamlessly.
+
 ## [ag/mobile-ux-fixes] - Comprehensive Mobile UX & Accessibility Alignment (2e5d143)
 - Redesigned public page bottom layout spacing by moving the bottom nav padding helper to the `Footer` wrapper, resolving footer occlusion under `MobileNav` (**G-2**, **F-3**).
 - Scaled up the header subtitle tracking weight and font-size on desktop, while hiding it entirely on mobile viewports for clean, compliant layout legibility (**G-4**).
