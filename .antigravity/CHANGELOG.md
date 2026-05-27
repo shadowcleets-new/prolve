@@ -1,5 +1,12 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/multi-blueprint-explorer] - Interactive Multi-Outfit Design Explorer (b522dfeb)
+- Upgraded the homepage blueprint illustration card into a multi-outfit interactive explorer.
+- Added four additional high-quality generated design blueprint sketches: Jeans, Kurtis, Western Tops, and Activewear.
+- Programmed horizontal scrolling tab selection controls enabling users to switch between the 5 blueprints.
+- Mapped 18 custom pulsing hotspots representing detailed complaints and design constraints.
+- Integrated empowering feedback prompts encouraging users to define exact pocket sizes, fabrics, and measurement bounds.
+
 ## [ag/interactive-blueprint] - Interactive Design Explorer Blueprint (3da4e0f)
 - Replaced the static placeholder sketch on the homepage with an interactive, responsive CSS-hotspot overlaid `InteractiveBlueprint` component.
 - Implemented accessible, pulsing hotspot buttons mapped to clothing regions (shoulders, pockets, sizing, durability, transparency) with >= 44px touch targets.
