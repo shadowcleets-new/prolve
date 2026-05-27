@@ -1,5 +1,15 @@
 [
   {
+    "commit": "be4d00a43ff356c94692ede20c6499d63b1a0387",
+    "timestamp": "2026-05-27T14:31:09+05:30",
+    "description": "chore(config): configure staging release pipeline, branch deployment template, and isolation docs",
+    "files": [
+      ".env.staging.example",
+      "STAGING.md"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "1a4c20580f24d78a29f61fd051eac5017ab434f1",
     "timestamp": "2026-05-27T14:23:00+05:30",
     "description": "feat(ux): implement marquee activity ticker, brand autocomplete, quick city grids, auto-submit shortcuts, and searchable expandable feed",
