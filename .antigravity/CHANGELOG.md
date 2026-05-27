@@ -1,8 +1,9 @@
 # Antigravity Redesign UI Changelog
 
-## [staging] - Staging Environment & Isolated Deployment Pipeline (b96a1bd, be4d00a)
+## [staging] - Staging Environment & Isolated Deployment Pipeline (b96a1bd, be4d00a, 74b13a2)
 - Created local and remote `staging` branch and configured automated git trigger deployments to Vercel.
 - Integrated [.env.staging.example](file:///c:/Users/acer/.gemini/antigravity/scratch/Prolve/.env.staging.example) template mapping isolated database, Google Apps Script, and Supabase variables.
+- Configured `src/lib/sheets.js` to read `GOOGLE_SHEETS_CSV_URL` from the environment for isolated preview data retrieval, mapping the user's staging sheet `1jU8goJe0iuos11cCKc4P7S0suj19F4dW-x1MLPuzOTk` in the docs.
 - Authored [STAGING.md](file:///c:/Users/acer/.gemini/antigravity/scratch/Prolve/STAGING.md) detailing step-by-step Vercel environment segments and Google/Supabase isolation procedures.
 - Verified staging deployment pipeline compiling and serving Next.js pages successfully.
 
