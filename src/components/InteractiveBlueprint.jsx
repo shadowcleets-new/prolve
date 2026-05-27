@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { X, ArrowRight, Sparkles, Ruler, Scissors, Shirt, Palette, Layers } from 'lucide-react';
+import { X, ArrowRight, Sparkles } from 'lucide-react';
 
 const blueprints = {
   dresses: {
@@ -153,6 +153,98 @@ const blueprints = {
       }
     ]
   },
+  salwar_kameez: {
+    label: 'Salwar Kameez Sets',
+    image: '/salwar_blueprint.png',
+    hotspots: [
+      {
+        id: 'salwar-dupatta',
+        title: 'Short Dupatta Length',
+        desc: 'Dupattas are cut too short or narrow to drape properly, sliding off shoulders constantly.',
+        promptText: 'What exact dupatta length or width do you want standard in sets?',
+        category: 'salwar_kameez',
+        issue: 'dupatta',
+        x: '50%',
+        y: '25%',
+      },
+      {
+        id: 'salwar-transparency',
+        title: 'Transparent Salwar Pants',
+        desc: 'Bottom fabrics are frequently sheer and require separate linings to be wearable.',
+        promptText: 'What fabric weight or lining thickness do you expect for salwar bottoms?',
+        category: 'salwar_kameez',
+        issue: 'transparency',
+        x: '38%',
+        y: '50%',
+      },
+      {
+        id: 'salwar-embroidery',
+        title: 'Abrasive Neck Embroidery',
+        desc: 'Rough backing thread and sequins scratch and irritate sensitive neck skin.',
+        promptText: 'What soft inner backing patch or lining do you want standard under embroidery?',
+        category: 'salwar_kameez',
+        issue: 'embroidery',
+        x: '50%',
+        y: '36%',
+      },
+      {
+        id: 'salwar-stitching',
+        title: 'Weak Seam Tailoring',
+        desc: 'Seams pull apart easily at the armpits and side vents under standard stress.',
+        promptText: 'What stitch count or thread reinforcement should brands use to secure vents?',
+        category: 'salwar_kameez',
+        issue: 'stitching',
+        x: '64%',
+        y: '68%',
+      }
+    ]
+  },
+  ethnic_fusion: {
+    label: 'Ethnic Fusion / Indo-Western',
+    image: '/fusion_blueprint.png',
+    hotspots: [
+      {
+        id: 'fusion-drape',
+        title: 'Loose Pre-Stitched Drapes',
+        desc: 'Pre-draped pleats and cowls sag or look asymmetrical due to weak snap fasteners.',
+        promptText: 'What built-in pins, secure hooks, or adjustable ties do you want to keep drapes clean?',
+        category: 'ethnic_fusion',
+        issue: 'attachment',
+        x: '46%',
+        y: '32%',
+      },
+      {
+        id: 'fusion-sequins',
+        title: 'Sequined Fabric Chafing',
+        desc: 'Border sequins scratch and chafe against the arms and thighs when moving.',
+        promptText: 'What border linings or soft satin backings do you want to keep sequined edges comfortable?',
+        category: 'ethnic_fusion',
+        issue: 'comfort',
+        x: '50%',
+        y: '48%',
+      },
+      {
+        id: 'fusion-weight',
+        title: 'Uncomfortable Outfit Weight',
+        desc: 'Heavy fusion skirts drag the waistband down, putting pressure on hips.',
+        promptText: 'What inner support bands, adjustable drawstrings, or straps do you want to distribute weight?',
+        category: 'ethnic_fusion',
+        issue: 'weight',
+        x: '62%',
+        y: '64%',
+      },
+      {
+        id: 'fusion-hardware',
+        title: 'Fragile Skirt Zippers',
+        desc: 'Weak plastic zippers split or break under the tension of heavy skirts.',
+        promptText: 'Should heavy-duty metal zippers or safety clasp locks be standard on fusion skirts?',
+        category: 'ethnic_fusion',
+        issue: 'pricing',
+        x: '50%',
+        y: '80%',
+      }
+    ]
+  },
   tops: {
     label: 'Tops & Shirts',
     image: '/top_blueprint.png',
@@ -257,10 +349,26 @@ export default function InteractiveBlueprint() {
   };
 
   const handleSpotClick = (spot) => {
-    setSelectedSpot(spot);
+    // If clicking already selected spot, zoom out/deselect
+    if (selectedSpot?.id === spot.id) {
+      setSelectedSpot(null);
+    } else {
+      setSelectedSpot(spot);
+    }
   };
 
   const activeBlueprint = blueprints[activeTab];
+
+  // Dynamic zoom style based on selected hotspot
+  const zoomStyle = selectedSpot
+    ? {
+        transform: 'scale(1.85)',
+        transformOrigin: `${selectedSpot.x} ${selectedSpot.y}`,
+      }
+    : {
+        transform: 'scale(1)',
+        transformOrigin: 'center center',
+      };
 
   return (
     <div className="relative w-full max-w-sm md:max-w-none rounded-2xl overflow-hidden border border-border/60 shadow-lg bg-card group hover:shadow-xl transition-all duration-500 flex flex-col">
@@ -281,36 +389,41 @@ export default function InteractiveBlueprint() {
         ))}
       </div>
 
-      {/* Blueprint Drawing Viewport */}
-      <div className="aspect-[4/5] relative bg-accent select-none shrink-0">
-        <img 
-          src={activeBlueprint.image} 
-          alt={`${activeBlueprint.label} design blueprint illustration`}
-          className="object-cover w-full h-full opacity-90 transition-transform duration-700 ease-out"
-        />
+      {/* Blueprint Drawing Viewport (overflow hidden to crop zoomed image) */}
+      <div className="aspect-[4/5] relative bg-accent select-none shrink-0 overflow-hidden">
+        <div 
+          className="w-full h-full relative transition-all duration-500 ease-in-out"
+          style={zoomStyle}
+        >
+          <img 
+            src={activeBlueprint.image} 
+            alt={`${activeBlueprint.label} design blueprint illustration`}
+            className="object-cover w-full h-full opacity-90"
+          />
 
-        {/* Hotspots Overlay */}
-        {activeBlueprint.hotspots.map((spot) => (
-          <button
-            key={spot.id}
-            className="absolute w-11 h-11 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full group/spot z-20"
-            style={{ left: spot.x, top: spot.y }}
-            onClick={() => handleSpotClick(spot)}
-            aria-label={`Explore ${spot.title}`}
-          >
-            {/* Pulsing expanding ring */}
-            <span className="absolute w-6 h-6 rounded-full bg-primary/30 animate-ping group-hover/spot:scale-125 transition-all duration-300" />
-            
-            {/* Inner visible dot */}
-            <span className={`w-3.5 h-3.5 rounded-full border border-background shadow-md transition-all duration-300 ${
-              selectedSpot?.id === spot.id ? 'bg-primary scale-125' : 'bg-primary/80 group-hover/spot:bg-primary group-hover/spot:scale-110'
-            }`} />
-          </button>
-        ))}
+          {/* Hotspots Overlay */}
+          {activeBlueprint.hotspots.map((spot) => (
+            <button
+              key={spot.id}
+              className="absolute w-11 h-11 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full group/spot z-20"
+              style={{ left: spot.x, top: spot.y }}
+              onClick={() => handleSpotClick(spot)}
+              aria-label={`Explore ${spot.title}`}
+            >
+              {/* Pulsing expanding ring */}
+              <span className="absolute w-6 h-6 rounded-full bg-primary/30 animate-ping group-hover/spot:scale-125 transition-all duration-300" />
+              
+              {/* Inner visible dot */}
+              <span className={`w-3.5 h-3.5 rounded-full border border-background shadow-md transition-all duration-300 ${
+                selectedSpot?.id === spot.id ? 'bg-primary scale-125' : 'bg-primary/80 group-hover/spot:bg-primary group-hover/spot:scale-110'
+              }`} />
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Dynamic Detail Overlay Card / Callout */}
-      <div className="relative min-h-[148px] bg-background border-t border-border/40 p-4 flex flex-col justify-between shrink-0">
+      <div className="relative min-h-[156px] bg-background border-t border-border/40 p-4 flex flex-col justify-between shrink-0">
         {selectedSpot ? (
           <div className="h-full flex flex-col justify-between animate-in fade-in slide-in-from-bottom-2 duration-300">
             <div>
@@ -336,7 +449,7 @@ export default function InteractiveBlueprint() {
               </p>
               
               {/* Interactive Empowerment Message */}
-              <div className="mt-2.5 bg-accent/40 border-l-2 border-primary/40 px-2 py-1.5 rounded-r">
+              <div className="mt-2 bg-accent/40 border-l-2 border-primary/40 px-2 py-1.5 rounded-r">
                 <span className="text-[9px] font-bold text-foreground block font-sans">
                   💡 How can we make this problem go away?
                 </span>
@@ -346,7 +459,7 @@ export default function InteractiveBlueprint() {
               </div>
             </div>
             
-            <div className="flex gap-2 mt-3.5">
+            <div className="flex gap-2 mt-3">
               <Button asChild size="sm" className="rounded-lg text-[11px] h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/90 flex-1">
                 <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`}>
                   Report What You Want

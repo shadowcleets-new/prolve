@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/blueprint-zoom-ethnic] - Camera Zoom Focus & Ethnicwear Blueprints (4cb47a5)
+- Implemented a smooth, CSS-transitioned camera zoom effect targeting the active hotspot coordinate coordinates (`scale(1.85)`) on click, zooming back out on close.
+- Expanded the multi-outfit selection with two additional categories: Salwar Kameez Sets and Ethnic Fusion / Indo-Western.
+- Generated and added high-fidelity design sketches representing the new ethnic categories.
+- Mapped detailed hotspots representing dupatta length issues, seqin discomfort, pre-stitched drape slippage, and metal hardware needs.
+
 ## [ag/multi-blueprint-explorer] - Interactive Multi-Outfit Design Explorer (b522dfeb)
 - Upgraded the homepage blueprint illustration card into a multi-outfit interactive explorer.
 - Added four additional high-quality generated design blueprint sketches: Jeans, Kurtis, Western Tops, and Activewear.
