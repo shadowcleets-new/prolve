@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-scrollbar] - Sleek Custom Scrollbars & Hide Utilities (f5393c3)
+- Configured a custom horizontal scrollbar height limit (`3.5px`) in `globals.css` to fix fat, janky desktop scrollbars.
+- Defined a robust `.scrollbar-none` utility class with webkit, IE/Edge, and Firefox vendor prefixes to completely hide scrollbars where they clip layouts.
+- Applied the new hidden scrollbar utility to the blueprint category tabs to make them native-feeling and sleek.
+
 ## [ag/blueprint-zoom-ethnic] - Camera Zoom Focus & Ethnicwear Blueprints (4cb47a5)
 - Implemented a smooth, CSS-transitioned camera zoom effect targeting the active hotspot coordinate coordinates (`scale(1.85)`) on click, zooming back out on close.
 - Expanded the multi-outfit selection with two additional categories: Salwar Kameez Sets and Ethnic Fusion / Indo-Western.
