@@ -30,6 +30,266 @@ import {
 import { CHANGELOG_ITEMS } from './changelogData';
 import ThemeToggle from '@/components/ThemeToggle';
 
+function AnalyticsDrawer({ isOpen, onClose, problems }) {
+  // Prevent body scroll when open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const total = problems.length;
+  
+  // 1. Calculate categories distribution
+  const categoryCounts = problems.reduce((acc, p) => {
+    acc[p.category] = (acc[p.category] || 0) + 1;
+    return acc;
+  }, {});
+
+  const categoryData = Object.entries(categoryCounts).map(([cat, count]) => ({
+    cat,
+    count,
+    label: CATEGORIES[cat]?.label || cat,
+    color: CATEGORIES[cat]?.color || '#cbd5e1',
+    percent: total ? (count / total) * 100 : 0
+  })).sort((a, b) => b.count - a.count);
+
+  // 2. Calculate severity breakdown
+  const severityCounts = problems.reduce((acc, p) => {
+    acc[p.severity] = (acc[p.severity] || 0) + 1;
+    return acc;
+  }, { high: 0, medium: 0, low: 0 });
+
+  // 3. SVG Donut calculation
+  const radius = 35;
+  const circumference = 2 * Math.PI * radius;
+  let accumulatedPercent = 0;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex justify-end animate-fade-in" role="dialog" aria-modal="true" aria-label="Analytics Insights Drawer">
+      {/* Backdrop overlay */}
+      <div 
+        onClick={onClose}
+        className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity duration-300 ease-in-out opacity-100"
+      />
+
+      {/* Drawer Panel */}
+      <div className="relative w-full max-w-md bg-card border-l border-border h-full shadow-2xl flex flex-col z-10 animate-slide-in">
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-border/40">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-primary" />
+            <div>
+              <h2 className="text-sm font-bold tracking-tight text-foreground uppercase font-serif">MIRA System Analytics</h2>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Defect Distributions & Severities</p>
+            </div>
+          </div>
+          <button 
+            onClick={onClose}
+            className="p-1.5 rounded-lg border border-border bg-muted/20 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Close analytics drawer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-8">
+          {/* Summary metrics */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl border border-border/60 bg-muted/20 space-y-1">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold block">Total Signals</span>
+              <span className="text-xl font-bold font-serif">{total}</span>
+            </div>
+            <div className="p-4 rounded-xl border border-border/60 bg-muted/20 space-y-1">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold block">Total Votes</span>
+              <span className="text-xl font-bold font-serif">
+                {formatNumber(problems.reduce((s, p) => s + (p.vote_count || 0), 0))}
+              </span>
+            </div>
+          </div>
+
+          {/* Donut Chart Visual */}
+          <div className="border border-border/50 rounded-2xl p-6 bg-muted/10 space-y-6">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider font-serif">Category Defect Share</h3>
+            
+            {total > 0 ? (
+              <div className="relative flex justify-center items-center py-4">
+                <svg viewBox="0 0 100 100" className="w-44 h-44">
+                  {/* Gray background track */}
+                  <circle cx="50" cy="50" r={radius} fill="transparent" stroke="var(--border)" strokeWidth="10" />
+                  
+                  {/* Slices */}
+                  {categoryData.map((slice) => {
+                    const strokeDasharray = `${(slice.percent / 100) * circumference} ${circumference}`;
+                    const strokeDashoffset = circumference - (accumulatedPercent / 100) * circumference;
+                    accumulatedPercent += slice.percent;
+                    return (
+                      <circle
+                        key={slice.cat}
+                        cx="50"
+                        cy="50"
+                        r={radius}
+                        fill="transparent"
+                        stroke={slice.color}
+                        strokeWidth="10"
+                        strokeDasharray={strokeDasharray}
+                        strokeDashoffset={strokeDashoffset}
+                        transform="rotate(-90 50 50)"
+                        className="transition-all duration-300 hover:stroke-[12] cursor-pointer"
+                        title={`${slice.label}: ${slice.count} (${slice.percent.toFixed(0)}%)`}
+                      />
+                    );
+                  })}
+                </svg>
+                {/* Center text inside donut */}
+                <div className="absolute flex flex-col items-center justify-center text-center">
+                  <span className="text-2xl font-bold tracking-tight font-serif">{total}</span>
+                  <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-wider">Entries</span>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 text-xs text-muted-foreground">No data available</div>
+            )}
+
+            {/* Category Data List */}
+            <div className="space-y-3 pt-2">
+              {categoryData.map((slice) => (
+                <div key={slice.cat} className="space-y-1">
+                  <div className="flex justify-between items-center text-[10px] font-sans font-semibold">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: slice.color }} />
+                      <span>{slice.label}</span>
+                    </span>
+                    <span className="text-muted-foreground">{slice.count} ({slice.percent.toFixed(0)}%)</span>
+                  </div>
+                  <div className="w-full bg-muted h-1 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full rounded-full transition-all duration-500" 
+                      style={{ width: `${slice.percent}%`, backgroundColor: slice.color }} 
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Severity Stacked Profile Chart */}
+          <div className="border border-border/50 rounded-2xl p-6 bg-muted/10 space-y-4">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider font-serif">Severity Profiles</h3>
+            
+            {total > 0 ? (
+              <div className="space-y-4">
+                {/* Stacked bar using SVG */}
+                <svg viewBox="0 0 100 8" className="w-full h-2 rounded-full overflow-hidden">
+                  {/* High Severity Segment */}
+                  {(() => {
+                    const highPercent = (severityCounts.high / total) * 100;
+                    const medPercent = (severityCounts.medium / total) * 100;
+                    const lowPercent = (severityCounts.low / total) * 100;
+
+                    return (
+                      <>
+                        {severityCounts.high > 0 && (
+                          <rect x="0" y="0" width={highPercent} height="8" fill="#EF4444" />
+                        )}
+                        {severityCounts.medium > 0 && (
+                          <rect x={highPercent} y="0" width={medPercent} height="8" fill="#F59E0B" />
+                        )}
+                        {severityCounts.low > 0 && (
+                          <rect x={highPercent + medPercent} y="0" width={lowPercent} height="8" fill="#10B981" />
+                        )}
+                      </>
+                    );
+                  })()}
+                </svg>
+
+                {/* Legend list */}
+                <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground font-semibold">
+                  <div className="space-y-0.5">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
+                      <span>High</span>
+                    </span>
+                    <span className="text-foreground text-xs block font-bold">
+                      {severityCounts.high} <span className="text-[9px] font-medium text-muted-foreground">({((severityCounts.high / total) * 100).toFixed(0)}%)</span>
+                    </span>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                      <span>Medium</span>
+                    </span>
+                    <span className="text-foreground text-xs block font-bold">
+                      {severityCounts.medium} <span className="text-[9px] font-medium text-muted-foreground">({((severityCounts.medium / total) * 100).toFixed(0)}%)</span>
+                    </span>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                      <span>Low</span>
+                    </span>
+                    <span className="text-foreground text-xs block font-bold">
+                      {severityCounts.low} <span className="text-[9px] font-medium text-muted-foreground">({((severityCounts.low / total) * 100).toFixed(0)}%)</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-6 text-xs text-muted-foreground">No data available</div>
+            )}
+          </div>
+
+          {/* Status Breakdown (Open, Noted, In Progress, Solved) */}
+          <div className="border border-border/50 rounded-2xl p-6 bg-muted/10 space-y-4">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider font-serif">Workflow Status Metrics</h3>
+            {total > 0 ? (
+              <div className="space-y-3">
+                {['open', 'noted', 'in_progress', 'solved'].map((st) => {
+                  const count = problems.filter(p => p.status === st).length;
+                  const percent = (count / total) * 100;
+                  const labelMap = {
+                    open: 'Open / Unresolved',
+                    noted: 'Noted / Under Review',
+                    in_progress: 'Active Investigation',
+                    solved: 'Solved / Resolution'
+                  };
+                  const colorMap = {
+                    open: 'bg-red-500',
+                    noted: 'bg-blue-500',
+                    in_progress: 'bg-amber-500',
+                    solved: 'bg-emerald-500'
+                  };
+                  return (
+                    <div key={st} className="space-y-1">
+                      <div className="flex justify-between items-center text-[10px] font-sans font-semibold">
+                        <span className="capitalize">{labelMap[st]}</span>
+                        <span className="text-muted-foreground">{count} ({percent.toFixed(0)}%)</span>
+                      </div>
+                      <div className="w-full bg-muted h-1 rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full ${colorMap[st]}`} style={{ width: `${percent}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-6 text-xs text-muted-foreground">No workflow data available</div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ChangelogTab() {
   const [expandedVersions, setExpandedVersions] = useState({});
 
@@ -353,6 +613,7 @@ export default function AdminPage() {
   const [deleteModal, setDeleteModal] = useState({ open: false, ids: [] });
   const [isDeleting, setIsDeleting] = useState(false);
   const [detailModal, setDetailModal] = useState({ open: false, problem: null });
+  const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
   const supabase = createClient();
   const router = useRouter();
 
@@ -442,6 +703,31 @@ export default function AdminPage() {
     } catch (err) { console.error(err); }
   }
 
+  async function bulkUpdateStatus(ids, status) {
+    const prevProblems = problems;
+    // Optimistically update client state
+    setProblems(prev => prev.map(p => ids.includes(p.id) ? { ...p, status } : p));
+    setSelectedIds(new Set()); // Clear selection
+
+    try {
+      const res = await fetch('/api/mira/complaints', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids, status }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Update failed');
+      }
+    } catch (err) {
+      console.error('[mira] bulk status update error:', err);
+      // Rollback on failure
+      setProblems(prevProblems);
+      setSelectedIds(new Set(ids));
+      alert(`Failed to update status: ${err.message}`);
+    }
+  }
+
   // ── Selection helpers ──────────────────────────────────────────────────
   function toggleSelect(id) {
     setSelectedIds(prev => {
@@ -529,7 +815,21 @@ export default function AdminPage() {
   }, []);
 
   function exportCSV() {
-    const headers = ['Title', 'Category', 'Severity', 'Votes', 'Status', 'Source', 'Date'];
+    const headers = [
+      'Title', 
+      'Category', 
+      'Severity', 
+      'Votes', 
+      'Status', 
+      'Source', 
+      'Date', 
+      'Original Text', 
+      'Translation', 
+      'City', 
+      'State', 
+      'Sentiment', 
+      'Confidence'
+    ];
     const escapeCSV = (val) => {
       if (val === null || val === undefined) return '';
       const str = String(val);
@@ -539,7 +839,19 @@ export default function AdminPage() {
       return str;
     };
     const rows = filtered.map(p => [
-      p.suggested_title, p.category, p.severity, p.vote_count, p.status, p.major_outfit_source || 'Unknown', p.created_at
+      p.suggested_title || 'Feedback Entry', 
+      p.category, 
+      p.severity, 
+      p.vote_count, 
+      p.status, 
+      p.major_outfit_source || 'Unknown', 
+      p.created_at,
+      p.original_text || '',
+      p.translated_text || '',
+      p.city || '',
+      p.state || '',
+      p.sentiment || 'neutral',
+      p.confidence !== undefined ? String(p.confidence) : '0.8'
     ]);
     const csv = [headers.join(','), ...rows.map(r => r.map(escapeCSV).join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -577,6 +889,13 @@ export default function AdminPage() {
               >
                 <Activity className={cn("w-3.5 h-3.5", autoRefresh && "animate-pulse")} />
                 <span>{autoRefresh ? 'Live Active' : 'Live Sync'}</span>
+              </button>
+              <button 
+                onClick={() => setIsAnalyticsOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 border border-border bg-card hover:border-primary hover:text-primary px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors shadow-sm h-8"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Analytics</span>
               </button>
               <button 
                 onClick={exportCSV} 
@@ -796,6 +1115,27 @@ export default function AdminPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
+                    <div className="relative">
+                      <select
+                        aria-label="Bulk update status"
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            bulkUpdateStatus([...selectedIds], e.target.value);
+                            e.target.value = "";
+                          }
+                        }}
+                        className="appearance-none bg-card border border-border px-3 py-1.5 pr-8 rounded-lg text-[10px] font-semibold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-sm h-8 min-w-[120px]"
+                      >
+                        <option value="" disabled>Update Status...</option>
+                        <option value="open">Open</option>
+                        <option value="noted">Noted</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="solved">Solved</option>
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
+
                     <button
                       onClick={() => setSelectedIds(new Set())}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground text-[10px] font-semibold transition-colors"
@@ -1072,6 +1412,13 @@ export default function AdminPage() {
           onStatusChange={handleDetailStatusChange}
         />
       )}
+
+      {/* Analytics Drawer */}
+      <AnalyticsDrawer
+        isOpen={isAnalyticsOpen}
+        onClose={() => setIsAnalyticsOpen(false)}
+        problems={problems}
+      />
 
       <footer className="border-t border-border bg-muted/10 mt-16 py-8">
         <div className="container max-w-6xl px-6 mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] font-sans text-muted-foreground font-semibold">

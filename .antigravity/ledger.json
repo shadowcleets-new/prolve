@@ -1,5 +1,18 @@
 [
   {
+    "commit": "e4fa6df889b74ce07b341b4992cd85e69a6c1382",
+    "timestamp": "2026-05-27T04:15:00Z",
+    "description": "feat(admin): implement MIRA bulk status updates, SVG analytics insights drawer, PII scrubbing on support logs, and expanded CSV columns",
+    "files": [
+      "src/app/api/feedback/route.js",
+      "src/app/api/mira/complaints/route.js",
+      "src/app/globals.css",
+      "src/app/mira/page.js",
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "34c04f0956135051876f95c16f90b1967d73758d",
     "timestamp": "2026-05-26T18:52:18Z",
     "description": "feat(security): unify rate-limiting, validate taxonomy API boundaries, redact PII, and add brand pressure share buttons",

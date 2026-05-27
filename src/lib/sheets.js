@@ -460,6 +460,59 @@ export const db = {
     }
   },
 
+  async updateProblemsStatus(ids, status) {
+    if (isMock) {
+      ids.forEach(id => {
+        const p = mockProblems.find(x => x.id === id);
+        if (p) p.status = status;
+      });
+      return { error: null };
+    }
+
+    if (supabase) {
+      try {
+        const validUuids = ids.filter(id => uuidRegex.test(id));
+        if (validUuids.length > 0) {
+          const { error: pgError } = await supabase
+            .from('problems')
+            .update({ status })
+            .in('id', validUuids);
+          if (pgError) console.error('Error updating status in Supabase:', pgError);
+        }
+      } catch (err) {
+        console.error('Unexpected error updating status in Supabase:', err);
+      }
+    }
+
+    try {
+      const promises = ids.map(async (id) => {
+        const payload = { action: 'update_status', problemId: id, status };
+        if (sheetsApiKey) {
+          payload.secret = sheetsApiKey;
+        }
+        const headers = { 'Content-Type': 'application/json' };
+        if (sheetsApiKey) {
+          headers['X-Prolve-Secret'] = sheetsApiKey;
+        }
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Failed to update status for ${id} in sheets`);
+        const responseData = await res.json();
+        if (responseData.status === 'error') throw new Error(responseData.message);
+      });
+
+      await Promise.all(promises);
+      sheetsCache = null;
+      return { error: null };
+    } catch (err) {
+      console.error('Error updating bulk status in sheets:', err);
+      return { error: err };
+    }
+  },
+
   async clearProblems() {
     if (isMock) {
       mockProblems = [];

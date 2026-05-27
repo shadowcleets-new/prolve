@@ -1,5 +1,12 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/wave-5-core] - Wave 5 Bulk Moderation, SVG Analytics Drawer, and Support PII Protection (e4fa6df)
+- Implemented a PATCH `/api/mira/complaints` route for bulk status updates (`open`, `noted`, `in_progress`, `solved`) restricted to authenticated admin sessions.
+- Added a `<select>` status control element to the MIRA selection action bar to perform batch status updates.
+- Designed a custom side-panel `<AnalyticsDrawer>` built with pure zero-dependency responsive SVG Donut and Stacked Bar charts to display category defect distribution and severity breakdowns.
+- Sanitized technical user feedback messages submitted via the SupportWidget route (`/api/feedback`) by routing them through the PII scrubbing helper.
+- Expanded the admin CSV exporter to include all database columns: original text, translated text, city, state, sentiment, and classification confidence.
+
 ## [ag/wave-4-core] - Wave 4 API Hardening, GDPR PII Redaction, and Brand Share Campaign (34c04f0)
 - Unified API rate-limiting across routes by refactoring `/api/classify` to use the shared helpers from `rateLimit.js`.
 - Implemented strict boundary schema validation in `/api/problems` to reject incoming payloads violating product taxonomy limits, severity codes, confidence bounds, or sentiment categories.
