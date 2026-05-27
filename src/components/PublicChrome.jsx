@@ -20,10 +20,12 @@ export default function PublicChrome({ children }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header />
-      <div className="pb-16 md:pb-0">
+      <div className="flex-grow">
         {children}
       </div>
-      <Footer />
+      <div className="safe-pb-mobile-nav">
+        <Footer />
+      </div>
       <SupportWidget />
       <MobileNav />
     </div>

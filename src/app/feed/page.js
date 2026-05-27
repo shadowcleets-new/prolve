@@ -234,37 +234,47 @@ function FeedContent() {
       {/* Filters Toolbar */}
       <div className="space-y-4">
         {/* Horizontal Category Scroll */}
+        {/* F-1: Relative wrapper + right-edge fade gradient signals horizontal scrollability on mobile */}
         <div className="space-y-1">
           <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider">
             Filter by Apparel Category
           </span>
-          <div className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-none -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap">
-            <button
-              onClick={() => setCategory('all')}
-              className={`px-4 py-1.5 rounded-full text-xs transition-all border whitespace-nowrap shadow-sm ${
-                category === 'all' 
-                  ? 'bg-primary text-primary-foreground border-primary font-semibold'
-                  : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
-              }`}
-            >
-              All Apparel ({problems.length})
-            </button>
-            {CATEGORY_LIST.map(cat => (
+          <div className="relative">
+            <div className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-none -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap">
               <button
-                key={cat.id}
-                onClick={() => setCategory(cat.id)}
+                onClick={() => setCategory('all')}
                 className={`px-4 py-1.5 rounded-full text-xs transition-all border whitespace-nowrap shadow-sm ${
-                  category === cat.id 
+                  category === 'all' 
                     ? 'bg-primary text-primary-foreground border-primary font-semibold'
                     : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
                 }`}
               >
-                <span className="mr-1.5" style={{ color: category === cat.id ? 'inherit' : cat.color }}>●</span>
-                {cat.label}
+                All Apparel ({problems.length})
               </button>
-            ))}
+              {CATEGORY_LIST.map(cat => (
+                <button
+                  key={cat.id}
+                  onClick={() => setCategory(cat.id)}
+                  className={`px-4 py-1.5 rounded-full text-xs transition-all border whitespace-nowrap shadow-sm ${
+                    category === cat.id 
+                      ? 'bg-primary text-primary-foreground border-primary font-semibold'
+                      : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
+                  }`}
+                >
+                  <span className="mr-1.5" style={{ color: category === cat.id ? 'inherit' : cat.color }}>●</span>
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+            {/* Fade gradient to signal more pills on mobile */}
+            <div
+              className="absolute right-0 top-0 bottom-3 w-12 pointer-events-none md:hidden"
+              style={{ background: 'linear-gradient(to right, transparent, var(--background))' }}
+              aria-hidden="true"
+            />
           </div>
         </div>
+
 
         {/* Search filters */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-border/40 pt-4">

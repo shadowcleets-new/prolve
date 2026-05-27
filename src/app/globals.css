@@ -164,3 +164,13 @@ body.anti-screenshot-active::after {
   min-height: 480px;
 }
 
+/* G-2 & G-3: Safe area and MobileNav padding helper */
+.safe-pb-mobile-nav {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .safe-pb-mobile-nav {
+    padding-bottom: 0px;
+  }
+}
+

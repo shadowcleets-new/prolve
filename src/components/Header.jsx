@@ -23,7 +23,7 @@ export default function Header() {
           <Sparkles className="w-5 h-5 text-primary" />
           <div className="flex flex-col -space-y-0.5">
             <span className="text-lg font-bold tracking-tight text-foreground font-serif">PROLVE</span>
-            <span className="text-[9px] font-medium tracking-wider text-muted-foreground uppercase">Clothing Feedback Initiative</span>
+            <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase hidden sm:inline-block">Clothing Feedback Initiative</span>
           </div>
         </Link>
 

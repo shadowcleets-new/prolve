@@ -364,12 +364,15 @@
     width: 100%;
     max-height: 90vh;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    /* G-3: account for home indicator on notched phones */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .typeGrid {
     grid-template-columns: 1fr;
   }
+  /* G-1: Lift FAB above the 64px MobileNav + safe area on mobile */
   .fab {
-    bottom: 5.25rem;
+    bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
     right: 1rem;
   }
 }

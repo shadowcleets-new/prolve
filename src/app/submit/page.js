@@ -403,7 +403,8 @@ function SubmitFormContent() {
               }}
             />
           </div>
-          <div className="flex items-center justify-between text-xs font-sans">
+          {/* S1-3: flex with min-w-0 prevents step labels overflowing on narrow screens */}
+          <div className="flex items-center gap-1 text-xs font-sans">
             {stepsInfo.map((s, idx) => {
               const isCurrent = step === s.id;
               const isCompleted = 
@@ -411,8 +412,8 @@ function SubmitFormContent() {
                 (step === 'verify' && (s.id === 'description' || s.id === 'details'));
               
               return (
-                <div key={s.id} className="flex items-center gap-2">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                <div key={s.id} className="flex items-center gap-1 min-w-0">
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
                     isCurrent 
                       ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
                       : isCompleted
@@ -421,7 +422,7 @@ function SubmitFormContent() {
                   }`}>
                     {idx + 1}. <span className="hidden sm:inline">{s.label}</span><span className="inline sm:hidden">{s.shortLabel}</span>
                   </span>
-                  {idx < 2 && <span className="text-muted-foreground/30 font-light">·</span>}
+                  {idx < 2 && <span className="text-muted-foreground/30 font-light shrink-0">·</span>}
                 </div>
               );
             })}
@@ -444,6 +445,8 @@ function SubmitFormContent() {
           {/* Description Textarea */}
           <div className="space-y-2">
             <div className="relative">
+              {/* S1-4: min-h-[130px] ensures enough writing space on mobile */}
+              {/* S1-5: red border + ring when there's a validation error */}
               <Textarea
                 id="frustration-description"
                 placeholder={activePlaceholders[placeholderIndex] || ''}
@@ -451,8 +454,13 @@ function SubmitFormContent() {
                 onChange={e => setText(e.target.value)}
                 maxLength={2000}
                 rows={7}
-                className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 pr-16 leading-relaxed shadow-sm transition-all duration-300 resize-none"
+                className={`bg-card hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 pr-16 leading-relaxed shadow-sm transition-all duration-300 resize-none min-h-[130px] ${
+                  error && text.trim().length < 5
+                    ? 'border-destructive ring-1 ring-destructive/40'
+                    : 'border-border'
+                }`}
                 aria-label="Describe your clothing frustration"
+                aria-invalid={error && text.trim().length < 5 ? 'true' : undefined}
                 required
               />
               {speechSupported && (
@@ -513,11 +521,12 @@ function SubmitFormContent() {
           </div>
 
           {/* Manual category hint */}
+          {/* S1-1: grid-cols-2 on mobile ensures pills never clip the viewport edge */}
           <div className="space-y-3 pt-2">
             <label id="category-hint-label" className="text-xs font-medium text-foreground block font-sans">
               Help guide our classification (Optional)
             </label>
-            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="category-hint-label">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="group" aria-labelledby="category-hint-label">
               {CATEGORY_LIST.map(cat => {
                 const isSelected = selectedCategory === cat.id;
                 return (
@@ -525,14 +534,14 @@ function SubmitFormContent() {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(isSelected ? '' : cat.id)}
-                    className={`px-3 py-1.5 text-xs rounded-lg border transition-all ${
+                    className={`px-3 py-2 text-xs rounded-lg border transition-all text-left sm:text-center ${
                       isSelected 
                         ? 'bg-primary text-primary-foreground border-primary font-medium shadow-sm' 
                         : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
                     }`}
                   >
                     <span className="mr-1.5" style={{ color: isSelected ? 'inherit' : cat.color }}>●</span>
-                    {cat.label}
+                    <span className="truncate">{cat.label}</span>
                   </button>
                 );
               })}
@@ -674,6 +683,7 @@ function SubmitFormContent() {
             </div>
 
             {/* Popular Cities Quick Select */}
+            {/* S2-2: py-3 ensures 44px min touch target per WCAG 2.5.5 */}
             <div className="space-y-2 pt-1">
               <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider block">
                 Or quick-select regional hub
@@ -694,7 +704,7 @@ function SubmitFormContent() {
                       setCity(loc.city);
                       setState(loc.state);
                     }}
-                    className="px-2 py-2 text-[10px] font-sans font-medium text-center border border-border rounded-lg bg-card hover:bg-accent text-foreground hover:border-primary/50 transition-all hover:translate-y-[-1px] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent"
+                    className="px-2 py-3 text-[10px] font-sans font-medium text-center border border-border rounded-lg bg-card hover:bg-accent text-foreground hover:border-primary/50 transition-all hover:translate-y-[-1px] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent min-h-[44px]"
                   >
                     {loc.city}
                   </button>
@@ -718,7 +728,7 @@ function SubmitFormContent() {
                   One-Click Submit (Skip Review)
                 </label>
                 <p className="text-muted-foreground leading-normal">
-                  Our AI classified this as <strong>{classification.suggestedTitle}</strong> ({Math.round(classification.confidence * 100)}% confidence). Skip the manual details validation step.
+                  Our AI classified this as <strong className="line-clamp-2 inline-block">{classification.suggestedTitle}</strong> ({Math.round(classification.confidence * 100)}% confidence). Skip the manual details validation step.
                 </p>
               </div>
             </div>
