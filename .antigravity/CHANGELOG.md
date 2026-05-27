@@ -1,5 +1,26 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-mobile-fab-overlap] - Position FAB above Mobile Bottom Nav (01a8ea4)
+- Repositioned the SupportWidget floating action button (FAB) offset on mobile screens (`max-width: 480px`) from `1rem` to `5.25rem` from the bottom.
+- Prevents visual and interactive overlap with the fixed mobile navigation bar (`MobileNav`) on public routes.
+
+## [ag/mobile-ux-improvements] - Mobile Spacing & Layout Optimizations (a927f61)
+- Redesigned feed card footers to use a clean vertical stacking structure: details (brand and location) on top, and actions below.
+- Wrapped brand and location parameters in styled inline badges, and omitted empty labels entirely to prevent clutter.
+- Implemented responsive action button text (e.g., "I experience this too" -> "Agree" and "Pressure Brand" -> "Amplify" on mobile screens) to save horizontal space.
+- Set responsive card paddings ("p-5 sm:p-6") and added flex wrapping to the sorting filters toolbar.
+- Programmed responsive step progress indicator labels on the submit page to prevent label overlaps on mobile viewports.
+
+## [ag/fix-feed-search-exception] - Fix Missing Feed Variable Crash (caa52d4)
+- Defined the missing `filteredProblems` variable inside the feed view component to prevent client-side React exceptions.
+- Updated JSON-LD schemas to render metadata dynamically using the search results query set.
+
+## [ag/ux-frictionless-v2] - Frictionless Submission & Voice Dictation Enhancements (d78710b)
+- Implemented `/api/geo/route.js` endpoint to extract Vercel IP location headers, auto-populating City and State fields on load to minimize user typing.
+- Added debounced real-time background classification using the `/api/classify` endpoint when typing pauses (1.2s delay, >= 15 characters), displaying live predicted category feedback badges.
+- Integrated Web Speech API voice dictation directly inside the description textarea with active recording visual states.
+- Programmed optimistic UI transitions for complaint submissions, rendering success routes instantaneously and rolling back states cleanly on network/API failure.
+
 ## [staging] - Staging Environment & Isolated Deployment Pipeline (b96a1bd, be4d00a, 74b13a2)
 - Created local and remote `staging` branch and configured automated git trigger deployments to Vercel.
 - Integrated [.env.staging.example](file:///c:/Users/acer/.gemini/antigravity/scratch/Prolve/.env.staging.example) template mapping isolated database, Google Apps Script, and Supabase variables.

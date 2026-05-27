@@ -1,5 +1,43 @@
 [
   {
+    "commit": "01a8ea49f0aa9ae2693f2087397a106f5e435435",
+    "timestamp": "2026-05-27T16:25:00+05:30",
+    "description": "fix(ux): position support widget FAB above mobile navigation bar to prevent layout overlaps",
+    "files": [
+      "src/components/SupportWidget.module.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "a927f614e9747cf12c2c79277d4ae1f786ba25f3",
+    "timestamp": "2026-05-27T16:05:00+05:30",
+    "description": "feat(ux): optimize desktop and mobile layout spacing, card badges, responsive action buttons, and step indicator labels",
+    "files": [
+      "src/app/feed/page.js",
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "caa52d4803c214eb0517ece40b03d7b69a8716cb",
+    "timestamp": "2026-05-27T15:40:00+05:30",
+    "description": "fix(feed): define missing filteredProblems variable to prevent client-side crash",
+    "files": [
+      "src/app/feed/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "d78710be1089bade93a3841c0e72da32728dbd12",
+    "timestamp": "2026-05-27T15:30:00+05:30",
+    "description": "feat(ux): implement geolocation autocomplete, background AI categorization, voice dictation, and optimistic UI transitions",
+    "files": [
+      "src/app/api/geo/route.js",
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "74b13a26fa7c6b799c2393ffdcc6232b55256777",
     "timestamp": "2026-05-27T14:36:14+05:30",
     "description": "feat(sheets): support dynamic GOOGLE_SHEETS_CSV_URL from environment with fallback to default production URL",
