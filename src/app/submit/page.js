@@ -383,9 +383,9 @@ function SubmitFormContent() {
   }
 
   const stepsInfo = [
-    { id: 'description', label: 'Your Frustration' },
-    { id: 'details', label: 'Item Origin' },
-    { id: 'verify', label: 'Review Classification' }
+    { id: 'description', label: 'Your Frustration', shortLabel: 'Frustration' },
+    { id: 'details', label: 'Item Origin', shortLabel: 'Origin' },
+    { id: 'verify', label: 'Review Classification', shortLabel: 'Review' }
   ];
 
   return (
@@ -419,7 +419,7 @@ function SubmitFormContent() {
                       ? 'bg-primary/10 text-primary border border-primary/20'
                       : 'bg-muted text-muted-foreground'
                   }`}>
-                    {idx + 1}. {s.label}
+                    {idx + 1}. <span className="hidden sm:inline">{s.label}</span><span className="inline sm:hidden">{s.shortLabel}</span>
                   </span>
                   {idx < 2 && <span className="text-muted-foreground/30 font-light">·</span>}
                 </div>

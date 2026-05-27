@@ -299,7 +299,7 @@ function FeedContent() {
         </div>
 
         {/* Sort selector */}
-        <div className="flex justify-between items-center border-t border-border/40 pt-4">
+        <div className="flex flex-wrap justify-between items-center gap-3 border-t border-border/40 pt-4">
           <div className="flex items-center gap-2 bg-muted/40 border border-border p-1 rounded-xl">
             <button
               onClick={() => setSort('votes')}
@@ -388,7 +388,7 @@ function FeedContent() {
             return (
               <div 
                 key={p.id} 
-                className="flex flex-col justify-between border border-border bg-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 relative space-y-4"
+                className="flex flex-col justify-between border border-border bg-card p-5 sm:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 relative space-y-4"
               >
                 <div className="space-y-4">
                   {/* Card Meta Row */}
@@ -453,74 +453,69 @@ function FeedContent() {
                 </div>
 
                 {/* Card Footer */}
-                <div className="pt-4 border-t border-border/40 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-4 border-t border-border/40 flex flex-col gap-3">
                   
                   {/* Origin Details */}
-                  <div className="flex items-center gap-2.5 text-[10px] text-muted-foreground flex-1 min-w-0">
-                    {p.major_outfit_source ? (
-                      <div className="flex items-center gap-1 truncate max-w-[120px]">
-                        <ShoppingBag className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span className="truncate font-semibold text-foreground/80">{p.major_outfit_source}</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1 text-muted-foreground/50">
-                        <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                        <span>Unknown brand</span>
-                      </div>
-                    )}
-                    {(p.city || p.state) ? (
-                      <div className="flex items-center gap-1 truncate">
-                        <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span className="truncate">
-                          {[p.city, p.state].filter(Boolean).join(', ')}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1 text-muted-foreground/50">
-                        <MapPin className="w-3.5 h-3.5 shrink-0" />
-                        <span>General location</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Action Validation Button */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => !hasVoted && handleVote(p.id)}
-                      disabled={hasVoted}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                        hasVoted 
-                          ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 cursor-default'
-                          : 'bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-primary'
-                      } ${animatingVoteId === p.id ? 'animate-heart-pulse shadow-sm' : ''}`}
-                    >
-                      {hasVoted ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Validated</span>
-                        </>
-                      ) : (
-                        <>
-                          <ArrowUp className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${animatingVoteId === p.id ? 'animate-chevron-bounce text-primary' : ''}`} />
-                          <span>I experience this too</span>
-                        </>
+                  {(p.major_outfit_source || p.city || p.state) && (
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
+                      {p.major_outfit_source && (
+                        <div className="flex items-center gap-1 bg-muted/50 dark:bg-muted/30 px-2 py-0.5 rounded border border-border/40 shrink-0">
+                          <ShoppingBag className="w-3 h-3 text-primary shrink-0" />
+                          <span className="font-semibold text-foreground/80">{p.major_outfit_source}</span>
+                        </div>
                       )}
-                      <span className="font-mono bg-muted/70 px-1.5 py-0.5 rounded text-[9px] font-bold text-foreground">
-                        {p.vote_count}
-                      </span>
-                    </button>
-                    
-                    {p.severity && (
-                      <span className={`px-2 py-1 rounded-full text-[9px] font-semibold border uppercase tracking-wider font-sans ${
-                        p.severity === 'high' 
-                          ? 'bg-destructive/10 text-destructive border-destructive/20' 
-                          : p.severity === 'medium'
-                          ? 'bg-amber-500/10 text-amber-600 border-amber-500/20'
-                          : 'bg-blue-500/10 text-blue-600 border-blue-500/20'
-                      }`}>
-                        {severityLabel}
-                      </span>
-                    )}
+                      {(p.city || p.state) && (
+                        <div className="flex items-center gap-1 bg-muted/50 dark:bg-muted/30 px-2 py-0.5 rounded border border-border/40 min-w-0">
+                          <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                          <span className="truncate">
+                            {[p.city, p.state].filter(Boolean).join(', ')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Actions Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => !hasVoted && handleVote(p.id)}
+                        disabled={hasVoted}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                          hasVoted 
+                            ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 cursor-default'
+                            : 'bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-primary'
+                        } ${animatingVoteId === p.id ? 'animate-heart-pulse shadow-sm' : ''}`}
+                      >
+                        {hasVoted ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Validated</span>
+                          </>
+                        ) : (
+                          <>
+                            <ArrowUp className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${animatingVoteId === p.id ? 'animate-chevron-bounce text-primary' : ''}`} />
+                            <span className="hidden sm:inline">I experience this too</span>
+                            <span className="inline sm:hidden">Agree</span>
+                          </>
+                        )}
+                        <span className="font-mono bg-muted/70 px-1.5 py-0.5 rounded text-[9px] font-bold text-foreground">
+                          {p.vote_count}
+                        </span>
+                      </button>
+                      
+                      {p.severity && (
+                        <span className={`px-2 py-1 rounded-full text-[9px] font-semibold border uppercase tracking-wider font-sans ${
+                          p.severity === 'high' 
+                            ? 'bg-destructive/10 text-destructive border-destructive/20' 
+                            : p.severity === 'medium'
+                            ? 'bg-amber-500/10 text-amber-600 border-amber-500/20'
+                            : 'bg-blue-500/10 text-blue-600 border-blue-500/20'
+                        }`}>
+                          {severityLabel}
+                        </span>
+                      )}
+                    </div>
 
                     {/* Pressure Brand trigger */}
                     <div className="relative">
@@ -538,7 +533,8 @@ function FeedContent() {
                         title="Amplify on socials to pressure the brand"
                       >
                         <Share2 className="w-3.5 h-3.5" />
-                        <span>Pressure Brand</span>
+                        <span className="hidden sm:inline">Pressure Brand</span>
+                        <span className="inline sm:hidden">Amplify</span>
                       </button>
                       
                       {activeShareId === p.id && (
