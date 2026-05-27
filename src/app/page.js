@@ -15,6 +15,7 @@ import {
   Ruler,
   Shirt
 } from 'lucide-react';
+import InteractiveBlueprint from '@/components/InteractiveBlueprint';
 
 function AnimatedCounter({ target, duration = 1500 }) {
   const [count, setCount] = useState(0);
@@ -219,19 +220,7 @@ export default function HomePage() {
           </div>
           
           <div className="md:col-span-5 flex justify-center w-full">
-            <div className="relative w-full max-w-sm md:max-w-none rounded-2xl overflow-hidden border border-border/60 shadow-lg bg-card group hover:shadow-xl transition-all duration-500">
-              <div className="aspect-[4/5] relative bg-accent">
-                <img 
-                  src="/hero_fashion_sketch.png" 
-                  alt="Minimalist fashion sketch illustration representing design measurements and quality indicators"
-                  className="object-cover w-full h-full opacity-90 group-hover:scale-105 transition-transform duration-700 ease-out"
-                />
-              </div>
-              <div className="absolute bottom-4 left-4 right-4 bg-background/85 backdrop-blur-sm p-3 rounded-xl border border-border/40 text-center shadow-sm">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-primary block">Prolve Blueprint</span>
-                <span className="text-xs text-foreground font-sans block mt-0.5 font-medium">Demanding Brand Quality Accountability</span>
-              </div>
-            </div>
+            <InteractiveBlueprint />
           </div>
         </div>
 
