@@ -1,5 +1,14 @@
 [
   {
+    "commit": "30cd60d8e73597e3dc0c7ffa20c7e8a1a93ae73c",
+    "timestamp": "2026-05-28T00:08:00+05:30",
+    "description": "style(ux): sync scrollbar-none utility and hover thumb polish from staging into ag/mobile-ux-fixes",
+    "files": [
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "f5393c38e63a97429cff52917868a9118192cf58",
     "timestamp": "2026-05-27T23:33:00+05:30",
     "description": "style(ux): configure custom scrollbar heights and scrollbar-none utility class",

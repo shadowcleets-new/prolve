@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/mobile-ux-fixes → staging] - Scrollbar-None Utility Sync (30cd60d)
+- Synced `scrollbar-none` CSS utility class and `:hover` thumb opacity enhancement from `staging` back into the `ag/mobile-ux-fixes` working branch.
+- Horizontal scrollbar height set to `3.5px` for global consistency; ensures blueprint tab pill strips and filter rows have flush suppression.
+- Merged into `staging` and pushed to `origin/staging` — Vercel deployment triggered.
+
 ## [ag/fix-scrollbar] - Sleek Custom Scrollbars & Hide Utilities (f5393c3)
 - Configured a custom horizontal scrollbar height limit (`3.5px`) in `globals.css` to fix fat, janky desktop scrollbars.
 - Defined a robust `.scrollbar-none` utility class with webkit, IE/Edge, and Firefox vendor prefixes to completely hide scrollbars where they clip layouts.
