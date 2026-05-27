@@ -76,6 +76,15 @@ function SubmitFormContent() {
   const [activePlaceholders, setActivePlaceholders] = useState(PLACEHOLDERS);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
 
+  // Voice recording states
+  const [isRecording, setIsRecording] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [recognition, setRecognition] = useState(null);
+
+  // Debounced categorization states
+  const [liveClassification, setLiveClassification] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
   useEffect(() => {
     let list = PLACEHOLDERS;
     if (issueParam === 'pockets') list = POCKET_PLACEHOLDERS;
@@ -94,25 +103,140 @@ function SubmitFormContent() {
     return () => clearInterval(interval);
   }, [activePlaceholders]);
 
+  useEffect(() => {
+    async function fetchGeo() {
+      try {
+        const res = await fetch('/api/geo');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.city) setCity(data.city);
+          if (data.state) setState(data.state);
+        }
+      } catch (err) {
+        console.error('Failed to fetch geolocation:', err);
+      }
+    }
+    fetchGeo();
+  }, []);
+
+  // Web Speech API Initialization
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        setSpeechSupported(true);
+        const rec = new SpeechRecognition();
+        rec.continuous = true;
+        rec.interimResults = false;
+        rec.lang = 'en-IN'; // Optimized for Indian accents, supporting Hinglish/Hindi pronunciations
+
+        rec.onresult = (event) => {
+          const transcript = event.results[event.results.length - 1][0].transcript;
+          setText(prev => {
+            const separator = prev.trim() === '' ? '' : ' ';
+            return prev + separator + transcript;
+          });
+        };
+
+        rec.onerror = (event) => {
+          console.error('Speech recognition error:', event.error);
+          setIsRecording(false);
+        };
+
+        rec.onend = () => {
+          setIsRecording(false);
+        };
+
+        setRecognition(rec);
+      }
+    }
+  }, []);
+
+  const toggleRecording = () => {
+    if (!recognition) return;
+    if (isRecording) {
+      recognition.stop();
+      setIsRecording(false);
+    } else {
+      try {
+        recognition.start();
+        setIsRecording(true);
+        setError('');
+      } catch (err) {
+        console.error('Failed to start speech recognition:', err);
+      }
+    }
+  };
+
+  // Debounced real-time background classification
+  useEffect(() => {
+    const trimmedText = text.trim();
+    if (trimmedText.length < 15) {
+      setLiveClassification(null);
+      return;
+    }
+
+    if (liveClassification && liveClassification.text === trimmedText) {
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setIsAnalyzing(true);
+      try {
+        const res = await fetch('/api/classify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: trimmedText })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (!data.error) {
+            setLiveClassification({ ...data, text: trimmedText });
+          } else if (data.error === 'not_apparel') {
+            setLiveClassification({ error: 'not_apparel', text: trimmedText });
+          }
+        }
+      } catch (err) {
+        console.error('Live classification error:', err);
+      } finally {
+        setIsAnalyzing(false);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [text, liveClassification]);
+
   const POPULAR_BRANDS = ['Zara', 'H&M', 'Myntra', 'Ajio', 'Westside', 'Max Fashion', 'Pantaloons', 'Lifestyle', 'Zudio', 'Marks & Spencer', 'Uniqlo', 'FabIndia', 'Biba', 'W for Woman'];
   const filteredBrands = majorOutfitSource.trim() === ''
     ? POPULAR_BRANDS
     : POPULAR_BRANDS.filter(b => b.toLowerCase().includes(majorOutfitSource.toLowerCase()));
 
   async function handleAnalyzeDescription(e) {
-    e.preventDefault();
-    if (text.trim().length < 5) { 
+    if (e) e.preventDefault();
+    const trimmedText = text.trim();
+    if (trimmedText.length < 5) { 
       setError('Please describe your frustration in at least 5 characters.'); 
       return; 
     }
     setError('');
-    setLoading(true);
 
+    // Instant transition if background classification matches the input
+    if (liveClassification && liveClassification.text === trimmedText) {
+      if (liveClassification.error === 'not_apparel') {
+        setError("We couldn't identify this as an apparel frustration. Could you please double check your description or share more specific details?");
+        return;
+      }
+      setClassification(liveClassification);
+      setStep('details');
+      return;
+    }
+
+    setLoading(true);
     try {
       const res = await fetch('/api/classify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.trim() })
+        body: JSON.stringify({ text: trimmedText })
       });
       const data = await res.json();
       
@@ -128,6 +252,7 @@ function SubmitFormContent() {
       }
 
       setClassification(data);
+      setLiveClassification({ ...data, text: trimmedText });
       setStep('details');
     } catch (err) {
       setError('Connection lost. Please check your network and try again.');
@@ -159,6 +284,11 @@ function SubmitFormContent() {
     if (autoSubmit && classification && classification.confidence >= 0.8) {
       setLoading(true);
       setError('');
+      
+      // Optimistic transition
+      const previousStep = step;
+      setStep('success');
+
       try {
         const res = await fetch('/api/problems', {
           method: 'POST',
@@ -179,12 +309,14 @@ function SubmitFormContent() {
             major_outfit_source: majorOutfitSource.trim(),
           })
         });
-        if (res.ok) {
-          setStep('success');
-        } else {
+        if (!res.ok) {
+          // Rollback on server error
+          setStep(previousStep);
           setError('Failed to record submission. Please try again.');
         }
       } catch (err) {
+        // Rollback on network error
+        setStep(previousStep);
         setError('Database submission failed. Check your connection.');
       } finally {
         setLoading(false);
@@ -197,6 +329,11 @@ function SubmitFormContent() {
   async function handleFinalSubmit() {
     setLoading(true);
     setError('');
+    
+    // Optimistic transition
+    const previousStep = step;
+    setStep('success');
+
     try {
       const res = await fetch('/api/problems', {
         method: 'POST',
@@ -217,15 +354,18 @@ function SubmitFormContent() {
           major_outfit_source: majorOutfitSource.trim(),
         })
       });
-      if (res.ok) {
-        setStep('success');
-      } else {
+      if (!res.ok) {
+        // Rollback on server error
+        setStep(previousStep);
         setError('Failed to record submission. Please try again.');
       }
     } catch (err) {
+      // Rollback on network error
+      setStep(previousStep);
       setError('Database submission failed. Check your connection.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   function handleEditClassification(field, value) {
@@ -311,14 +451,62 @@ function SubmitFormContent() {
                 onChange={e => setText(e.target.value)}
                 maxLength={2000}
                 rows={7}
-                className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 leading-relaxed shadow-sm transition-all duration-300 resize-none"
+                className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 pr-16 leading-relaxed shadow-sm transition-all duration-300 resize-none"
                 aria-label="Describe your clothing frustration"
                 required
               />
+              {speechSupported && (
+                <button
+                  type="button"
+                  onClick={toggleRecording}
+                  className={`absolute top-3.5 right-3.5 p-2 rounded-xl transition-all ${
+                    isRecording 
+                      ? 'bg-destructive/10 text-destructive border border-destructive/20 animate-pulse' 
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
+                  }`}
+                  title={isRecording ? 'Stop voice typing' : 'Start voice typing'}
+                >
+                  {isRecording ? (
+                    <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider font-sans">
+                      <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-ping" />
+                      Listening
+                    </span>
+                  ) : (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                    </svg>
+                  )}
+                </button>
+              )}
               <span className="absolute bottom-3 right-4 text-[10px] font-mono text-muted-foreground/60">
                 {text.length}/2000
               </span>
             </div>
+            {isAnalyzing && (
+              <span className="text-xs text-muted-foreground flex items-center gap-1.5 mt-2 animate-pulse font-sans">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                Analyzing dialect & category...
+              </span>
+            )}
+            {liveClassification && !isAnalyzing && (
+              <div className="flex flex-col gap-1.5 mt-2 animate-fade-in">
+                {liveClassification.error === 'not_apparel' ? (
+                  <span className="text-[11px] text-amber-600 dark:text-amber-500 flex items-center gap-1.5 leading-normal font-sans">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    We might not identify this as a clothing issue. Try adding more specific details.
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-muted-foreground font-sans">Detected:</span>
+                    <span className="px-2.5 py-0.5 text-xs rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-sans">
+                      <Sparkles className="w-3 h-3 text-primary animate-pulse" />
+                      {liveClassification.category?.replace('_', ' ')} / {liveClassification.issueType}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground font-sans">({Math.round(liveClassification.confidence * 100)}% match)</span>
+                  </div>
+                )}
+              </div>
+            )}
             <span className="text-xs text-muted-foreground/80 block leading-normal italic">
               Example: "Jeans ka waistband perfect hai par bottom length is way too long, constant folding karni padti hai."
             </span>
