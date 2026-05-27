@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [staging] - Staging Environment & Isolated Deployment Pipeline (b96a1bd, be4d00a)
+- Created local and remote `staging` branch and configured automated git trigger deployments to Vercel.
+- Integrated [.env.staging.example](file:///c:/Users/acer/.gemini/antigravity/scratch/Prolve/.env.staging.example) template mapping isolated database, Google Apps Script, and Supabase variables.
+- Authored [STAGING.md](file:///c:/Users/acer/.gemini/antigravity/scratch/Prolve/STAGING.md) detailing step-by-step Vercel environment segments and Google/Supabase isolation procedures.
+- Verified staging deployment pipeline compiling and serving Next.js pages successfully.
+
 ## [ag/ux-frictionless-audit] - Frictionless Submission & Audit Enhancements (1a4c205)
 - Added an infinite scrolling live activity telemetry ticker on the homepage utilizing recent real-time submissions.
 - Designed a custom minimalist fashion sketch graphic illustration asset and updated the hero layout on the homepage.
