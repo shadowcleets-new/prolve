@@ -36,6 +36,7 @@ To prevent test submissions and administrative actions from corrupting productio
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Staging Supabase Anon Key | **Preview** (uncheck Production/Development) |
 | `GOOGLE_SHEETS_SCRIPT_URL` | Staging Google Apps Script Web App URL | **Preview** (uncheck Production/Development) |
 | `GOOGLE_SHEETS_API_KEY` | Staging Web App Secret Key | **Preview** (uncheck Production/Development) |
+| `GOOGLE_SHEETS_CSV_URL` | Staging Sheet CSV Export URL (e.g. `https://docs.google.com/spreadsheets/d/1jU8goJe0iuos11cCKc4P7S0suj19F4dW-x1MLPuzOTk/export?format=csv`) | **Preview** (uncheck Production/Development) |
 | `GEMINI_API_KEY` | Gemini API Key | **Preview** (uncheck Production/Development) |
 | `NEXT_PUBLIC_SITE_URL` | Staging Domain URL (e.g., `https://prolve-git-staging-somebodyunknownms-8456s-projects.vercel.app`) | **Preview** (uncheck Production/Development) |
 
@@ -49,10 +50,11 @@ To prevent test submissions and administrative actions from corrupting productio
 
 ### 1. Google Sheets Isolation
 To ensure complaints submitted during staging tests do not appear on the production landing page or feed:
-- Duplicate your production Google Sheet and name it `Prolve - Staging`.
+- Use the designated staging Google Sheet: [Prolve - Staging](https://docs.google.com/spreadsheets/d/1jU8goJe0iuos11cCKc4P7S0suj19F4dW-x1MLPuzOTk/edit?gid=0#gid=0).
 - Open the staging spreadsheet, select **Extensions** -> **Apps Script**, and deploy it as a new Web App.
 - Set the access to **Anyone** (just like the production app script).
 - Paste the new execution URL into Vercel's `GOOGLE_SHEETS_SCRIPT_URL` variable restricted to the **Preview** environment.
+- Export the staging spreadsheet as CSV by utilizing: `https://docs.google.com/spreadsheets/d/1jU8goJe0iuos11cCKc4P7S0suj19F4dW-x1MLPuzOTk/export?format=csv` in the Vercel `GOOGLE_SHEETS_CSV_URL` variable.
 
 ### 2. Supabase Staging Project
 OAuth logins and upvote counts need an isolated auth store:

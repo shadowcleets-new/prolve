@@ -11,7 +11,8 @@ let sheetsCache = null;
 let sheetsCacheTime = 0;
 const CACHE_TTL = 30000; // 30 seconds
 
-const csvUrl = 'https://docs.google.com/spreadsheets/d/1GC_Z-TFGdTdyVIWJkUtziaYF3o1mc_ANNRznHpPF5GY/export?format=csv';
+const defaultCsvUrl = 'https://docs.google.com/spreadsheets/d/1GC_Z-TFGdTdyVIWJkUtziaYF3o1mc_ANNRznHpPF5GY/export?format=csv';
+const csvUrl = process.env.GOOGLE_SHEETS_CSV_URL || defaultCsvUrl;
 
 // ---- CSV Parser Helper ----
 function parseCSV(text) {
