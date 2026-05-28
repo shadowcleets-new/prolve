@@ -1,5 +1,14 @@
 [
   {
+    "commit": "f6c6a4fb1d31fa2e0222f7cc4fe143c7bfa168a7",
+    "timestamp": "2026-05-28T20:02:00+05:30",
+    "description": "feat(ux): optimize hotspot navigation and cta button sizes for mobile viewports",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "bd59e068f5a6d0bd8d38bcf0a60a71d58761bbfe",
     "timestamp": "2026-05-28T19:40:00+05:30",
     "description": "feat(ux): fine-tune hotspot coordinates to sit precisely on the physical garments",

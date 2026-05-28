@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/mobile-hotspot-optimization → staging] - Optimize Hotspots & CTAs for Mobile View (f6c6a4f)
+- Increased CTA button heights to `h-11` (44px) on mobile viewports for easy touch target accessibility, scaling back to `h-9` on desktop.
+- Expanded touch target areas of left/right arrow navigation, card prev/next controls, and close buttons to >= 44px using pseudo-element overlays (`after:inset-[-6px]` and `after:inset-[-8px]`).
+- Verified zero regressions and fully compiled with production Next.js build.
+
 ## [ag/realign-hotspots → staging] - Fine-Tune Hotspot Coordinates (bd59e06)
 - Fine-tuned coordinate positions for all 9 apparel items (Dresses, Tops, Shirts, Jeans, Pants, Kurtis, Salwar Kameez, Ethnic Fusion, Activewear) in `InteractiveBlueprint.jsx` to sit precisely on the physical features of the garments in the 9:16 photos.
 - Verified compilation and output against local Next.js production build.
