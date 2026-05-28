@@ -1,5 +1,8 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-rls-voting → staging] - Fix RLS Policy Violation on Voting (20950cb)
+- Replaced the direct `upsert` of problem metadata during votes with a `select` check followed by a targeted `insert` (using `vote_count = 0` and `status = 'open'`) to successfully pass public/anonymous insert RLS policies on the `problems` table in Supabase.
+
 ## [ag/fix-one-click-alignment → staging] - Resolve One-Click Submit Text Alignment (0e0813e)
 - Replaced `<strong className="line-clamp-2 inline-block">` with `<strong className="font-semibold text-foreground">` in `/submit` page to allow natural inline flow without vertical baseline offsets.
 

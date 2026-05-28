@@ -1,5 +1,15 @@
 [
   {
+    "commit": "20950cb",
+    "timestamp": "2026-05-29T01:16:00+05:30",
+    "branch": "ag/fix-rls-voting",
+    "description": "fix(vote): resolve RLS policy violation by replacing upsert with insert-if-missing (setting vote_count=0 and status=open to pass RLS)",
+    "files": [
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "0e0813e",
     "timestamp": "2026-05-29T01:11:00+05:30",
     "branch": "ag/fix-one-click-alignment",
