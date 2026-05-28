@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/hide-idle-overlay → staging] - Hide Idle Details Card (2760f13)
+- Removed default idle state overlay container to keep garment fully clean and visible on load.
+- Details card overlay is now brought in dynamically only after the user clicks a pulsing hotspot.
+
 ## [ag/overlay-hotspot-details → staging] - Viewport Detail Overlay (ce2a762)
 - Repositioned the hotspot details card and default idle state inside the aspect-[9/16] viewport as absolute overlays.
 - Added dot indicators inside the card for tab navigation.
