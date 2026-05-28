@@ -20,19 +20,29 @@ import InteractiveBlueprint from '@/components/InteractiveBlueprint';
 function AnimatedCounter({ target, duration = 1500 }) {
   const [count, setCount] = useState(0);
   useEffect(() => {
-    let start = 0;
     if (target <= 0) return;
-    const increment = target / (duration / 16);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) {
-        setCount(target);
-        clearInterval(timer);
+    let startTime = null;
+
+    const animate = (timestamp) => {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      // Ease out cubic deceleration
+      const easeProgress = 1 - Math.pow(1 - progress, 3);
+      const currentCount = Math.floor(easeProgress * target);
+      
+      setCount(currentCount);
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
       } else {
-        setCount(Math.floor(start));
+        setCount(target);
       }
-    }, 16);
-    return () => clearInterval(timer);
+    };
+
+    const animId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animId);
   }, [target, duration]);
 
   if (target >= 1000) {
@@ -237,16 +247,16 @@ export default function HomePage() {
                 <Link 
                   key={index}
                   href={`/submit?issue=${tap.issue}`}
-                  className="group flex items-center gap-3.5 p-4 rounded-xl border border-border bg-card hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 text-left shadow-sm"
+                  className="group flex items-center gap-3.5 p-4 rounded-xl border border-border bg-card hover:border-primary/60 hover:-translate-y-1.5 hover:shadow-lg transition-all duration-500 ease-out-cubic text-left shadow-sm active:scale-[0.98]"
                 >
-                  <div className={`p-2.5 rounded-lg shrink-0 ${tap.color} group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`p-2.5 rounded-lg shrink-0 ${tap.color} group-hover:scale-115 transition-transform duration-500 ease-out-cubic`}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="flex justify-between items-center w-full min-w-0">
                     <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
                       {tap.label}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
+                    <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-500 ease-out-cubic" />
                   </div>
                 </Link>
               );
@@ -254,16 +264,16 @@ export default function HomePage() {
             
             <Link 
               href="/submit"
-              className="group flex items-center gap-3.5 p-4 rounded-xl border border-dashed border-border bg-transparent hover:bg-card hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-300 text-left"
+              className="group flex items-center gap-3.5 p-4 rounded-xl border border-dashed border-border bg-transparent hover:bg-card hover:border-primary/60 hover:-translate-y-1.5 hover:shadow-lg transition-all duration-500 ease-out-cubic text-left active:scale-[0.98]"
             >
-              <div className="p-2.5 rounded-lg shrink-0 text-muted-foreground bg-muted/40 group-hover:scale-110 transition-transform duration-300">
+              <div className="p-2.5 rounded-lg shrink-0 text-muted-foreground bg-muted/40 group-hover:scale-115 transition-transform duration-500 ease-out-cubic">
                 <MessageSquare className="w-4 h-4" />
               </div>
               <div className="flex justify-between items-center w-full min-w-0">
                 <span className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors truncate font-sans">
                   Something else...
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
+                <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-500 ease-out-cubic" />
               </div>
             </Link>
           </div>
@@ -326,7 +336,7 @@ export default function HomePage() {
             {displayedProblems.map((problem) => (
               <div 
                 key={problem.id} 
-                className="flex flex-col justify-between border border-border bg-card p-5 rounded-2xl shadow-sm space-y-4 hover:shadow-md transition-shadow"
+                className="flex flex-col justify-between border border-border bg-card p-5 rounded-2xl shadow-sm space-y-4 hover:shadow-lg hover:-translate-y-1 hover:border-primary/45 transition-all duration-500 ease-out-cubic active:scale-[0.99]"
               >
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">

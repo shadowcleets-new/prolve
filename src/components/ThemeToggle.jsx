@@ -22,11 +22,15 @@ export default function ThemeToggle({ className, variant = 'ghost' }) {
     setTheme(saved);
   }, []);
 
+  const [isAnimating, setIsAnimating] = useState(false);
+
   const toggle = () => {
+    setIsAnimating(true);
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     localStorage.setItem('theme', next);
     document.documentElement.classList.toggle('dark', next === 'dark');
+    setTimeout(() => setIsAnimating(false), 450);
   };
 
   // Avoid hydration mismatch — render placeholder until mounted
@@ -49,16 +53,18 @@ export default function ThemeToggle({ className, variant = 'ghost' }) {
       size="icon"
       onClick={toggle}
       className={cn(
-        'rounded-lg h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent',
+        'rounded-lg h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent transition-all duration-200 active:scale-90',
         className
       )}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {theme === 'dark' ? (
-        <Sun className="h-4 w-4 text-primary" />
-      ) : (
-        <Moon className="h-4 w-4 text-primary" />
-      )}
+      <div className={cn("transition-transform duration-500", isAnimating && "animate-spring-pop [transform:rotate(360deg)]")}>
+        {theme === 'dark' ? (
+          <Sun className="h-4 w-4 text-primary" />
+        ) : (
+          <Moon className="h-4 w-4 text-primary" />
+        )}
+      </div>
     </Button>
   );
 }
