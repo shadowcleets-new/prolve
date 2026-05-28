@@ -1,5 +1,8 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/hotspot-color-black → staging] - High-Contrast Black/White Hotspot Colors (637352b)
+- Switched the hotspot colors from teal to high-contrast monochrome styles. Hotspot dots, ping rings, and outer rotating dashed circles are now rendered in solid **black** in light mode and glowing **white** in dark mode, ensuring high aesthetic style and visibility on both the light cream background and terracotta/rust-colored garments.
+
 ## [ag/hotspot-refinements → staging] - Hotspot Replacements, Sleek Scrollbar & Custom Colors (f2b55b3)
 - Replaced the pocket-related hotspot on **Dresses** with **"Hard-to-reach Zipper"** ("Invisible side or back zippers are placed in awkward angles, making it nearly impossible to dress or undress without assistance, and they frequently snag on the lining.") to match actual dress design logic since customers typically carry purses.
 - Restored the horizontal scrollbar to the apparel category selection tab list. Built a custom scrollbar utility `.scrollbar-sleek` that is thin (3px), rounded, and very close to invisible (subtle transparency) but remains functional and responsive to hover states.

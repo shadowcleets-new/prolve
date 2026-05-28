@@ -1,5 +1,15 @@
 [
   {
+    "commit": "637352b4a105aba739d052acc944cbdbf5a6c3bf",
+    "timestamp": "2026-05-29T00:46:00+05:30",
+    "branch": "ag/hotspot-color-black",
+    "description": "feat(ux): switch hotspot colors to high contrast black in light mode and white in dark mode",
+    "files": [
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "f2b55b3b41abb5209bd98fceaa8e3a3a6d63a57a",
     "timestamp": "2026-05-29T00:36:00+05:30",
     "branch": "ag/hotspot-refinements",

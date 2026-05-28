@@ -24,10 +24,11 @@
   --ring: 0.41 0.115 36.3;
   --radius: 8px;
 
-  /* Hotspots: high-contrast turquoise-cyan */
-  --hotspot: oklch(0.62 0.17 195);
-  --hotspot-glow: oklch(0.62 0.17 195 / 0.35);
-  --hotspot-border: oklch(0.62 0.17 195 / 0.65);
+  /* Hotspots: high-contrast monochrome black */
+  --hotspot: oklch(0 0 0);
+  --hotspot-glow: oklch(0 0 0 / 0.15);
+  --hotspot-border: oklch(0 0 0 / 0.45);
+
 
 
   /* Border radii */
@@ -79,10 +80,10 @@
   --input: 0.24 0.008 40;
   --ring: 0.52 0.11 36;
 
-  /* Hotspots: high-contrast turquoise-cyan */
-  --hotspot: oklch(0.72 0.15 195);
-  --hotspot-glow: oklch(0.72 0.15 195 / 0.35);
-  --hotspot-border: oklch(0.72 0.15 195 / 0.65);
+  /* Hotspots: high-contrast monochrome white */
+  --hotspot: oklch(1 0 0);
+  --hotspot-glow: oklch(1 0 0 / 0.15);
+  --hotspot-border: oklch(1 0 0 / 0.45);
 }
 
 @layer base {
