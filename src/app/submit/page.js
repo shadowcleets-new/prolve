@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   Loader2, 
   CheckCircle2, 
+  Check,
   AlertCircle, 
   ArrowRight, 
   ArrowLeft,
@@ -393,18 +394,21 @@ function SubmitFormContent() {
       
       {/* Calm Step Indicator */}
       {step !== 'success' && (
-        <div className="space-y-4 border-b border-border/40 pb-6">
-          {/* Visual Progress Bar */}
-          <div className="w-full bg-muted h-1 rounded-full overflow-hidden">
+        <div className="relative px-1 pb-6 border-b border-border/40">
+          {/* Stepper Container */}
+          <div className="relative flex justify-between items-center w-full">
+            {/* Background Line (Track) */}
+            <div className="absolute top-[18px] left-[16.6%] right-[16.6%] h-[2px] bg-muted z-0 rounded-full" />
+            
+            {/* Foreground Progress Line */}
             <div 
-              className="bg-primary h-full transition-all duration-500 ease-out rounded-full"
-              style={{ 
-                width: step === 'description' ? '33.3%' : step === 'details' ? '66.6%' : '100%' 
+              className="absolute top-[18px] left-[16.6%] h-[2px] bg-primary z-0 rounded-full transition-all duration-500 ease-out"
+              style={{
+                width: step === 'description' ? '0%' : step === 'details' ? '50%' : '100%'
               }}
             />
-          </div>
-          {/* S1-3: flex with min-w-0 prevents step labels overflowing on narrow screens */}
-          <div className="flex items-center gap-1 text-xs font-sans">
+
+            {/* Step Nodes */}
             {stepsInfo.map((s, idx) => {
               const isCurrent = step === s.id;
               const isCompleted = 
@@ -412,17 +416,37 @@ function SubmitFormContent() {
                 (step === 'verify' && (s.id === 'description' || s.id === 'details'));
               
               return (
-                <div key={s.id} className="flex items-center gap-1 min-w-0">
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
-                    isCurrent 
-                      ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
-                      : isCompleted
-                      ? 'bg-primary/10 text-primary border border-primary/20'
-                      : 'bg-muted text-muted-foreground'
-                  }`}>
-                    {idx + 1}. <span className="hidden sm:inline">{s.label}</span><span className="inline sm:hidden">{s.shortLabel}</span>
-                  </span>
-                  {idx < 2 && <span className="text-muted-foreground/30 font-light shrink-0">·</span>}
+                <div key={s.id} className="flex flex-col items-center flex-1 relative z-10">
+                  {/* Circle Node */}
+                  <div 
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-300 font-sans border-2 ${
+                      isCurrent 
+                        ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_12px_oklch(var(--primary)/0.25)] ring-4 ring-primary/10 scale-105' 
+                        : isCompleted
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-card text-muted-foreground border-border/80'
+                    }`}
+                  >
+                    {isCompleted ? (
+                      <Check className="w-4 h-4 text-primary-foreground" />
+                    ) : (
+                      <span>{idx + 1}</span>
+                    )}
+                  </div>
+
+                  {/* Label */}
+                  <div className="mt-2 text-center px-1">
+                    <span className={`block text-[11px] sm:text-xs font-medium transition-colors duration-300 whitespace-nowrap ${
+                      isCurrent 
+                        ? 'text-foreground font-semibold' 
+                        : isCompleted
+                        ? 'text-primary font-medium'
+                        : 'text-muted-foreground/60'
+                    }`}>
+                      <span className="hidden sm:inline">{s.label}</span>
+                      <span className="inline sm:hidden">{s.shortLabel}</span>
+                    </span>
+                  </div>
                 </div>
               );
             })}
