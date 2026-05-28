@@ -1,5 +1,8 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-one-click-alignment → staging] - Resolve One-Click Submit Text Alignment (0e0813e)
+- Replaced `<strong className="line-clamp-2 inline-block">` with `<strong className="font-semibold text-foreground">` in `/submit` page to allow natural inline flow without vertical baseline offsets.
+
 ## [ag/voice-auto-interpretation → staging] - Automatic Bilingual Voice Recognition & Live Translation (082759d)
 - Removed manual microphone language toggle button. Locked microphone recognition to `hi-IN` to allow seamless automatic bilingual Hinglish/Hindi/English voice-typing.
 - Added a high-fidelity "Real-Time Speech Interpretation" panel in Step 1 of the submit flow.
