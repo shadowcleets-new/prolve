@@ -1,5 +1,13 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/optimize-mobile-blueprint → staging] - Hotspot Coordinate Realignment & Wording Matching (59d51e8)
+- Repositioned coordinates for all misplaced hotspots across all 9 categories (Dresses, Tops, Shirts, Jeans, Pants, Kurtis, Salwar Kameez, Ethnic Fusion, Activewear) to align perfectly with the physical features visible in the 9:16 real garment photos.
+- Updated Tops tab hotspot descriptions and titles to fit a trench coat (restricted shoulder movement, waist belt slip, shallow coat pockets, dragging coat length) rather than cropped tees.
+- Renamed Kurtis side slits to side seams to match the flared button-down A-line design.
+- Replaced Salwar Kameez dupatta length and bottom transparency complaints with contrast sleeve tightness and unlined body fabric complaints to match the single contrast-sleeve kameez.
+- Aligned Ethnic Fusion complaints to a mandarin collar, sequined sleeve chafing, jacket skirt weight, and front loop closures.
+- Repositioned Activewear hotspots precisely on the sports bra flatlock seam, leggings waistband, leggings glute/hip squat sheerness, and leggings side pocket.
+
 ## [ag/optimize-mobile-blueprint → staging] - Mobile Overlay Polish & Smooth Easing (743e430)
 - Optimized details card overlay position on mobile to sit tightly at `bottom-2.5` (`10px` offset) rather than floating at `76px` high, giving the zoomed hotspot maximum breathing room in the viewport.
 - Adjusted zoomed camera center offset `ty` to `0.32` to center the target hotspot perfectly in the visible portion of the viewport above the card overlay.

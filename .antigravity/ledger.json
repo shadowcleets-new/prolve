@@ -1,5 +1,14 @@
 [
   {
+    "commit": "59d51e851ecb5bef4919ace801e01ab35862a3b2",
+    "timestamp": "2026-05-28T16:30:00+05:30",
+    "description": "feat(ux): realign hotspot coordinates and rewrite complaints to match physical garments",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "743e43049b0b940907488534e1ef0401e1155109",
     "timestamp": "2026-05-28T14:20:00+05:30",
     "description": "feat(ux): optimize mobile card spacing, desktop button widths, and ease-in-out camera transitions",
