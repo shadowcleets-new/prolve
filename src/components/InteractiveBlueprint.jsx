@@ -33,14 +33,14 @@ const blueprints = {
         y: '55%',
       },
       {
-        id: 'dress-pockets',
-        title: 'No Functional Pockets',
-        desc: "Draped and wrap midi dresses almost never come with pockets, leaving no place to carry a phone or keys.",
-        promptText: 'Would you pay more for a dress if it included discreet, structural side-seam pockets?',
+        id: 'dress-zipper',
+        title: 'Hard-to-reach Zipper',
+        desc: 'Invisible side or back zippers are placed in awkward angles, making it nearly impossible to dress or undress without assistance, and they frequently snag on the lining.',
+        promptText: 'Would you pay more for a dress if it featured a smooth, side-placed zipper or a flexible stretch panel instead of a back-zip?',
         category: 'dresses',
-        issue: 'pockets',
-        x: '64%',
-        y: '47%',
+        issue: 'zipper',
+        x: '38%',
+        y: '38%',
       },
       {
         id: 'dress-length',
@@ -437,9 +437,27 @@ const blueprints = {
 // ---------------------------------------------------------------------------
 export default function InteractiveBlueprint() {
   const [activeTab, setActiveTab] = useState('dresses');
+  const [displayTab, setDisplayTab] = useState('dresses');
+  const [isChanging, setIsChanging] = useState(false);
   const [selectedSpotId, setSelectedSpotId] = useState(null);
   const [tabCoords, setTabCoords] = useState({ left: 0, width: 0 });
   const containerRef = useRef(null);
+
+  // Horizontal scroll via mouse wheel
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const onWheel = (e) => {
+      if (e.deltaY !== 0) {
+        e.preventDefault();
+        container.scrollLeft += e.deltaY * 0.8;
+      }
+    };
+    container.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      container.removeEventListener('wheel', onWheel);
+    };
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -452,16 +470,23 @@ export default function InteractiveBlueprint() {
     }
   }, [activeTab]);
 
-  const activeBlueprint = blueprints[activeTab];
+  const activeBlueprint = blueprints[displayTab];
   const hotspots = activeBlueprint.hotspots;
   const selectedIndex = hotspots.findIndex((s) => s.id === selectedSpotId);
   const selectedSpot = selectedIndex >= 0 ? hotspots[selectedIndex] : null;
 
   // Switch tab → reset selection
   const handleTabChange = useCallback((key) => {
-    setActiveTab(key);
+    if (key === activeTab) return;
+    setIsChanging(true);
     setSelectedSpotId(null);
-  }, []);
+    setActiveTab(key);
+    
+    setTimeout(() => {
+      setDisplayTab(key);
+      setIsChanging(false);
+    }, 200);
+  }, [activeTab]);
 
   // Click dot → zoom in (or zoom out if same dot)
   const handleSpotClick = useCallback((spot) => {
@@ -471,12 +496,12 @@ export default function InteractiveBlueprint() {
   // Arrow navigation — wraps around
   const navigate = useCallback((dir) => {
     setSelectedSpotId((prev) => {
-      const list = blueprints[activeTab].hotspots;
+      const list = blueprints[displayTab].hotspots;
       const idx = list.findIndex((s) => s.id === prev);
       const next = (idx + dir + list.length) % list.length;
       return list[next].id;
     });
-  }, [activeTab]);
+  }, [displayTab]);
 
   // Zoom out
   const zoomOut = useCallback(() => setSelectedSpotId(null), []);
@@ -515,7 +540,7 @@ export default function InteractiveBlueprint() {
       {/* ── Category Tabs ───────────────────────────────────────── */}
       <div 
         ref={containerRef}
-        className="bg-accent/40 border-b border-border/40 p-3 flex gap-2 overflow-x-auto scrollbar-none shrink-0 relative"
+        className="bg-accent/40 border-b border-border/40 p-3 flex gap-2 overflow-x-auto scrollbar-sleek shrink-0 relative"
       >
         {/* Sliding active backdrop */}
         {tabCoords.width > 0 && (
@@ -551,7 +576,12 @@ export default function InteractiveBlueprint() {
       <div className="aspect-[9/16] relative bg-accent select-none shrink-0 overflow-hidden">
 
         {/* Zoomable layer */}
-        <div className="w-full h-full relative" style={zoomStyle}>
+        <div 
+          className={`w-full h-full relative transition-all duration-200 ease-out-cubic ${
+            isChanging ? 'opacity-0 scale-[0.98] blur-[2px]' : 'opacity-100 scale-100 blur-0'
+          }`}
+          style={zoomStyle}
+        >
           <img
             src={activeBlueprint.image}
             alt={`${activeBlueprint.label} illustration`}
@@ -573,19 +603,27 @@ export default function InteractiveBlueprint() {
               >
                 {/* Ping ring — suppressed when this dot is active (already zoomed in) */}
                 {!isActive && (
-                  <span className="absolute w-6 h-6 rounded-full bg-primary/30 animate-ping" />
+                  <span 
+                    className="absolute w-6 h-6 rounded-full animate-ping" 
+                    style={{ backgroundColor: 'var(--hotspot-glow)' }}
+                  />
                 )}
                 {/* Outer rotating glow ring for active hotspot */}
                 {isActive && (
-                  <span className="absolute inset-1.5 rounded-full border border-dashed border-primary/60 animate-spin [animation-duration:8s] scale-150 z-0" />
+                  <span 
+                    className="absolute inset-1.5 rounded-full border border-dashed animate-spin [animation-duration:8s] scale-150 z-0" 
+                    style={{ borderColor: 'var(--hotspot-border)' }}
+                  />
                 )}
                 {/* Core dot */}
                 <span
                   className={`relative z-10 rounded-full border-2 border-background shadow-lg transition-all duration-300 ${
-                    isActive
-                      ? 'w-5 h-5 bg-primary scale-125 ring-2 ring-primary/40'
-                      : 'w-3.5 h-3.5 bg-primary/80 group-hover/spot:bg-primary group-hover/spot:scale-110'
+                    isActive ? 'w-5 h-5 scale-125' : 'w-3.5 h-3.5 group-hover/spot:scale-110'
                   }`}
+                  style={{
+                    backgroundColor: 'var(--hotspot)',
+                    boxShadow: isActive ? '0 0 0 3px var(--hotspot-glow)' : 'none'
+                  }}
                 />
               </button>
             );

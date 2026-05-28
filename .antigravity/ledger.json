@@ -1,5 +1,37 @@
 [
   {
+    "commit": "f2b55b3b41abb5209bd98fceaa8e3a3a6d63a57a",
+    "timestamp": "2026-05-29T00:36:00+05:30",
+    "branch": "ag/hotspot-refinements",
+    "description": "feat(ux): replace dress pockets with zipper, restore sleek scrollbar, add horizontal wheel scroll, fade-blur category transitions, and high-contrast turquoise-cyan hotspots",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx",
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "e73c667",
+    "timestamp": "2026-05-28T21:26:00+05:30",
+    "branch": "ag/theme-ripple-transition",
+    "description": "feat(ux): radial clip-path ripple theme transition from toggle button origin — circle expands outward revealing new theme; mid-animation real class applied for half-and-half element split effect",
+    "files": [
+      "src/components/ThemeToggle.jsx",
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "9156752",
+    "timestamp": "2026-05-28T21:24:00+05:30",
+    "branch": "ag/stepper-ui-polish",
+    "description": "feat(ux): redesign step progress indicator with unified timeline nodes — circular numbered steps, sliding connector bar, checkmark completion icons, and per-step label transitions",
+    "files": [
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+
     "commit": "d0766ba9c1b5e2ae2baebd89f95727b99f349313",
     "timestamp": "2026-05-28T20:25:00+05:30",
     "description": "feat(ux): implement submit page step horizontal slide-in, micro audio wave visualizer, success drawing checkmark, feed filter active backdrop, and spring upvote pop with ripple bursts",
