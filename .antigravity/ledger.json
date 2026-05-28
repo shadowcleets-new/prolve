@@ -1,5 +1,14 @@
 [
   {
+    "commit": "4863e4624d6ea284a4e2d3a4fde609d94e702091",
+    "timestamp": "2026-05-28T14:09:00+05:30",
+    "description": "feat(ux): implement smooth camera pan transitions and two-row CTA buttons layout",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "2760f135b5a034293f0b2405786ed8be361869e5",
     "timestamp": "2026-05-28T13:59:00+05:30",
     "description": "feat(ux): remove default idle card overlay to keep garment clean until clicked",
