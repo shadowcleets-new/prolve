@@ -1,5 +1,14 @@
 [
   {
+    "commit": "ce2a762742d5506d4397355623bf77c7c1091be6",
+    "timestamp": "2026-05-28T13:45:00+05:30",
+    "description": "feat(ux): move details card into image viewport overlay",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "b4dbcd389628813605afede9461696ac3a0f3330",
     "timestamp": "2026-05-28T09:18:00+05:30",
     "description": "release: promote staging to production — interactive blueprint, zoom hotspots, ethnic wear, mobile UX fixes, sleek scrollbar",
