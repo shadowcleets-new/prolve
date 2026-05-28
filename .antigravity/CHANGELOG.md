@@ -1,5 +1,29 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/hotspot-refinements → staging] - Hotspot Replacements, Sleek Scrollbar & Custom Colors (f2b55b3)
+- Replaced the pocket-related hotspot on **Dresses** with **"Hard-to-reach Zipper"** ("Invisible side or back zippers are placed in awkward angles, making it nearly impossible to dress or undress without assistance, and they frequently snag on the lining.") to match actual dress design logic since customers typically carry purses.
+- Restored the horizontal scrollbar to the apparel category selection tab list. Built a custom scrollbar utility `.scrollbar-sleek` that is thin (3px), rounded, and very close to invisible (subtle transparency) but remains functional and responsive to hover states.
+- Implemented a custom horizontal scroll listener translating vertical mouse wheel events to horizontal scroll (`scrollLeft += e.deltaY`) for smooth desktop navigation across tabs.
+- Added a transition cross-fade effect when changing apparel categories. The image viewport scale-fades out slightly, blurs by 2px, updates the active clothing, and fades back in smoothly over 200ms to eliminate abrupt image swaps.
+- Configured a high-contrast glowing **turquoise-cyan** color palette for the pulsating hotspot core dot, ping animation, and rotating dashed outer cut line circle (`var(--hotspot)`) to ensure high visibility against the rust-colored garments.
+
+## [ag/theme-ripple-transition → staging] - Radial Ripple Theme Transition (e73c667)
+- Replaced the instant CSS class toggle with a cinematic **radial clip-path ripple** that expands outward from the exact center of the theme toggle button.
+- A full-screen overlay div carrying the destination theme's background colour is mounted and its `clip-path: circle()` is animated from `0px` at the button position to `200vmax`, sweeping across the entire viewport in ~680ms with a `cubic-bezier(0.22, 1, 0.36, 1)` ease.
+- At the midpoint (~340ms) the real `.dark` class is toggled on `<html>`, so each element's own 0.25s colour transitions kick in — elements at the circle's leading edge appear half-old, half-new as the wave passes through them, exactly as requested.
+- Added a universal 0.25s property transition (`background-color`, `color`, `border-color`, `fill`, `stroke`, `box-shadow`) to all elements in `@layer base` so every piece of UI participates naturally in the sweep.
+- The toggle button itself sits above the overlay (`z-[9999]`) so users can see it animate simultaneously.
+- Overlay is destroyed after the animation completes with zero layout reflow or jank.
+
+## [ag/stepper-ui-polish → staging] - Unified Timeline Step Indicator (9156752)
+- Replaced the awkward "pill + dot separator" step indicator on `/submit` with a clean, professional **connected timeline stepper**.
+- Each step now shows a circular numbered node connected by an animated sliding bar that fills left-to-right as the user progresses.
+- Completed steps swap their number for a **checkmark icon** and fill with the primary colour.
+- The active step's circle glows with a subtle `ring-4 ring-primary/10` and scales up 5%, while inactive steps are visually de-emphasised at `muted-foreground/60`.
+- Labels animate their colour: completed → `text-primary`, current → `text-foreground font-semibold`, upcoming → `text-muted-foreground/60`.
+- Works cleanly on all screen sizes: short labels (`Frustration`, `Origin`, `Review`) on mobile, full labels on ≥sm.
+
+
 ## [ag/premium-animations-details] - Premium Animations, Mic Visualizer & Success Checkmark (d0766ba)
 - Implemented sliding workflow transitions in the submit page for horizontal step slide-in/out effects.
 - Replaced static mic pulse with a multi-bar CSS audio wave visualizer bouncing dynamically at different frequencies when voice recording is active.
