@@ -21,9 +21,14 @@
   --destructive: 0.52 0.12 20;       /* Muted red/rose */
   --destructive-foreground: 1 0 0;
   --border: 0.89 0.008 70;           /* Warm beige/stone #E6DFD9 */
-  --input: 0.89 0.008 70;
   --ring: 0.41 0.115 36.3;
   --radius: 8px;
+
+  /* Hotspots: high-contrast turquoise-cyan */
+  --hotspot: oklch(0.62 0.17 195);
+  --hotspot-glow: oklch(0.62 0.17 195 / 0.35);
+  --hotspot-border: oklch(0.62 0.17 195 / 0.65);
+
 
   /* Border radii */
   --radius-full: 9999px;
@@ -73,6 +78,11 @@
   --border: 0.24 0.008 40;
   --input: 0.24 0.008 40;
   --ring: 0.52 0.11 36;
+
+  /* Hotspots: high-contrast turquoise-cyan */
+  --hotspot: oklch(0.72 0.15 195);
+  --hotspot-glow: oklch(0.72 0.15 195 / 0.35);
+  --hotspot-border: oklch(0.72 0.15 195 / 0.65);
 }
 
 @layer base {
@@ -124,6 +134,28 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Sleek, near-invisible but functional scrollbar */
+.scrollbar-sleek::-webkit-scrollbar {
+  height: 3px;
+  width: 3px;
+}
+.scrollbar-sleek::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-sleek::-webkit-scrollbar-thumb {
+  background: oklch(var(--muted-foreground) / 0.2);
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+.scrollbar-sleek::-webkit-scrollbar-thumb:hover {
+  background: oklch(var(--muted-foreground) / 0.45);
+}
+.scrollbar-sleek {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(var(--muted-foreground) / 0.2) transparent;
+}
+
 
 /* Anti-screenshot */
 body.anti-screenshot-active {
