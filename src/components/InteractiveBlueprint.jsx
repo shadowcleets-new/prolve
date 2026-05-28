@@ -574,14 +574,14 @@ export default function InteractiveBlueprint() {
             {/* Arrow navigation — prev / next — centred on left & right edges */}
             <button
               onClick={() => navigate(-1)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto after:absolute after:inset-[-6px] after:content-['']"
               aria-label="Previous issue"
             >
               <ChevronLeft className="w-4 h-4 text-foreground" />
             </button>
             <button
               onClick={() => navigate(1)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto after:absolute after:inset-[-6px] after:content-['']"
               aria-label="Next issue"
             >
               <ChevronRight className="w-4 h-4 text-foreground" />
@@ -606,7 +606,7 @@ export default function InteractiveBlueprint() {
                 {/* Close / zoom-out */}
                 <button
                   onClick={zoomOut}
-                  className="text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-accent transition-colors shrink-0 -mt-1 -mr-1"
+                  className="relative text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-accent transition-colors shrink-0 -mt-1 -mr-1 after:absolute after:inset-[-8px] after:content-['']"
                   aria-label="Zoom out to full view"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -632,7 +632,7 @@ export default function InteractiveBlueprint() {
               <div className="flex items-center justify-center gap-4 py-0.5">
                 <button
                   onClick={() => navigate(-1)}
-                  className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
+                  className="relative w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0 after:absolute after:inset-[-8px] after:content-['']"
                   aria-label="Previous issue"
                 >
                   <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
@@ -656,7 +656,7 @@ export default function InteractiveBlueprint() {
 
                 <button
                   onClick={() => navigate(1)}
-                  className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
+                  className="relative w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0 after:absolute after:inset-[-8px] after:content-['']"
                   aria-label="Next issue"
                 >
                   <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -668,7 +668,7 @@ export default function InteractiveBlueprint() {
                 <Button
                   asChild
                   size="sm"
-                  className="rounded-lg text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
+                  className="rounded-lg text-xs h-11 md:h-9 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
                 >
                   <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`} className="flex items-center justify-center gap-1.5">
                     Report This
@@ -679,7 +679,7 @@ export default function InteractiveBlueprint() {
                   asChild
                   variant="outline"
                   size="sm"
-                  className="rounded-lg text-xs h-9 border-border hover:bg-accent text-foreground flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
+                  className="rounded-lg text-xs h-11 md:h-9 border-border hover:bg-accent text-foreground flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
                 >
                   <Link href={`/feed?category=${selectedSpot.category}`} className="flex items-center justify-center">
                     See Feed
