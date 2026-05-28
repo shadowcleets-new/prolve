@@ -306,30 +306,44 @@ export const db = {
           return { data: null, error: { message: 'Problem not found' } };
         }
 
-        // Upsert problem details to Supabase to satisfy FK constraint
-        const { error: upsertError } = await supabase.from('problems').upsert({
-          id: problem.id,
-          original_text: problem.original_text,
-          translated_text: problem.translated_text,
-          detected_language: problem.detected_language,
-          category: problem.category,
-          issue_type: problem.issue_type,
-          suggested_title: problem.suggested_title,
-          severity: problem.severity,
-          sentiment: problem.sentiment,
-          confidence: problem.confidence,
-          vote_count: problem.vote_count,
-          status: problem.status,
-          user_edited: problem.user_edited,
-          city: problem.city,
-          state: problem.state,
-          major_outfit_source: problem.major_outfit_source,
-          created_at: problem.created_at
-        });
+        // Check if the problem exists in Supabase first
+        const { data: existingProblem, error: checkError } = await supabase
+          .from('problems')
+          .select('id')
+          .eq('id', problemId)
+          .maybeSingle();
 
-        if (upsertError) {
-          console.error('Error upserting problem in Supabase:', upsertError);
-          return { data: null, error: upsertError };
+        if (checkError) {
+          console.error('Error checking problem existence in Supabase:', checkError);
+        }
+
+        // If it doesn't exist, insert it as a placeholder to satisfy the FK constraint.
+        // We set vote_count to 0 and status to 'open' to satisfy the public INSERT policy.
+        if (!existingProblem) {
+          const { error: insertError } = await supabase.from('problems').insert([{
+            id: problem.id,
+            original_text: problem.original_text,
+            translated_text: problem.translated_text,
+            detected_language: problem.detected_language,
+            category: problem.category,
+            issue_type: problem.issue_type,
+            suggested_title: problem.suggested_title,
+            severity: problem.severity,
+            sentiment: problem.sentiment,
+            confidence: problem.confidence,
+            vote_count: 0,
+            status: 'open',
+            user_edited: !!problem.user_edited,
+            city: problem.city,
+            state: problem.state,
+            major_outfit_source: problem.major_outfit_source,
+            created_at: problem.created_at
+          }]);
+
+          if (insertError && insertError.code !== '23505') { // Ignore duplicate key
+            console.error('Error inserting problem in Supabase:', insertError);
+            return { data: null, error: insertError };
+          }
         }
 
         // Record the vote in Supabase (violating unique constraint means already voted)
