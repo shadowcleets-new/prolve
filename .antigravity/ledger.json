@@ -1,5 +1,16 @@
 [
   {
+    "commit": "73688da",
+    "timestamp": "2026-05-29T00:54:00+05:30",
+    "branch": "ag/speech-hinglish-complaints",
+    "description": "feat(speech): support Hinglish voice input toggle and multi-complaint parsing/translation in mock classifier",
+    "files": [
+      "src/app/submit/page.js",
+      "src/lib/gemini.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "637352b4a105aba739d052acc944cbdbf5a6c3bf",
     "timestamp": "2026-05-29T00:46:00+05:30",
     "branch": "ag/hotspot-color-black",

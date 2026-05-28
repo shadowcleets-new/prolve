@@ -1,5 +1,12 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/speech-hinglish-complaints → staging] - Hinglish Voice Input & Multi-Complaint Split (73688da)
+- Configured speech recognition language option to toggle between English and Hindi/Hinglish (`hi-IN`) to accurately capture spoken Hinglish phrases without dropping words.
+- Defaulted the speech microphone language to `hi-IN` to ensure Hinglish complaints are prioritized and captured correctly.
+- Extended the mock classification engine to split multi-complaint compound inputs using Hinglish/Hindi conjunctions (like `aur`, `और`) and resolve categories and issues using Devanagari keyword matching.
+- Implemented English translation mappings for Devanagari and Hinglish auxiliary verbs to avoid jumbled translations in the mock classification previews.
+- Normalized category-specific issue tags (`utility` vs `pockets`) dynamically to match category taxonomy specifications.
+
 ## [ag/hotspot-color-black → staging] - High-Contrast Black/White Hotspot Colors (637352b)
 - Switched the hotspot colors from teal to high-contrast monochrome styles. Hotspot dots, ping rings, and outer rotating dashed circles are now rendered in solid **black** in light mode and glowing **white** in dark mode, ensuring high aesthetic style and visibility on both the light cream background and terracotta/rust-colored garments.
 
