@@ -83,7 +83,6 @@ function SubmitFormContent() {
   const [isRecording, setIsRecording] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [recognition, setRecognition] = useState(null);
-  const [speechLanguage, setSpeechLanguage] = useState('hi-IN'); // Default to Hinglish/Hindi (hi-IN)
 
   // Debounced categorization states
   const [liveClassification, setLiveClassification] = useState(null);
@@ -132,7 +131,7 @@ function SubmitFormContent() {
         const rec = new SpeechRecognition();
         rec.continuous = true;
         rec.interimResults = false;
-        rec.lang = speechLanguage; // Set to the active state initially
+        rec.lang = 'hi-IN'; // Default to hi-IN which handles bilingual English/Hinglish/Hindi inputs flawlessly
 
         rec.onresult = (event) => {
           const transcript = event.results[event.results.length - 1][0].transcript;
@@ -155,26 +154,6 @@ function SubmitFormContent() {
       }
     }
   }, []);
-
-  // Update speech recognition language when state changes
-  useEffect(() => {
-    if (recognition) {
-      const wasRecording = isRecording;
-      if (wasRecording) {
-        recognition.stop();
-      }
-      recognition.lang = speechLanguage;
-      if (wasRecording) {
-        setTimeout(() => {
-          try {
-            recognition.start();
-          } catch (e) {
-            console.error('Failed to restart recognition:', e);
-          }
-        }, 100);
-      }
-    }
-  }, [speechLanguage, recognition]);
 
   const toggleRecording = () => {
     if (!recognition) return;
@@ -507,18 +486,6 @@ function SubmitFormContent() {
               <label htmlFor="frustration-description" className="text-xs font-semibold text-foreground font-sans">
                 Describe your clothing frustration
               </label>
-              {speechSupported && (
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="text-[10px] font-sans">Mic Language:</span>
-                  <button
-                    type="button"
-                    onClick={() => setSpeechLanguage(prev => prev === 'en-IN' ? 'hi-IN' : 'en-IN')}
-                    className="px-2 py-0.5 text-[10px] font-sans font-semibold border border-border rounded-md bg-muted/40 hover:bg-muted text-foreground transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                  >
-                    {speechLanguage === 'hi-IN' ? 'Hindi / Hinglish (हिंदी)' : 'English (India)'}
-                  </button>
-                </div>
-              )}
             </div>
             <div className="relative">
               {/* S1-4: min-h-[130px] ensures enough writing space on mobile */}
@@ -578,24 +545,56 @@ function SubmitFormContent() {
               </span>
             )}
             {liveClassification && !isAnalyzing && (
-              <div className="flex flex-col gap-1.5 mt-2 animate-in fade-in zoom-in-95 duration-300 ease-out-cubic">
+              <div className="flex flex-col gap-3 mt-3 animate-in fade-in slide-in-from-top-2 duration-300 ease-out-cubic">
                 {liveClassification.error === 'not_apparel' ? (
                   <span className="text-[11px] text-amber-600 dark:text-amber-500 flex items-center gap-1.5 leading-normal font-sans">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     We might not identify this as a clothing issue. Try adding more specific details.
                   </span>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-muted-foreground font-sans">Detected:</span>
-                    <span className={`px-2.5 py-0.5 text-xs rounded-full border flex items-center gap-1 font-sans transition-all ${
-                      liveClassification.confidence >= 0.8
-                        ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 shadow-[0_0_12px_rgba(16,185,129,0.1)]'
-                        : 'bg-primary/10 text-primary border border-primary/20'
-                    }`}>
-                      <Sparkles className="w-3 h-3 text-primary animate-pulse" />
-                      {liveClassification.category?.replace('_', ' ')} / {liveClassification.issueType}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground font-sans">({Math.round(liveClassification.confidence * 100)}% match)</span>
+                  <div className="bg-muted/30 border border-border/50 rounded-xl p-4 space-y-3">
+                    <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                      <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider">
+                        Real-Time Speech Interpretation
+                      </span>
+                      <span className="text-[10px] text-muted-foreground/80 font-mono">
+                        ({liveClassification.allProblems?.length || 1} {(liveClassification.allProblems?.length || 1) === 1 ? 'complaint' : 'complaints'} detected)
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1">
+                      {(liveClassification.allProblems || [liveClassification]).map((prob, idx) => (
+                        <div key={idx} className="bg-card/50 border border-border/40 rounded-lg p-3 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-semibold text-foreground">
+                                {CATEGORIES[prob.category]?.label || prob.category}
+                              </span>
+                              <span className="text-muted-foreground text-[10px]">/</span>
+                              <span className="text-[11px] text-muted-foreground font-medium">
+                                {CATEGORIES[prob.category]?.issues[prob.issueType] || prob.issueType}
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-2 py-0.5 text-[9px] font-sans font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 capitalize">
+                                {prob.detectedLanguage}
+                              </span>
+                              <span className="text-[10px] text-muted-foreground">
+                                {Math.round(prob.confidence * 100)}% match
+                              </span>
+                            </div>
+                          </div>
+                          
+                          {prob.detectedLanguage !== 'english' && (
+                            <div className="text-[11px] text-muted-foreground leading-relaxed pl-1.5 border-l-2 border-primary/20">
+                              <span className="font-semibold text-[9px] uppercase tracking-wider text-muted-foreground/60 block mb-0.5">Translation</span>
+                              "{prob.translatedText}"
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
