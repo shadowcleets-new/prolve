@@ -1,5 +1,8 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/mobile-hotspot-optimization → staging] - Optimize Category Tabs Padding for Mobile (330c5f8)
+- Increased horizontal and vertical padding of the blueprint category tabs on mobile screens (`px-3.5 py-2`) to ensure larger touch targets and prevent accidental mis-clicks.
+
 ## [ag/mobile-hotspot-optimization → staging] - Optimize Hotspots & CTAs for Mobile View (f6c6a4f)
 - Increased CTA button heights to `h-11` (44px) on mobile viewports for easy touch target accessibility, scaling back to `h-9` on desktop.
 - Expanded touch target areas of left/right arrow navigation, card prev/next controls, and close buttons to >= 44px using pseudo-element overlays (`after:inset-[-6px]` and `after:inset-[-8px]`).
