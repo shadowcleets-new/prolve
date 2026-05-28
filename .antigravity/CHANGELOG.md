@@ -1,5 +1,12 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/optimize-mobile-blueprint → staging] - Mobile Overlay Polish & Smooth Easing (743e430)
+- Optimized details card overlay position on mobile to sit tightly at `bottom-2.5` (`10px` offset) rather than floating at `76px` high, giving the zoomed hotspot maximum breathing room in the viewport.
+- Adjusted zoomed camera center offset `ty` to `0.32` to center the target hotspot perfectly in the visible portion of the viewport above the card overlay.
+- Fixed desktop CTA button layout: configured buttons to use `md:flex-initial md:w-auto md:px-6` (instead of stretching full-width via `flex-1`) and centered them horizontally (`md:justify-center`) to look premium and compact on desktop screens.
+- Replaced the jarring linear ease-out panning transition with a majestic `0.75s` ease-in-out-cubic curve (`cubic-bezier(0.65, 0, 0.35, 1)`) for cinematic camera movement.
+- Added a content-based fade-in transition (`key={selectedSpot.id}`) to the details card text to prevent instant content jumps when switching hotspots.
+
 ## [ag/pan-zoom-smooth-ctas → staging] - Smooth Camera Pans & Two-Row CTAs (4863e46)
 - Implemented smooth coordinate-based translation and scaling transformations in `zoomStyle` to allow seamless camera pans between hotspots without origin-jumping glitches.
 - Redesigned details card layout into two clean rows: navigation controls centered on Row 1, and full-width side-by-side CTA buttons on Row 2 to prevent text wrapping on desktop.
