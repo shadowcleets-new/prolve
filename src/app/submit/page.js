@@ -812,7 +812,7 @@ function SubmitFormContent() {
                   One-Click Submit (Skip Review)
                 </label>
                 <p className="text-muted-foreground leading-normal">
-                  Our AI classified this as <strong className="line-clamp-2 inline-block">{classification.suggestedTitle}</strong> ({Math.round(classification.confidence * 100)}% confidence). Skip the manual details validation step.
+                  Our AI classified this as <strong className="font-semibold text-foreground">{classification.suggestedTitle}</strong> ({Math.round(classification.confidence * 100)}% confidence). Skip the manual details validation step.
                 </p>
               </div>
             </div>
