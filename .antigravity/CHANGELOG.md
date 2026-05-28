@@ -1,5 +1,27 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/premium-animations-details] - Premium Animations, Mic Visualizer & Success Checkmark (d0766ba)
+- Implemented sliding workflow transitions in the submit page for horizontal step slide-in/out effects.
+- Replaced static mic pulse with a multi-bar CSS audio wave visualizer bouncing dynamically at different frequencies when voice recording is active.
+- Configured a drawing SVG checkmark that draws its path elastically, accompanied by an expanding circular sparkle confetti burst overlay.
+- Added sliding active backdrops for category filter pills in the Shared Feed page.
+- Implemented a bouncy upvote spring scale popup and circular upvote ripple burst.
+
+## [ag/premium-animations-details] - Sliding Tab Backdrop & Hotspot Glowing Rings (ea8c049)
+- Designed an active tab sliding backdrop slider using a react-ref coordinate measurement technique that moves smoothly behind categories in the Interactive Blueprint explorer.
+- Applied a slow-rotating outer glow ring element around the active pulsing hotspot.
+- Animated the details card overlay to slide up and fade in simultaneously.
+
+## [ag/premium-animations-details] - Theme Toggle 360 Spin & requestAnimationFrame Counter (3952611)
+- Added a 360-degree rotation and elastic spring bounce to the theme toggle button's sun/moon icon.
+- Enhanced `AnimatedCounter` to use `requestAnimationFrame` and a cubic ease-out calculation for smooth deceleration.
+- Implemented hover lifts and icon scaling for the homepage Quick Frustration Tap cards.
+
+## [ag/premium-animations-details] - Global Page Transitions & Header sliding underlines (5c2461c)
+- Created a hardware-accelerated, path-keyed navigation route transition wrapper `PageTransition.jsx`.
+- Integrated `<PageTransition>` in the root `layout.js` to animate page loads.
+- Polished logo `Sparkles` hover rotations and created smooth sliding underlines for header navigation links.
+
 ## [ag/mobile-hotspot-optimization → staging] - Optimize Category Tabs Padding for Mobile (330c5f8)
 - Increased horizontal and vertical padding of the blueprint category tabs on mobile screens (`px-3.5 py-2`) to ensure larger touch targets and prevent accidental mis-clicks.
 

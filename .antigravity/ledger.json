@@ -1,5 +1,46 @@
 [
   {
+    "commit": "d0766ba9c1b5e2ae2baebd89f95727b99f349313",
+    "timestamp": "2026-05-28T20:25:00+05:30",
+    "description": "feat(ux): implement submit page step horizontal slide-in, micro audio wave visualizer, success drawing checkmark, feed filter active backdrop, and spring upvote pop with ripple bursts",
+    "files": [
+      "src/app/submit/page.js",
+      "src/app/feed/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "ea8c049c832ac8aa6d413c6fa72dea4aee6a3c9f",
+    "timestamp": "2026-05-28T20:22:00+05:30",
+    "description": "feat(ux): implement category tabs sliding active backdrop, hotspot rotating outer glow rings, and details card slide-up animations",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "395261188ab7cd7e0c68e40c84211ce0f19de0d6",
+    "timestamp": "2026-05-28T20:20:00+05:30",
+    "description": "feat(ux): implement sun/moon rotation and spring pop theme switch, counter requestAnimationFrame ease-out timing, and quick taps animations",
+    "files": [
+      "src/components/ThemeToggle.jsx",
+      "src/app/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "5c2461cd02f5af486248af6e3ad041f23d2ad637",
+    "timestamp": "2026-05-28T20:18:00+05:30",
+    "description": "feat(ux): implement global page transitions, sparkles logo animations, and sliding active links",
+    "files": [
+      "src/app/globals.css",
+      "src/app/layout.js",
+      "src/components/Header.jsx",
+      "src/components/PageTransition.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "330c5f8502f1a6f8ff535c5b96f1fa7c164bf210",
     "timestamp": "2026-05-28T20:05:00+05:30",
     "description": "feat(ux): optimize category tabs padding for mobile viewports",
