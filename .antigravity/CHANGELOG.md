@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/pan-zoom-smooth-ctas → staging] - Smooth Camera Pans & Two-Row CTAs (4863e46)
+- Implemented smooth coordinate-based translation and scaling transformations in `zoomStyle` to allow seamless camera pans between hotspots without origin-jumping glitches.
+- Redesigned details card layout into two clean rows: navigation controls centered on Row 1, and full-width side-by-side CTA buttons on Row 2 to prevent text wrapping on desktop.
+- Clamped translations between `0%` and `-90%` to guarantee the image never slides off-viewport showing the background.
+
 ## [ag/hide-idle-overlay → staging] - Hide Idle Details Card (2760f13)
 - Removed default idle state overlay container to keep garment fully clean and visible on load.
 - Details card overlay is now brought in dynamically only after the user clicks a pulsing hotspot.
