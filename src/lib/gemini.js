@@ -4,7 +4,8 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const isMock = !GEMINI_API_KEY || GEMINI_API_KEY.includes('your-');
 
 const SYSTEM_PROMPT = `You are a high-precision data extraction engine for Prolve, an intelligence platform processing women's apparel signals in India.
-Your objective is to analyze user-submitted signals (which may be in English, Hindi, Hinglish, or other Indian languages) and classify the apparel defect with high accuracy.
+Your objective is to analyze user-submitted signals (which may be in English, Hindi, Hinglish, or other Indian languages).
+Important: If the signal contains MULTIPLE complaints (e.g. complaining about jeans pockets AND kurti back laces), extract EACH complaint separately.
 
 PRODUCT CATEGORIES: Kurtis & Tunics, Salwar Kameez Sets, Jeans & Denims, Western Tops & Shirts, Trousers & Skirts, Western Dresses, Activewear & Gym, Ethnic Fusion/Indo-Western, Maternity Wear, Lingerie & Shapewear, Sleep & Loungewear, Winterwear & Knits
 ISSUE TYPES PER CATEGORY:
@@ -21,16 +22,20 @@ ISSUE TYPES PER CATEGORY:
 - Sleepwear: softness, waistband, seams, breathability, shrinkage, durability, transparency, pockets
 - Winterwear: pilling, itchiness, shape, warmth, hardware, shrinkage, weight, bulk
 
-Respond ONLY with a valid JSON object (no markdown, no code fences):
+Respond ONLY with a valid JSON object containing an array of problems under the "problems" key (no markdown, no code fences):
 {
-  "detectedLanguage": "english|hindi|hinglish|bengali|tamil|telugu|other",
-  "translatedText": "Precise English translation of the signal",
-  "category": "one of: kurtis, salwar_kameez, jeans, western_tops, bottomwear, dresses, activewear, ethnic_fusion, maternity, lingerie, sleepwear, winterwear",
-  "issueType": "one of the issue types for the detected category",
-  "severity": "high|medium|low",
-  "sentiment": "frustrated|angry|disappointed|annoyed|neutral|constructive",
-  "confidence": 0.0 to 1.0,
-  "suggestedTitle": "A concise, analytical summary of the defect (max 60 chars)"
+  "problems": [
+    {
+      "detectedLanguage": "english|hindi|hinglish|bengali|tamil|telugu|other",
+      "translatedText": "Precise English translation of this specific sub-complaint",
+      "category": "one of: kurtis, salwar_kameez, jeans, western_tops, bottomwear, dresses, activewear, ethnic_fusion, maternity, lingerie, sleepwear, winterwear",
+      "issueType": "one of the issue types for the detected category",
+      "severity": "high|medium|low",
+      "sentiment": "frustrated|angry|disappointed|annoyed|neutral|constructive",
+      "confidence": 0.0 to 1.0,
+      "suggestedTitle": "A concise, analytical summary of this specific defect (max 60 chars)"
+    }
+  ]
 }
 
 DATA PRIVACY & COMPLIANCE:
@@ -77,25 +82,25 @@ function detectLanguage(text) {
 
 // Issue keyword groups for smarter mapping
 const ISSUE_KEYWORDS = {
-  durability: ['toot', 'tooti', 'break', 'broken', 'tear', 'torn', 'kharab', 'phata', 'phati', 'fatt', 'fatti', 'khul', 'khulti', 'khulta', 'damage', 'last', 'month', 'mahine', 'week', 'din', 'quality'],
-  elastic: ['elastic', 'loose', 'dhila', 'dhili', 'band', 'strap', 'hook', 'waistband'],
-  fit: ['fit', 'fitting', 'tight', 'chhota', 'bada', 'badi', 'size', 'loose fit', 'baggy', 'shoulder', 'bust', 'hip', 'thigh', 'armhole'],
-  fabric: ['fabric', 'kapda', 'material', 'cloth', 'rough', 'scratchy', 'irritation', 'skin', 'chiffon', 'silk', 'cotton', 'polyester', 'georgette', 'crepe', 'feel'],
-  fading: ['fade', 'fading', 'color', 'colour', 'rang', 'dhul', 'wash'],
-  shrinkage: ['shrink', 'shrinkage', 'sikud', 'chhota ho', 'small after wash'],
-  utility: ['pocket', 'pockets', 'rakhein', 'rakho', 'utility', 'functional'],
-  stitching: ['stitch', 'stitching', 'silai', 'seam', 'sewing', 'khul'],
-  support: ['support', 'sahara', 'hold', 'bounce', 'uncomfortable', 'belly'],
-  comfort: ['comfort', 'aaram', 'uncomfortable', 'irritation', 'chubh', 'khujli', 'softness', 'itchy'],
-  sizing: ['sizing', 'size chart', 'inconsistent', 'alag alag', 'different', 'confusion'],
-  transparency: ['transparent', 'see through', 'dikhta', 'dikhti', 'thin', 'squat-proof'],
-  pricing: ['price', 'expensive', 'mehenga', 'mehengi', 'cost', 'paisa', 'value'],
-  pockets: ['pocket', 'pockets', 'rakhein', 'rakho'],
-  moisture: ['sweat', 'paseena', 'moisture', 'wet', 'geela', 'breathability'],
-  neckline: ['neck', 'neckline', 'collar', 'gala'],
-  print: ['print', 'design', 'pattern', 'dhul', 'uttar', 'embroidery'],
-  waist: ['waist', 'kamar', 'belt', 'button', 'waistband'],
-  length: ['length', 'lambi', 'chhoti', 'short', 'long', 'lambai'],
+  durability: ['toot', 'tooti', 'break', 'broken', 'tear', 'torn', 'kharab', 'phata', 'phati', 'fatt', 'fatti', 'khul', 'khulti', 'khulta', 'damage', 'last', 'month', 'mahine', 'week', 'din', 'quality', 'टूट', 'टूटना', 'फट', 'खराब', 'डैमेज', 'कमजोर'],
+  elastic: ['elastic', 'loose', 'dhila', 'dhili', 'band', 'strap', 'hook', 'waistband', 'ढीला', 'ढीली', 'इलास्टिक', 'तनी', 'हुक', 'स्ट्रैप'],
+  fit: ['fit', 'fitting', 'tight', 'chhota', 'bada', 'badi', 'size', 'loose fit', 'baggy', 'shoulder', 'bust', 'hip', 'thigh', 'armhole', 'फिटिंग', 'टाइट', 'छोटा', 'बड़ा', 'साइज', 'कमर', 'लंबाई'],
+  fabric: ['fabric', 'kapda', 'material', 'cloth', 'rough', 'scratchy', 'irritation', 'skin', 'chiffon', 'silk', 'cotton', 'polyester', 'georgette', 'crepe', 'feel', 'कपड़ा', 'मटीरियल', 'रफ', 'खुरदरा', 'रेशम', 'सॉफ्ट'],
+  fading: ['fade', 'fading', 'color', 'colour', 'rang', 'dhul', 'wash', 'रंग', 'फेड', 'धोने', 'धुलाई'],
+  shrinkage: ['shrink', 'shrinkage', 'sikud', 'chhota ho', 'small after wash', 'सिकुड़', 'छोटा हो'],
+  utility: ['pocket', 'pockets', 'rakhein', 'rakho', 'utility', 'functional', 'पॉकेट', 'जेब', 'पॉकेट्स'],
+  stitching: ['stitch', 'stitching', 'silai', 'seam', 'sewing', 'khul', 'सिलाई', 'सिलाई खुल', 'धागा'],
+  support: ['support', 'sahara', 'hold', 'bounce', 'uncomfortable', 'belly', 'सपोर्ट'],
+  comfort: ['comfort', 'aaram', 'uncomfortable', 'irritation', 'chubh', 'khujli', 'softness', 'itchy', 'आराम', 'असुविधा', 'चुभ', 'खुजली'],
+  sizing: ['sizing', 'size chart', 'inconsistent', 'alag alag', 'different', 'confusion', 'साइज चार्ट'],
+  transparency: ['transparent', 'see through', 'dikhta', 'dikhti', 'thin', 'squat-proof', 'पारदर्शी', 'आर-पार', 'दिखता', 'पतला', 'पारदर्शक'],
+  pricing: ['price', 'expensive', 'mehenga', 'mehengi', 'cost', 'paisa', 'value', 'महंगा', 'कीमत', 'पैसा'],
+  pockets: ['pocket', 'pockets', 'rakhein', 'rakho', 'पॉकेट', 'जेब', 'पॉकेट्स'],
+  moisture: ['sweat', 'paseena', 'moisture', 'wet', 'geela', 'breathability', 'पसीना'],
+  neckline: ['neck', 'neckline', 'collar', 'gala', 'गला', 'कॉलर'],
+  print: ['print', 'design', 'pattern', 'dhul', 'uttar', 'embroidery', 'प्रिंट', 'डिजाइन', 'कढ़ाई'],
+  waist: ['waist', 'kamar', 'belt', 'button', 'waistband', 'कमर'],
+  length: ['length', 'lambi', 'chhoti', 'short', 'long', 'lambai', 'लंबाई'],
   stretch: ['stretch', 'shape', 'baggy', 'knee', 'retention'],
   dupatta: ['dupatta', 'dupatte', 'chunni', 'odhni'],
   availability: ['available', 'milta', 'milti', 'stock', 'out of stock'],
@@ -111,91 +116,153 @@ const ISSUE_KEYWORDS = {
 const TRANSLATION_HINTS = {
   'toot': 'breaks', 'tooti': 'breaks', 'fatt': 'tears', 'fatti': 'tears',
   'jaldi': 'quickly', 'bohot': 'very', 'bahut': 'very',
-  'nahi': 'not', 'hai': 'is/are', 'kharab': 'bad/damaged', 'phata': 'torn',
+  'nahi': 'not', 'hai': 'is', 'kharab': 'bad/damaged', 'phata': 'torn',
   'khul': 'opens/comes apart', 'loose': 'loose', 'dhila': 'loose',
   'mahine': 'months', 'din': 'days', 'baar': 'times', 'wash': 'wash',
   'pehen': 'wear', 'kapda': 'cloth', 'mein': 'in', 'ka': 'of', 'ki': 'of', 'k': 'of',
   'dupatte': 'dupattas', 'dupatta': 'dupatta', 'jaate': 'go/happen', 'jaata': 'goes/happens',
+  'chhoti': 'small', 'chhota': 'small', 'hoti': '', 'vo': 'it', 'wo': 'it',
+  'mai': 'in', 'jo': 'which', 'jaati': '', 'pocket': 'pocket', 'pockets': 'pockets',
+  'back': 'back', 'kurti': 'kurti', 'jeans': 'jeans', 'lace': 'lace'
 };
 
+// Mock translation map for Hindi Devanagari characters
+const DEVANAGARI_TRANSLATION_MAP = {
+  'जींस': 'jeans',
+  'जीन': 'jeans',
+  'डेनिम': 'denim',
+  'पॉकेट': 'pocket',
+  'पॉकेट्स': 'pockets',
+  'जेब': 'pocket',
+  'बहुत': 'very',
+  'छोटी': 'small',
+  'छोटा': 'small',
+  'होती': '',
+  'है': 'is',
+  'और': 'and',
+  'कुर्ती': 'kurti',
+  'कुर्तियां': 'kurtis',
+  'बैक': 'back',
+  'में': 'in',
+  'जो': 'which',
+  'लेस': 'lace',
+  'वह': 'it',
+  'वो': 'it',
+  'जल्दी': 'quickly',
+  'टूट': 'breaks',
+  'जाती': '',
+  'की': 'of',
+  'का': 'of',
+  'के': 'of'
+};
+
+function translateDevanagari(text) {
+  // Simple word-by-word token split preserving spaces/punctuation
+  const words = text.split(/([\s,।?!]+)/);
+  return words
+    .map(w => DEVANAGARI_TRANSLATION_MAP[w] !== undefined ? DEVANAGARI_TRANSLATION_MAP[w] : w)
+    .filter(w => w !== '')
+    .join('');
+}
+
 function mockClassify(text) {
-  const lower = text.toLowerCase();
-  const words = lower.split(/\s+/);
-  let category = 'kurtis', issueType = 'other', severity = 'medium';
+  // Split on Hinglish/English/Devanagari conjunctions to identify compound complaints
+  const parts = text.split(/\s+(?:aur|and|plus|&|और|तथा)\s+/iu);
+  
+  const problems = parts.map(part => {
+    const lower = part.toLowerCase();
+    const words = lower.split(/\s+/);
+    let category = 'kurtis', issueType = 'other', severity = 'medium';
 
-  // --- Category detection ---
-  if (lower.includes('jean') || lower.includes('denim')) { category = 'jeans'; }
-  else if (lower.includes('kurti') || lower.includes('kurta')) { category = 'kurtis'; }
-  else if (lower.includes('salwar') || lower.includes('kameez') || lower.includes('suit') || lower.includes('dupatta')) { category = 'salwar_kameez'; }
-  else if (lower.includes('shirt') || lower.includes('top') || lower.includes('blouse')) { category = 'western_tops'; }
-  else if (lower.includes('trouser') || lower.includes('pant') || lower.includes('skirt') || lower.includes('legging') || lower.includes('palazzo')) { category = 'bottomwear'; }
-  else if (lower.includes('dress') || lower.includes('gown') || lower.includes('maxi')) { category = 'dresses'; }
-  else if (lower.includes('active') || lower.includes('gym') || lower.includes('sport') || lower.includes('yoga') || lower.includes('bra')) { 
-    if (lower.includes('bra') || lower.includes('underwear')) category = 'lingerie';
-    else category = 'activewear';
-  }
-  else if (lower.includes('fusion') || lower.includes('indo') || lower.includes('traditional')) { category = 'ethnic_fusion'; }
-  else if (lower.includes('maternity') || lower.includes('pregnant') || lower.includes('pregnancy') || lower.includes('nursing')) { category = 'maternity'; }
-  else if (lower.includes('sleep') || lower.includes('night') || lower.includes('lounge') || lower.includes('pyjama')) { category = 'sleepwear'; }
-  else if (lower.includes('winter') || lower.includes('sweater') || lower.includes('jacket') || lower.includes('knit') || lower.includes('wool')) { category = 'winterwear'; }
-
-  // --- Issue type detection (overrides default) ---
-  let bestMatch = null;
-  let bestScore = 0;
-  for (const [issue, keywords] of Object.entries(ISSUE_KEYWORDS)) {
-    let score = 0;
-    for (const kw of keywords) {
-      if (lower.includes(kw)) score++;
+    // --- Category detection ---
+    if (lower.includes('jean') || lower.includes('denim') || lower.includes('जींस') || lower.includes('जीन') || lower.includes('डेनिम')) { category = 'jeans'; }
+    else if (lower.includes('kurti') || lower.includes('kurta') || lower.includes('कुर्ती') || lower.includes('कुर्ता')) { category = 'kurtis'; }
+    else if (lower.includes('salwar') || lower.includes('kameez') || lower.includes('suit') || lower.includes('dupatta') || lower.includes('सलवार') || lower.includes('कमीज') || lower.includes('सूट') || lower.includes('दुपट्टा')) { category = 'salwar_kameez'; }
+    else if (lower.includes('shirt') || lower.includes('top') || lower.includes('blouse') || lower.includes('शर्ट') || lower.includes('टॉप') || lower.includes('ब्लाउज')) { category = 'western_tops'; }
+    else if (lower.includes('trouser') || lower.includes('pant') || lower.includes('skirt') || lower.includes('legging') || lower.includes('palazzo') || lower.includes('ट्राउजर') || lower.includes('पेंट') || lower.includes('पैंट') || lower.includes('स्कर्ट') || lower.includes('प्लाजो')) { category = 'bottomwear'; }
+    else if (lower.includes('dress') || lower.includes('gown') || lower.includes('maxi') || lower.includes('ड्रेस') || lower.includes('गाउन')) { category = 'dresses'; }
+    else if (lower.includes('active') || lower.includes('gym') || lower.includes('sport') || lower.includes('yoga') || lower.includes('bra') || lower.includes('जिम') || lower.includes('योग') || lower.includes('ब्रा')) { 
+      if (lower.includes('bra') || lower.includes('underwear') || lower.includes('ब्रा')) category = 'lingerie';
+      else category = 'activewear';
     }
-    if (score > bestScore) {
-      bestScore = score;
-      bestMatch = issue;
+    else if (lower.includes('fusion') || lower.includes('indo') || lower.includes('traditional') || lower.includes('फ्यूजन') || lower.includes('इंडो')) { category = 'ethnic_fusion'; }
+    else if (lower.includes('maternity') || lower.includes('pregnant') || lower.includes('pregnancy') || lower.includes('nursing') || lower.includes('मैटरनिटी')) { category = 'maternity'; }
+    else if (lower.includes('sleep') || lower.includes('night') || lower.includes('lounge') || lower.includes('pyjama') || lower.includes('पजामा')) { category = 'sleepwear'; }
+    else if (lower.includes('winter') || lower.includes('sweater') || lower.includes('jacket') || lower.includes('knit') || lower.includes('wool') || lower.includes('स्वेटर') || lower.includes('जैकेट') || lower.includes('ऊन')) { category = 'winterwear'; }
+
+    // --- Issue type detection (overrides default) ---
+    let bestMatch = null;
+    let bestScore = 0;
+    for (const [issue, keywords] of Object.entries(ISSUE_KEYWORDS)) {
+      let score = 0;
+      for (const kw of keywords) {
+        if (lower.includes(kw)) score++;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = issue;
+      }
     }
-  }
-  if (bestMatch && bestScore > 0) issueType = bestMatch;
+    if (bestMatch && bestScore > 0) issueType = bestMatch;
 
-  // --- Make sure issueType exists in the category ---
-  const categoryData = CATEGORIES[category];
-  if (categoryData && !categoryData.issues[issueType]) {
-    const validIssues = Object.keys(categoryData.issues);
-    issueType = validIssues.includes('durability') ? 'durability' : (validIssues.includes('fit') ? 'fit' : validIssues[0] || 'other');
-  }
+    // --- Make sure issueType exists in the category ---
+    const categoryData = CATEGORIES[category];
+    if (categoryData && !categoryData.issues[issueType]) {
+      // Normalize utility <-> pockets mismatch
+      if (issueType === 'utility' && categoryData.issues.pockets) {
+        issueType = 'pockets';
+      } else if (issueType === 'pockets' && categoryData.issues.utility) {
+        issueType = 'utility';
+      } else {
+        const validIssues = Object.keys(categoryData.issues);
+        issueType = validIssues.includes('durability') ? 'durability' : (validIssues.includes('fit') ? 'fit' : validIssues[0] || 'other');
+      }
+    }
 
-  // --- Severity detection ---
-  if (lower.includes('bohot') || lower.includes('bahut') || lower.includes('very') || lower.includes('extremely') || lower.includes('worst')) severity = 'high';
-  if (lower.includes('thoda') || lower.includes('slightly') || lower.includes('minor') || lower.includes('sometimes')) severity = 'low';
+    // --- Severity detection ---
+    if (lower.includes('bohot') || lower.includes('bahut') || lower.includes('very') || lower.includes('extremely') || lower.includes('worst') || lower.includes('बहुत') || lower.includes('बेहद')) severity = 'high';
+    if (lower.includes('thoda') || lower.includes('slightly') || lower.includes('minor') || lower.includes('sometimes') || lower.includes('थोड़ा')) severity = 'low';
 
-  // --- Language detection ---
-  const detectedLanguage = detectLanguage(text);
+    // --- Language detection ---
+    const detectedLanguage = detectLanguage(part);
 
-  // --- Generate contextual summary ---
-  const issueLabel = categoryData?.issues[issueType] || 'Quality anomalies';
-  const catLabel = categoryData?.label || category;
-  let suggestedTitle = `Signal: ${issueLabel} in ${catLabel}`;
+    // --- Generate contextual summary ---
+    const issueLabel = categoryData?.issues[issueType] || 'Quality anomalies';
+    const catLabel = categoryData?.label || category;
+    let suggestedTitle = `Signal: ${issueLabel} in ${catLabel}`;
 
-  if (lower.includes('toot') || lower.includes('break') || lower.includes('fatt')) suggestedTitle = `Structural Failure: Damage in ${catLabel}`;
-  if (lower.includes('fade') || lower.includes('rang')) suggestedTitle = `Material Degradation: Color fading in ${catLabel}`;
-  if (lower.includes('shrink') || lower.includes('sikud')) suggestedTitle = `Dimensional Instability: Shrinkage in ${catLabel}`;
-  if (lower.includes('pocket')) suggestedTitle = `Utility Deficit: Missing functional pockets in ${catLabel}`;
-  if (lower.includes('elastic') || lower.includes('dhila')) suggestedTitle = `Material Failure: Elastic deterioration in ${catLabel}`;
+    if (lower.includes('toot') || lower.includes('break') || lower.includes('fatt') || lower.includes('टूट') || lower.includes('फट')) suggestedTitle = `Structural Failure: Damage in ${catLabel}`;
+    if (lower.includes('fade') || lower.includes('rang') || lower.includes('फेड') || lower.includes('रंग')) suggestedTitle = `Material Degradation: Color fading in ${catLabel}`;
+    if (lower.includes('shrink') || lower.includes('sikud') || lower.includes('सिकुड़')) suggestedTitle = `Dimensional Instability: Shrinkage in ${catLabel}`;
+    if (lower.includes('pocket') || lower.includes('पॉकेट') || lower.includes('जेब')) suggestedTitle = `Utility Deficit: Missing functional pockets in ${catLabel}`;
+    if (lower.includes('elastic') || lower.includes('dhila') || lower.includes('ढीला') || lower.includes('इलास्टिक')) suggestedTitle = `Material Failure: Elastic deterioration in ${catLabel}`;
 
-  // --- Generate mock translation for Hinglish ---
-  let translatedText = text;
-  if (detectedLanguage === 'hinglish') {
-    translatedText = words.map(w => TRANSLATION_HINTS[w] || w).join(' ');
-    translatedText = translatedText.charAt(0).toUpperCase() + translatedText.slice(1);
-  }
+    // --- Generate mock translation for Hinglish/Hindi ---
+    let translatedText = part;
+    if (detectedLanguage === 'hindi') {
+      translatedText = translateDevanagari(part);
+      translatedText = translatedText.charAt(0).toUpperCase() + translatedText.slice(1);
+    } else if (detectedLanguage === 'hinglish') {
+      translatedText = words
+        .map(w => TRANSLATION_HINTS[w] !== undefined ? TRANSLATION_HINTS[w] : w)
+        .filter(w => w !== '')
+        .join(' ');
+      translatedText = translatedText.charAt(0).toUpperCase() + translatedText.slice(1);
+    }
 
-  return {
-    detectedLanguage,
-    translatedText,
-    category,
-    issueType,
-    severity,
-    sentiment: 'frustrated',
-    confidence: 0.85,
-    suggestedTitle
-  };
+    return {
+      detectedLanguage,
+      translatedText,
+      category,
+      issueType,
+      severity,
+      sentiment: 'frustrated',
+      confidence: 0.85,
+      suggestedTitle
+    };
+  });
+
+  return { problems };
 }
 
 export function scrubPII(text) {
