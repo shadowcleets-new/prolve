@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { X, ArrowRight, Sparkles, ChevronLeft, ChevronRight, ZoomOut } from 'lucide-react';
@@ -438,6 +438,19 @@ const blueprints = {
 export default function InteractiveBlueprint() {
   const [activeTab, setActiveTab] = useState('dresses');
   const [selectedSpotId, setSelectedSpotId] = useState(null);
+  const [tabCoords, setTabCoords] = useState({ left: 0, width: 0 });
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const activeEl = containerRef.current.querySelector('[data-active="true"]');
+    if (activeEl) {
+      setTabCoords({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+      });
+    }
+  }, [activeTab]);
 
   const activeBlueprint = blueprints[activeTab];
   const hotspots = activeBlueprint.hotspots;
@@ -500,20 +513,37 @@ export default function InteractiveBlueprint() {
     <div className="relative w-full max-w-sm md:max-w-none rounded-2xl overflow-hidden border border-border/60 shadow-lg bg-card hover:shadow-xl transition-shadow duration-500 flex flex-col">
 
       {/* ── Category Tabs ───────────────────────────────────────── */}
-      <div className="bg-accent/40 border-b border-border/40 p-3 flex gap-2 overflow-x-auto scrollbar-none shrink-0">
-        {Object.entries(blueprints).map(([key, data]) => (
-          <button
-            key={key}
-            onClick={() => handleTabChange(key)}
-            className={`px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              activeTab === key
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'bg-background border border-border/50 text-muted-foreground hover:text-foreground hover:bg-accent'
-            }`}
-          >
-            {data.label}
-          </button>
-        ))}
+      <div 
+        ref={containerRef}
+        className="bg-accent/40 border-b border-border/40 p-3 flex gap-2 overflow-x-auto scrollbar-none shrink-0 relative"
+      >
+        {/* Sliding active backdrop */}
+        {tabCoords.width > 0 && (
+          <div 
+            className="absolute top-3 bottom-3 bg-primary rounded-lg transition-all duration-300 ease-out-cubic pointer-events-none shadow-sm z-0"
+            style={{
+              left: `${tabCoords.left}px`,
+              width: `${tabCoords.width}px`
+            }}
+          />
+        )}
+        {Object.entries(blueprints).map(([key, data]) => {
+          const isActive = activeTab === key;
+          return (
+            <button
+              key={key}
+              data-active={isActive}
+              onClick={() => handleTabChange(key)}
+              className={`relative z-10 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-300 ${
+                isActive
+                  ? 'text-primary-foreground'
+                  : 'bg-transparent border border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'
+              }`}
+            >
+              {data.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* ── Image Viewport ──────────────────────────────────────── */}
@@ -544,6 +574,10 @@ export default function InteractiveBlueprint() {
                 {/* Ping ring — suppressed when this dot is active (already zoomed in) */}
                 {!isActive && (
                   <span className="absolute w-6 h-6 rounded-full bg-primary/30 animate-ping" />
+                )}
+                {/* Outer rotating glow ring for active hotspot */}
+                {isActive && (
+                  <span className="absolute inset-1.5 rounded-full border border-dashed border-primary/60 animate-spin [animation-duration:8s] scale-150 z-0" />
                 )}
                 {/* Core dot */}
                 <span
@@ -591,7 +625,7 @@ export default function InteractiveBlueprint() {
 
         {/* ── Detail Card Overlay ────────────────────────────────────── */}
         {selectedSpot ? (
-          <div className="absolute bottom-2.5 sm:bottom-3 left-2.5 sm:left-3 right-2.5 sm:right-3 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-border/60 shadow-lg pointer-events-auto">
+          <div className="absolute bottom-2.5 sm:bottom-3 left-2.5 sm:left-3 right-2.5 sm:right-3 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-border/60 shadow-lg pointer-events-auto animate-in fade-in slide-in-from-bottom-5 duration-500 ease-out-cubic">
             <div key={selectedSpot.id} className="flex flex-col gap-2 sm:gap-3 animate-in fade-in duration-300">
               {/* Header row */}
               <div className="flex justify-between items-start">
