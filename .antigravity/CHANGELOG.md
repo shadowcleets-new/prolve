@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/overlay-hotspot-details → staging] - Viewport Detail Overlay (ce2a762)
+- Repositioned the hotspot details card and default idle state inside the aspect-[9/16] viewport as absolute overlays.
+- Added dot indicators inside the card for tab navigation.
+- Removed the separate bottom details panel container to eliminate layout shifts on click and make problems instantly visible on mobile without scrolling.
+
 ## [main] - Production Release (b4dbcd3) — 2026-05-28
 Promoted `staging` → `main`. Vercel production deployment triggered.
 - **Interactive Blueprint Explorer** — 7 outfit categories, 28 pulsing hotspots, camera zoom-in on click, deep-linked submit/feed CTAs
