@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/realign-hotspots → staging] - Fine-Tune Hotspot Coordinates (bd59e06)
+- Fine-tuned coordinate positions for all 9 apparel items (Dresses, Tops, Shirts, Jeans, Pants, Kurtis, Salwar Kameez, Ethnic Fusion, Activewear) in `InteractiveBlueprint.jsx` to sit precisely on the physical features of the garments in the 9:16 photos.
+- Verified compilation and output against local Next.js production build.
+
 ## [ag/optimize-mobile-blueprint → staging] - Hotspot Coordinate Realignment & Wording Matching (59d51e8)
 - Repositioned coordinates for all misplaced hotspots across all 9 categories (Dresses, Tops, Shirts, Jeans, Pants, Kurtis, Salwar Kameez, Ethnic Fusion, Activewear) to align perfectly with the physical features visible in the 9:16 real garment photos.
 - Updated Tops tab hotspot descriptions and titles to fit a trench coat (restricted shoulder movement, waist belt slip, shallow coat pockets, dragging coat length) rather than cropped tees.

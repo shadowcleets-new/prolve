@@ -1,5 +1,14 @@
 [
   {
+    "commit": "bd59e068f5a6d0bd8d38bcf0a60a71d58761bbfe",
+    "timestamp": "2026-05-28T19:40:00+05:30",
+    "description": "feat(ux): fine-tune hotspot coordinates to sit precisely on the physical garments",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "59d51e851ecb5bef4919ace801e01ab35862a3b2",
     "timestamp": "2026-05-28T16:30:00+05:30",
     "description": "feat(ux): realign hotspot coordinates and rewrite complaints to match physical garments",
