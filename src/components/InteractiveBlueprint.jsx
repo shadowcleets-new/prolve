@@ -475,9 +475,9 @@ export default function InteractiveBlueprint() {
         const px = parseFloat(selectedSpot.x) / 100;
         const py = parseFloat(selectedSpot.y) / 100;
         
-        // Calculate translation relative to image dimensions (0.5 centers horizontally, 0.42 vertically)
+        // Calculate translation relative to image dimensions (0.5 centers horizontally, 0.32 vertically)
         let tx = (0.5 - S * px) * 100;
-        let ty = (0.42 - S * py) * 100;
+        let ty = (0.32 - S * py) * 100;
         
         // Clamp translations so we never show background at image edges
         const maxScroll = (1 - S) * 100; // -90%
@@ -487,13 +487,13 @@ export default function InteractiveBlueprint() {
         return {
           transform: `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${S})`,
           transformOrigin: '0 0',
-          transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)', // Smooth ease-out deceleration
+          transition: 'transform 0.75s cubic-bezier(0.65, 0, 0.35, 1)', // Smooth ease-in-out deceleration
         };
       })()
     : {
         transform: 'translate(0%, 0%) scale(1)',
         transformOrigin: '0 0',
-        transition: 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)',
+        transition: 'transform 0.6s cubic-bezier(0.65, 0, 0.35, 1)',
       };
 
   return (
@@ -591,99 +591,101 @@ export default function InteractiveBlueprint() {
 
         {/* ── Detail Card Overlay ────────────────────────────────────── */}
         {selectedSpot ? (
-          <div className="absolute bottom-3 left-3 right-3 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-border/60 shadow-lg flex flex-col gap-2.5 sm:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300 pointer-events-auto">
-            {/* Header row */}
-            <div className="flex justify-between items-start">
-              <div className="flex-1 min-w-0 pr-2">
-                <span className="text-[9px] uppercase tracking-wider font-semibold text-primary block">
-                  Frustration Highlighted · {selectedIndex + 1} of {hotspots.length}
-                </span>
-                <span className="text-sm text-foreground font-serif font-bold block mt-0.5 leading-snug">
-                  {selectedSpot.title}
-                </span>
-              </div>
-              {/* Close / zoom-out */}
-              <button
-                onClick={zoomOut}
-                className="text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-accent transition-colors shrink-0 -mt-1 -mr-1"
-                aria-label="Zoom out to full view"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Description */}
-            <p className="text-[11px] text-muted-foreground leading-normal font-sans -mt-1 line-clamp-3 sm:line-clamp-none">
-              {selectedSpot.desc}
-            </p>
-
-            {/* Empowerment prompt */}
-            <div className="bg-accent/40 border-l-2 border-primary/40 px-2 py-1.5 rounded-r">
-              <span className="text-[9px] font-bold text-foreground block font-sans">
-                💡 How can we make this problem go away?
-              </span>
-              <span className="text-[10px] text-muted-foreground leading-snug block mt-0.5">
-                {selectedSpot.promptText}
-              </span>
-            </div>
-
-            {/* Arrow nav row (Navigation) */}
-            <div className="flex items-center justify-center gap-4 py-0.5">
-              <button
-                onClick={() => navigate(-1)}
-                className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
-                aria-label="Previous issue"
-              >
-                <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
-              </button>
-              
-              {/* Dot indicators in card */}
-              <div className="flex items-center gap-1.5 mx-1">
-                {hotspots.map((spot, i) => (
-                  <button
-                    key={spot.id}
-                    onClick={() => setSelectedSpotId(spot.id)}
-                    aria-label={`Go to issue ${i + 1}`}
-                    className={`rounded-full transition-all duration-300 ${
-                      spot.id === selectedSpotId
-                        ? 'w-3.5 h-1.5 bg-primary'
-                        : 'w-1.5 h-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60'
-                    }`}
-                  />
-                ))}
+          <div className="absolute bottom-2.5 sm:bottom-3 left-2.5 sm:left-3 right-2.5 sm:right-3 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-border/60 shadow-lg pointer-events-auto">
+            <div key={selectedSpot.id} className="flex flex-col gap-2 sm:gap-3 animate-in fade-in duration-300">
+              {/* Header row */}
+              <div className="flex justify-between items-start">
+                <div className="flex-1 min-w-0 pr-2">
+                  <span className="text-[9px] uppercase tracking-wider font-semibold text-primary block">
+                    Frustration Highlighted · {selectedIndex + 1} of {hotspots.length}
+                  </span>
+                  <span className="text-sm text-foreground font-serif font-bold block mt-0.5 leading-snug">
+                    {selectedSpot.title}
+                  </span>
+                </div>
+                {/* Close / zoom-out */}
+                <button
+                  onClick={zoomOut}
+                  className="text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-accent transition-colors shrink-0 -mt-1 -mr-1"
+                  aria-label="Zoom out to full view"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
 
-              <button
-                onClick={() => navigate(1)}
-                className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
-                aria-label="Next issue"
-              >
-                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
-              </button>
-            </div>
+              {/* Description */}
+              <p className="text-[11px] text-muted-foreground leading-normal font-sans -mt-1 line-clamp-3 sm:line-clamp-none">
+                {selectedSpot.desc}
+              </p>
 
-            {/* CTAs row */}
-            <div className="flex gap-2 w-full">
-              <Button
-                asChild
-                size="sm"
-                className="rounded-lg text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 whitespace-nowrap"
-              >
-                <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`} className="flex items-center justify-center gap-1.5">
-                  Report This
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="rounded-lg text-xs h-9 border-border hover:bg-accent text-foreground flex-1 whitespace-nowrap"
-              >
-                <Link href={`/feed?category=${selectedSpot.category}`} className="flex items-center justify-center">
-                  See Feed
-                </Link>
-              </Button>
+              {/* Empowerment prompt */}
+              <div className="bg-accent/40 border-l-2 border-primary/40 px-2 py-1.5 rounded-r">
+                <span className="text-[9px] font-bold text-foreground block font-sans">
+                  💡 How can we make this problem go away?
+                </span>
+                <span className="text-[10px] text-muted-foreground leading-snug block mt-0.5">
+                  {selectedSpot.promptText}
+                </span>
+              </div>
+
+              {/* Arrow nav row (Navigation) */}
+              <div className="flex items-center justify-center gap-4 py-0.5">
+                <button
+                  onClick={() => navigate(-1)}
+                  className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
+                  aria-label="Previous issue"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+                
+                {/* Dot indicators in card */}
+                <div className="flex items-center gap-1.5 mx-1">
+                  {hotspots.map((spot, i) => (
+                    <button
+                      key={spot.id}
+                      onClick={() => setSelectedSpotId(spot.id)}
+                      aria-label={`Go to issue ${i + 1}`}
+                      className={`rounded-full transition-all duration-300 ${
+                        spot.id === selectedSpotId
+                          ? 'w-3.5 h-1.5 bg-primary'
+                          : 'w-1.5 h-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => navigate(1)}
+                  className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
+                  aria-label="Next issue"
+                >
+                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </div>
+
+              {/* CTAs row */}
+              <div className="flex gap-2 w-full justify-center">
+                <Button
+                  asChild
+                  size="sm"
+                  className="rounded-lg text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
+                >
+                  <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`} className="flex items-center justify-center gap-1.5">
+                    Report This
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="rounded-lg text-xs h-9 border-border hover:bg-accent text-foreground flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
+                >
+                  <Link href={`/feed?category=${selectedSpot.category}`} className="flex items-center justify-center">
+                    See Feed
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         ) : null}
