@@ -1,10 +1,18 @@
+import { supabase } from './supabaseClient';
 
-
-// Read script URL from environment
+// Read script URL and API key from environment
 const scriptUrl = process.env.GOOGLE_SHEETS_SCRIPT_URL;
+const sheetsApiKey = process.env.GOOGLE_SHEETS_API_KEY;
 const isMock = !scriptUrl || scriptUrl.includes('placeholder') || scriptUrl === '';
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const csvUrl = 'https://docs.google.com/spreadsheets/d/1GC_Z-TFGdTdyVIWJkUtziaYF3o1mc_ANNRznHpPF5GY/export?format=csv';
+// In-memory cache for server-side sheets data
+let sheetsCache = null;
+let sheetsCacheTime = 0;
+const CACHE_TTL = 30000; // 30 seconds
+
+const defaultCsvUrl = 'https://docs.google.com/spreadsheets/d/1GC_Z-TFGdTdyVIWJkUtziaYF3o1mc_ANNRznHpPF5GY/export?format=csv';
+const csvUrl = process.env.GOOGLE_SHEETS_CSV_URL || defaultCsvUrl;
 
 // ---- CSV Parser Helper ----
 function parseCSV(text) {
@@ -86,92 +94,105 @@ export const db = {
     }
 
     try {
-      const res = await fetch(csvUrl, { next: { revalidate: 0 } });
-      if (!res.ok) throw new Error('Failed to fetch spreadsheet CSV');
-      const text = await res.ok ? await res.text() : '';
-      const lines = parseCSV(text);
-      if (lines.length <= 1) return { data: [], error: null };
+      const now = Date.now();
+      let results;
 
-      const headers = lines[0].map(h => h.trim().toLowerCase());
-      
-      const getColIdx = (names) => {
-        for (let name of names) {
-          const idx = headers.indexOf(name.toLowerCase());
-          if (idx !== -1) return idx;
-        }
-        return -1;
-      };
-
-      const idIdx = getColIdx(['id']);
-      const dateIdx = getColIdx(['date']);
-      const timeIdx = getColIdx(['time']);
-      const feedbackIdx = getColIdx(['feedback', 'message']);
-      const categoryIdx = getColIdx(['category']);
-      const titleIdx = getColIdx(['suggested title', 'title', 'suggested_title']);
-      const typeIdx = getColIdx(['issue type', 'type', 'issue_type']);
-      const votesIdx = getColIdx(['votes', 'vote_count']);
-      const statusIdx = getColIdx(['status']);
-      const langIdx = getColIdx(['language', 'lang']);
-      const cityIdx = getColIdx(['city']);
-      const stateIdx = getColIdx(['state']);
-      const sourceIdx = getColIdx(['major outfit source', 'source', 'major_outfit_source']);
-      const transIdx = getColIdx(['translated text', 'translated_text']);
-      const sevIdx = getColIdx(['severity']);
-      const sentIdx = getColIdx(['sentiment']);
-      const confIdx = getColIdx(['confidence']);
-      const editIdx = getColIdx(['user edited', 'user_edited']);
-
-      let results = lines.slice(1)
-        .filter(row => {
-          const val = feedbackIdx !== -1 ? row[feedbackIdx] : '';
-          return val && val.trim() !== '' && val.trim().toLowerCase() !== 'feedback';
-        })
-        .map((row, idx) => {
-          const originalText = feedbackIdx !== -1 ? row[feedbackIdx] : '';
-          const category = categoryIdx !== -1 ? row[categoryIdx] : 'general';
-          const date = dateIdx !== -1 ? row[dateIdx] : '';
-          const time = timeIdx !== -1 ? row[timeIdx] : '';
-          const transVal = transIdx !== -1 ? row[transIdx] : '';
+      if (sheetsCache && (now - sheetsCacheTime < CACHE_TTL)) {
+        results = [...sheetsCache];
+      } else {
+        const res = await fetch(csvUrl, { next: { revalidate: 30 }, cache: 'force-cache' });
+        if (!res.ok) throw new Error('Failed to fetch spreadsheet CSV');
+        const text = await res.text();
+        const lines = parseCSV(text);
+        if (lines.length <= 1) {
+          results = [];
+        } else {
+          const headers = lines[0].map(h => h.trim().toLowerCase());
           
-          let createdAt = new Date().toISOString();
-          if (date || time) {
-            const d = date && date !== '00:00:00' ? date : new Date().toISOString().split('T')[0];
-            const t = time && time !== '00:00:00' ? time : '00:00:00';
-            let parsed = new Date(`${d}T${t}Z`);
-            if (isNaN(parsed.getTime())) {
-              parsed = new Date(`${d} ${t}`);
+          const getColIdx = (names) => {
+            for (let name of names) {
+              const idx = headers.indexOf(name.toLowerCase());
+              if (idx !== -1) return idx;
             }
-            if (!isNaN(parsed.getTime())) {
-              createdAt = parsed.toISOString();
-            }
-          }
-          
-          return {
-            id: idIdx !== -1 && row[idIdx] ? row[idIdx] : `row-${idx + 1}`,
-            original_text: originalText,
-            translated_text: transVal || originalText,
-            detected_language: (langIdx !== -1 ? row[langIdx] : '') || 'en',
-            category: category || 'general',
-            issue_type: (typeIdx !== -1 ? row[typeIdx] : '') || 'general',
-            suggested_title: (titleIdx !== -1 ? row[titleIdx] : '') || 'Feedback Entry',
-            severity: (sevIdx !== -1 ? row[sevIdx] : '') || 'medium',
-            sentiment: (sentIdx !== -1 ? row[sentIdx] : '') || 'neutral',
-            confidence: confIdx !== -1 && row[confIdx] ? Number(row[confIdx]) : 0.8,
-            vote_count: votesIdx !== -1 && row[votesIdx] ? Number(row[votesIdx]) : 0,
-            status: (statusIdx !== -1 ? row[statusIdx] : '') || 'open',
-            user_edited: editIdx !== -1 ? row[editIdx] === 'TRUE' : false,
-            city: (cityIdx !== -1 ? row[cityIdx] : '') || '',
-            state: (stateIdx !== -1 ? row[stateIdx] : '') || '',
-            major_outfit_source: (sourceIdx !== -1 ? row[sourceIdx] : '') || '',
-            created_at: createdAt
+            return -1;
           };
-        });
 
-      if (category && category !== 'all') results = results.filter(p => p.category === category);
-      if (sort === 'votes') results.sort((a, b) => b.vote_count - a.vote_count);
-      else if (sort === 'newest') results.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      
-      return { data: results.slice(0, limit), error: null };
+          const idIdx = getColIdx(['id']);
+          const dateIdx = getColIdx(['date']);
+          const timeIdx = getColIdx(['time']);
+          const feedbackIdx = getColIdx(['feedback', 'message']);
+          const categoryIdx = getColIdx(['category']);
+          const titleIdx = getColIdx(['suggested title', 'title', 'suggested_title']);
+          const typeIdx = getColIdx(['issue type', 'type', 'issue_type']);
+          const votesIdx = getColIdx(['votes', 'vote_count']);
+          const statusIdx = getColIdx(['status']);
+          const langIdx = getColIdx(['language', 'lang']);
+          const cityIdx = getColIdx(['city']);
+          const stateIdx = getColIdx(['state']);
+          const sourceIdx = getColIdx(['major outfit source', 'source', 'major_outfit_source']);
+          const transIdx = getColIdx(['translated text', 'translated_text']);
+          const sevIdx = getColIdx(['severity']);
+          const sentIdx = getColIdx(['sentiment']);
+          const confIdx = getColIdx(['confidence']);
+          const editIdx = getColIdx(['user edited', 'user_edited']);
+
+          results = lines.slice(1)
+            .filter(row => {
+              const val = feedbackIdx !== -1 ? row[feedbackIdx] : '';
+              return val && val.trim() !== '' && val.trim().toLowerCase() !== 'feedback';
+            })
+            .map((row, idx) => {
+              const originalText = feedbackIdx !== -1 ? row[feedbackIdx] : '';
+              const category = categoryIdx !== -1 ? row[categoryIdx] : 'general';
+              const date = dateIdx !== -1 ? row[dateIdx] : '';
+              const time = timeIdx !== -1 ? row[timeIdx] : '';
+              const transVal = transIdx !== -1 ? row[transIdx] : '';
+              
+              let createdAt = new Date().toISOString();
+              if (date || time) {
+                const d = date && date !== '00:00:00' ? date : new Date().toISOString().split('T')[0];
+                const t = time && time !== '00:00:00' ? time : '00:00:00';
+                let parsed = new Date(`${d}T${t}Z`);
+                if (isNaN(parsed.getTime())) {
+                  parsed = new Date(`${d} ${t}`);
+                }
+                if (!isNaN(parsed.getTime())) {
+                  createdAt = parsed.toISOString();
+                }
+              }
+              
+              return {
+                id: idIdx !== -1 && row[idIdx] ? row[idIdx] : `row-${idx + 1}`,
+                original_text: originalText,
+                translated_text: transVal || originalText,
+                detected_language: (langIdx !== -1 ? row[langIdx] : '') || 'en',
+                category: category || 'general',
+                issue_type: (typeIdx !== -1 ? row[typeIdx] : '') || 'general',
+                suggested_title: (titleIdx !== -1 ? row[titleIdx] : '') || 'Feedback Entry',
+                severity: (sevIdx !== -1 ? row[sevIdx] : '') || 'medium',
+                sentiment: (sentIdx !== -1 ? row[sentIdx] : '') || 'neutral',
+                confidence: confIdx !== -1 && row[confIdx] ? Number(row[confIdx]) : 0.8,
+                vote_count: votesIdx !== -1 && row[votesIdx] ? Number(row[votesIdx]) : 0,
+                status: (statusIdx !== -1 ? row[statusIdx] : '') || 'open',
+                user_edited: editIdx !== -1 ? row[editIdx] === 'TRUE' : false,
+                city: (cityIdx !== -1 ? row[cityIdx] : '') || '',
+                state: (stateIdx !== -1 ? row[stateIdx] : '') || '',
+                major_outfit_source: (sourceIdx !== -1 ? row[sourceIdx] : '') || '',
+                created_at: createdAt
+              };
+            });
+
+          sheetsCache = results;
+          sheetsCacheTime = now;
+        }
+      }
+
+      let filteredResults = [...results];
+      if (category && category !== 'all') filteredResults = filteredResults.filter(p => p.category === category);
+      if (sort === 'votes') filteredResults.sort((a, b) => b.vote_count - a.vote_count);
+      else if (sort === 'newest') filteredResults.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      return { data: filteredResults.slice(0, limit), error: null };
     } catch (err) {
       console.error('Error fetching problems from sheets:', err);
       return { data: null, error: err };
@@ -209,9 +230,18 @@ export const db = {
         user_edited: problem.user_edited
       };
 
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
+
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to append row to Sheets');
@@ -219,6 +249,34 @@ export const db = {
       const responseData = JSON.parse(responseText);
       if (responseData.status === 'error') throw new Error(responseData.message);
 
+      if (supabase) {
+        try {
+          const { error: pgError } = await supabase.from('problems').insert([{
+            id,
+            original_text: problem.original_text,
+            translated_text: problem.translated_text,
+            detected_language: problem.detected_language,
+            category: problem.category,
+            issue_type: problem.issue_type,
+            suggested_title: problem.suggested_title,
+            severity: problem.severity,
+            sentiment: problem.sentiment,
+            confidence: problem.confidence,
+            vote_count: 0,
+            status: 'open',
+            user_edited: !!problem.user_edited,
+            city: problem.city,
+            state: problem.state,
+            major_outfit_source: problem.major_outfit_source,
+            created_at: `${date}T${time}Z`
+          }]);
+          if (pgError) console.error('Error creating problem in Supabase:', pgError);
+        } catch (err) {
+          console.error('Unexpected error creating problem in Supabase:', err);
+        }
+      }
+
+      sheetsCache = null;
       return { data: { ...problem, id, created_at: `${date}T${time}Z` }, error: null };
     } catch (err) {
       console.error('Error creating problem in sheets:', err);
@@ -236,17 +294,82 @@ export const db = {
       return { data: { vote_count: problem?.vote_count }, error: null };
     }
 
+    if (supabase) {
+      if (!uuidRegex.test(problemId)) {
+        return { data: null, error: { message: 'Invalid problem ID format' } };
+      }
+      try {
+        // Fetch current problem details to sync/ensure row exists in Supabase
+        const { data: problems } = await this.getProblems({ limit: 10000 });
+        const problem = problems?.find(p => p.id === problemId);
+        if (!problem) {
+          return { data: null, error: { message: 'Problem not found' } };
+        }
+
+        // Upsert problem details to Supabase to satisfy FK constraint
+        const { error: upsertError } = await supabase.from('problems').upsert({
+          id: problem.id,
+          original_text: problem.original_text,
+          translated_text: problem.translated_text,
+          detected_language: problem.detected_language,
+          category: problem.category,
+          issue_type: problem.issue_type,
+          suggested_title: problem.suggested_title,
+          severity: problem.severity,
+          sentiment: problem.sentiment,
+          confidence: problem.confidence,
+          vote_count: problem.vote_count,
+          status: problem.status,
+          user_edited: problem.user_edited,
+          city: problem.city,
+          state: problem.state,
+          major_outfit_source: problem.major_outfit_source,
+          created_at: problem.created_at
+        });
+
+        if (upsertError) {
+          console.error('Error upserting problem in Supabase:', upsertError);
+          return { data: null, error: upsertError };
+        }
+
+        // Record the vote in Supabase (violating unique constraint means already voted)
+        const { error: voteError } = await supabase.from('votes').insert([{
+          problem_id: problemId,
+          voter_cookie: voterCookie
+        }]);
+
+        if (voteError) {
+          if (voteError.code === '23505') { // Postgres unique_violation code
+            return { data: null, error: { message: 'Already voted' } };
+          }
+          console.error('Error inserting vote in Supabase:', voteError);
+          return { data: null, error: voteError };
+        }
+      } catch (err) {
+        console.error('Database error in voteProblem:', err);
+        return { data: null, error: err };
+      }
+    }
+
     try {
       const payload = { action: 'vote', problemId };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to vote in sheets');
       const responseData = await res.json();
       if (responseData.status === 'error') throw new Error(responseData.message);
 
+      sheetsCache = null;
       return { data: { success: true }, error: null };
     } catch (err) {
       console.error('Error voting in sheets:', err);
@@ -256,7 +379,28 @@ export const db = {
 
   async hasVoted(problemId, voterCookie) {
     if (isMock) return !!mockVotes[`${problemId}_${voterCookie}`];
-    return false; // Handled client-side via cookies
+    
+    if (supabase) {
+      if (!uuidRegex.test(problemId)) return false;
+      try {
+        const { data, error } = await supabase
+          .from('votes')
+          .select('id')
+          .eq('problem_id', problemId)
+          .eq('voter_cookie', voterCookie)
+          .maybeSingle();
+        
+        if (error) {
+          console.error('Error checking vote in Supabase:', error);
+          return false;
+        }
+        return !!data;
+      } catch (err) {
+        console.error('Unexpected error checking vote in Supabase:', err);
+        return false;
+      }
+    }
+    return false;
   },
 
   async getStats() {
@@ -293,18 +437,79 @@ export const db = {
 
     try {
       const payload = { action: 'update_status', problemId, status };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to update status in sheets');
       const responseData = await res.json();
       if (responseData.status === 'error') throw new Error(responseData.message);
 
+      sheetsCache = null;
       return { error: null };
     } catch (err) {
       console.error('Error updating status in sheets:', err);
+      return { error: err };
+    }
+  },
+
+  async updateProblemsStatus(ids, status) {
+    if (isMock) {
+      ids.forEach(id => {
+        const p = mockProblems.find(x => x.id === id);
+        if (p) p.status = status;
+      });
+      return { error: null };
+    }
+
+    if (supabase) {
+      try {
+        const validUuids = ids.filter(id => uuidRegex.test(id));
+        if (validUuids.length > 0) {
+          const { error: pgError } = await supabase
+            .from('problems')
+            .update({ status })
+            .in('id', validUuids);
+          if (pgError) console.error('Error updating status in Supabase:', pgError);
+        }
+      } catch (err) {
+        console.error('Unexpected error updating status in Supabase:', err);
+      }
+    }
+
+    try {
+      const promises = ids.map(async (id) => {
+        const payload = { action: 'update_status', problemId: id, status };
+        if (sheetsApiKey) {
+          payload.secret = sheetsApiKey;
+        }
+        const headers = { 'Content-Type': 'application/json' };
+        if (sheetsApiKey) {
+          headers['X-Prolve-Secret'] = sheetsApiKey;
+        }
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Failed to update status for ${id} in sheets`);
+        const responseData = await res.json();
+        if (responseData.status === 'error') throw new Error(responseData.message);
+      });
+
+      await Promise.all(promises);
+      sheetsCache = null;
+      return { error: null };
+    } catch (err) {
+      console.error('Error updating bulk status in sheets:', err);
       return { error: err };
     }
   },
@@ -316,14 +521,34 @@ export const db = {
       return { error: null };
     }
 
+    if (supabase) {
+      try {
+        const { error: pgError } = await supabase
+          .from('problems')
+          .delete()
+          .neq('id', '00000000-0000-0000-0000-000000000000');
+        if (pgError) console.error('Error clearing Supabase problems:', pgError);
+      } catch (err) {
+        console.error('Unexpected error clearing Supabase:', err);
+      }
+    }
+
     try {
       const payload = { action: 'clear' };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to clear sheets');
+      sheetsCache = null;
       return { error: null };
     } catch (err) {
       return { error: err };
@@ -337,14 +562,37 @@ export const db = {
       return { error: null };
     }
 
+    if (supabase) {
+      try {
+        const validUuids = ids.filter(id => uuidRegex.test(id));
+        if (validUuids.length > 0) {
+          const { error: pgError } = await supabase
+            .from('problems')
+            .delete()
+            .in('id', validUuids);
+          if (pgError) console.error('Error deleting from Supabase:', pgError);
+        }
+      } catch (err) {
+        console.error('Unexpected error deleting from Supabase:', err);
+      }
+    }
+
     try {
       const payload = { action: 'delete', ids };
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to delete rows in sheets');
+      sheetsCache = null;
       return { error: null };
     } catch (err) {
       return { error: err };
@@ -371,9 +619,17 @@ export const db = {
         created_at: new Date().toISOString()
       };
 
+      if (sheetsApiKey) {
+        payload.secret = sheetsApiKey;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
+
       const res = await fetch(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to create feedback in sheets');
@@ -388,7 +644,15 @@ export const db = {
     if (isMock) return { data: [...mockFeedback].reverse(), error: null };
 
     try {
-      const res = await fetch(`${scriptUrl}?tab=feedback`, { next: { revalidate: 0 } });
+      let url = `${scriptUrl}?tab=feedback`;
+      if (sheetsApiKey) {
+        url += `&secret=${encodeURIComponent(sheetsApiKey)}`;
+      }
+      const headers = {};
+      if (sheetsApiKey) {
+        headers['X-Prolve-Secret'] = sheetsApiKey;
+      }
+      const res = await fetch(url, { headers, next: { revalidate: 0 } });
       if (!res.ok) throw new Error('Failed to fetch feedback logs');
       const data = await res.json();
       return { data: data.reverse(), error: null };

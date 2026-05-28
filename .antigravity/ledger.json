@@ -1,5 +1,216 @@
 [
   {
+    "commit": "30cd60d8e73597e3dc0c7ffa20c7e8a1a93ae73c",
+    "timestamp": "2026-05-28T00:08:00+05:30",
+    "description": "style(ux): sync scrollbar-none utility and hover thumb polish from staging into ag/mobile-ux-fixes",
+    "files": [
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "f5393c38e63a97429cff52917868a9118192cf58",
+    "timestamp": "2026-05-27T23:33:00+05:30",
+    "description": "style(ux): configure custom scrollbar heights and scrollbar-none utility class",
+    "files": [
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "4cb47a50f980e388246b4e567d087a5f105357b6",
+    "timestamp": "2026-05-27T23:14:00+05:30",
+    "description": "feat(ux): add camera zoom focus and salwar and fusion ethnicwear blueprints",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx",
+      "public/salwar_blueprint.png",
+      "public/fusion_blueprint.png"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "b522dfebca2f1ba1f044d8a15f99129a71744f32",
+    "timestamp": "2026-05-27T22:58:00+05:30",
+    "description": "feat(ux): implement multi-outfit design blueprint explorer with targeted painpoints",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx",
+      "public/activewear_blueprint.png",
+      "public/jeans_blueprint.png",
+      "public/kurti_blueprint.png",
+      "public/top_blueprint.png"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "3da4e0f737fb8b613d4c2c6a05b8b85e6096f706",
+    "timestamp": "2026-05-27T22:36:00+05:30",
+    "description": "feat(ux): transform static blueprint into interactive design explorer",
+    "files": [
+      "src/app/page.js",
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "2e5d1430a43029a644b0da4cd48f59c77290689f",
+    "timestamp": "2026-05-27T22:09:00+05:30",
+    "description": "feat(ux): comprehensive mobile ux alignment, padding, and accessibility improvements",
+    "files": [
+      "src/app/feed/page.js",
+      "src/app/mira/page.js",
+      "src/app/submit/page.js",
+      "src/components/Header.jsx",
+      "src/components/MobileNav.jsx",
+      "src/components/PublicChrome.jsx",
+      "src/components/SupportWidget.module.css",
+      "src/utils/supabase/client.js",
+      "src/utils/supabase/middleware.js",
+      "src/utils/supabase/server.js",
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "01a8ea49f0aa9ae2693f2087397a106f5e435435",
+    "timestamp": "2026-05-27T16:25:00+05:30",
+    "description": "fix(ux): position support widget FAB above mobile navigation bar to prevent layout overlaps",
+    "files": [
+      "src/components/SupportWidget.module.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "a927f614e9747cf12c2c79277d4ae1f786ba25f3",
+    "timestamp": "2026-05-27T16:05:00+05:30",
+    "description": "feat(ux): optimize desktop and mobile layout spacing, card badges, responsive action buttons, and step indicator labels",
+    "files": [
+      "src/app/feed/page.js",
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "caa52d4803c214eb0517ece40b03d7b69a8716cb",
+    "timestamp": "2026-05-27T15:40:00+05:30",
+    "description": "fix(feed): define missing filteredProblems variable to prevent client-side crash",
+    "files": [
+      "src/app/feed/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "d78710be1089bade93a3841c0e72da32728dbd12",
+    "timestamp": "2026-05-27T15:30:00+05:30",
+    "description": "feat(ux): implement geolocation autocomplete, background AI categorization, voice dictation, and optimistic UI transitions",
+    "files": [
+      "src/app/api/geo/route.js",
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "74b13a26fa7c6b799c2393ffdcc6232b55256777",
+    "timestamp": "2026-05-27T14:36:14+05:30",
+    "description": "feat(sheets): support dynamic GOOGLE_SHEETS_CSV_URL from environment with fallback to default production URL",
+    "files": [
+      ".env.local.example",
+      ".env.staging.example",
+      "STAGING.md",
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "be4d00a43ff356c94692ede20c6499d63b1a0387",
+    "timestamp": "2026-05-27T14:31:09+05:30",
+    "description": "chore(config): configure staging release pipeline, branch deployment template, and isolation docs",
+    "files": [
+      ".env.staging.example",
+      "STAGING.md"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "1a4c20580f24d78a29f61fd051eac5017ab434f1",
+    "timestamp": "2026-05-27T14:23:00+05:30",
+    "description": "feat(ux): implement marquee activity ticker, brand autocomplete, quick city grids, auto-submit shortcuts, and searchable expandable feed",
+    "files": [
+      "public/hero_fashion_sketch.png",
+      "src/app/feed/page.js",
+      "src/app/globals.css",
+      "src/app/page.js",
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "e4fa6df889b74ce07b341b4992cd85e69a6c1382",
+    "timestamp": "2026-05-27T04:15:00Z",
+    "description": "feat(admin): implement MIRA bulk status updates, SVG analytics insights drawer, PII scrubbing on support logs, and expanded CSV columns",
+    "files": [
+      "src/app/api/feedback/route.js",
+      "src/app/api/mira/complaints/route.js",
+      "src/app/globals.css",
+      "src/app/mira/page.js",
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "34c04f0956135051876f95c16f90b1967d73758d",
+    "timestamp": "2026-05-26T18:52:18Z",
+    "description": "feat(security): unify rate-limiting, validate taxonomy API boundaries, redact PII, and add brand pressure share buttons",
+    "files": [
+      "src/app/api/classify/route.js",
+      "src/app/api/problems/route.js",
+      "src/lib/gemini.js",
+      "src/app/feed/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "313b55dc378a84117c256affe2dc9a1c876e5fed",
+    "timestamp": "2026-05-26T18:32:31Z",
+    "description": "feat(sheets): add Apps Script secret verification token & auto-geolocation ingestion",
+    "files": [
+      ".env.local.example",
+      "src/app/api/problems/route.js",
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "5b39237beb895225c2807a14fd76ba78001c8875",
+    "timestamp": "2026-05-26T18:07:00Z",
+    "description": "perf(sheets): server-side in-memory caching and Route Handler caching optimizations",
+    "files": [
+      "src/lib/sheets.js",
+      "src/app/api/stats/route.js",
+      "src/app/api/problems/route.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "acdb171f8235a9854f3416f474e71ebc0d0903c8",
+    "timestamp": "2026-05-26T17:54:00Z",
+    "description": "fix(security): clean up anti-screenshot-active class on route transitions",
+    "files": [
+      "src/components/SecurityGuard.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "76975b670ef739740b0b4eac2d81528dd4f435b9",
+    "timestamp": "2026-05-26T17:47:00Z",
+    "description": "feat(vote): hybrid server-side double-vote validation and persistence",
+    "files": [
+      "src/lib/supabaseClient.js",
+      "src/lib/supabase.js",
+      "src/lib/sheets.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "03dac7251c69db5ca1df8ef555cc54bea1c0f8ca",
     "timestamp": "2026-05-21T07:53:00Z",
     "description": "Initialize redesign UI task branch",
@@ -265,6 +476,49 @@
     "description": "feat(admin): add floating theme toggle to admin login page",
     "files": [
       "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "bdb71387f8c05f5ebaeeda122898c4b5dde7ac95",
+    "timestamp": "2026-05-26T12:46:00Z",
+    "description": "feat(nav): add mobile bottom-tab navigation bar, 30s cache revalidate, and rate limits",
+    "files": [
+      "src/components/MobileNav.jsx",
+      "src/components/PublicChrome.jsx",
+      "src/components/ThemeToggle.jsx",
+      "src/lib/rateLimit.js",
+      "src/lib/sheets.js",
+      "src/app/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "e3b1be64651b10c05e5dbe6592c94951e3da2311",
+    "timestamp": "2026-05-26T17:16:00Z",
+    "description": "feat(admin): robust CSV escape, detail modal, shared theme toggles, security guard path dependency, feed timeouts & page layouts",
+    "files": [
+      "src/app/mira/page.js",
+      "src/app/mira/login/page.js",
+      "src/components/SecurityGuard.js",
+      "src/components/Header.jsx",
+      "src/app/feed/page.js",
+      "src/app/feed/layout.js",
+      "src/app/submit/layout.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "0508ad30e296f071b591bcf188117dbb48c6c168",
+    "timestamp": "2026-05-26T17:32:00Z",
+    "description": "feat(seo): alternates canonical tags, JSON-LD on feed page, and premium og-image; feat(admin): live sync auto-refresh and city/state location search filters",
+    "files": [
+      "src/app/layout.js",
+      "src/app/feed/layout.js",
+      "src/app/feed/page.js",
+      "src/app/submit/layout.js",
+      "public/og-image.png",
+      "src/app/mira/page.js"
     ],
     "tests_passed": true
   }

@@ -1,8 +1,13 @@
 import { db } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
+import { isRateLimited, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request) {
   try {
+    const ip = getClientIp(request);
+    if (isRateLimited(ip, 20, 60_000)) { // 20 votes per minute per IP
+      return NextResponse.json({ error: 'Too many votes. Slow down.' }, { status: 429 });
+    }
     const { problemId, voterCookie } = await request.json();
     if (!problemId || !voterCookie) {
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 });

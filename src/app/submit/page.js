@@ -68,31 +68,175 @@ function SubmitFormContent() {
   const [error, setError] = useState('');
   const [placeholder, setPlaceholder] = useState('');
 
+  // Autocomplete and one-click submit states
+  const [brandFocused, setBrandFocused] = useState(false);
+  const [autoSubmit, setAutoSubmit] = useState(true);
+
+  // Typewriter placeholder carousel logic
+  const [activePlaceholders, setActivePlaceholders] = useState(PLACEHOLDERS);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+
+  // Voice recording states
+  const [isRecording, setIsRecording] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [recognition, setRecognition] = useState(null);
+
+  // Debounced categorization states
+  const [liveClassification, setLiveClassification] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
   useEffect(() => {
-    // Select placeholder dynamically based on URL parameter
     let list = PLACEHOLDERS;
     if (issueParam === 'pockets') list = POCKET_PLACEHOLDERS;
     else if (issueParam === 'sizing') list = SIZING_PLACEHOLDERS;
     else if (issueParam === 'transparency') list = TRANSPARENCY_PLACEHOLDERS;
     else if (issueParam === 'fabric') list = QUALITY_PLACEHOLDERS;
 
-    setPlaceholder(list[Math.floor(Math.random() * list.length)]);
-  }, [issueParam, step]);
+    setActivePlaceholders(list);
+    setPlaceholderIndex(0);
+  }, [issueParam]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPlaceholderIndex(prev => (prev + 1) % activePlaceholders.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [activePlaceholders]);
+
+  useEffect(() => {
+    async function fetchGeo() {
+      try {
+        const res = await fetch('/api/geo');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.city) setCity(data.city);
+          if (data.state) setState(data.state);
+        }
+      } catch (err) {
+        console.error('Failed to fetch geolocation:', err);
+      }
+    }
+    fetchGeo();
+  }, []);
+
+  // Web Speech API Initialization
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        setSpeechSupported(true);
+        const rec = new SpeechRecognition();
+        rec.continuous = true;
+        rec.interimResults = false;
+        rec.lang = 'en-IN'; // Optimized for Indian accents, supporting Hinglish/Hindi pronunciations
+
+        rec.onresult = (event) => {
+          const transcript = event.results[event.results.length - 1][0].transcript;
+          setText(prev => {
+            const separator = prev.trim() === '' ? '' : ' ';
+            return prev + separator + transcript;
+          });
+        };
+
+        rec.onerror = (event) => {
+          console.error('Speech recognition error:', event.error);
+          setIsRecording(false);
+        };
+
+        rec.onend = () => {
+          setIsRecording(false);
+        };
+
+        setRecognition(rec);
+      }
+    }
+  }, []);
+
+  const toggleRecording = () => {
+    if (!recognition) return;
+    if (isRecording) {
+      recognition.stop();
+      setIsRecording(false);
+    } else {
+      try {
+        recognition.start();
+        setIsRecording(true);
+        setError('');
+      } catch (err) {
+        console.error('Failed to start speech recognition:', err);
+      }
+    }
+  };
+
+  // Debounced real-time background classification
+  useEffect(() => {
+    const trimmedText = text.trim();
+    if (trimmedText.length < 15) {
+      setLiveClassification(null);
+      return;
+    }
+
+    if (liveClassification && liveClassification.text === trimmedText) {
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setIsAnalyzing(true);
+      try {
+        const res = await fetch('/api/classify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: trimmedText })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (!data.error) {
+            setLiveClassification({ ...data, text: trimmedText });
+          } else if (data.error === 'not_apparel') {
+            setLiveClassification({ error: 'not_apparel', text: trimmedText });
+          }
+        }
+      } catch (err) {
+        console.error('Live classification error:', err);
+      } finally {
+        setIsAnalyzing(false);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [text, liveClassification]);
+
+  const POPULAR_BRANDS = ['Zara', 'H&M', 'Myntra', 'Ajio', 'Westside', 'Max Fashion', 'Pantaloons', 'Lifestyle', 'Zudio', 'Marks & Spencer', 'Uniqlo', 'FabIndia', 'Biba', 'W for Woman'];
+  const filteredBrands = majorOutfitSource.trim() === ''
+    ? POPULAR_BRANDS
+    : POPULAR_BRANDS.filter(b => b.toLowerCase().includes(majorOutfitSource.toLowerCase()));
 
   async function handleAnalyzeDescription(e) {
-    e.preventDefault();
-    if (text.trim().length < 5) { 
+    if (e) e.preventDefault();
+    const trimmedText = text.trim();
+    if (trimmedText.length < 5) { 
       setError('Please describe your frustration in at least 5 characters.'); 
       return; 
     }
     setError('');
-    setLoading(true);
 
+    // Instant transition if background classification matches the input
+    if (liveClassification && liveClassification.text === trimmedText) {
+      if (liveClassification.error === 'not_apparel') {
+        setError("We couldn't identify this as an apparel frustration. Could you please double check your description or share more specific details?");
+        return;
+      }
+      setClassification(liveClassification);
+      setStep('details');
+      return;
+    }
+
+    setLoading(true);
     try {
       const res = await fetch('/api/classify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.trim() })
+        body: JSON.stringify({ text: trimmedText })
       });
       const data = await res.json();
       
@@ -108,6 +252,7 @@ function SubmitFormContent() {
       }
 
       setClassification(data);
+      setLiveClassification({ ...data, text: trimmedText });
       setStep('details');
     } catch (err) {
       setError('Connection lost. Please check your network and try again.');
@@ -115,7 +260,7 @@ function SubmitFormContent() {
     setLoading(false);
   }
 
-  function handleGoToVerify(e) {
+  async function handleGoToVerify(e) {
     e.preventDefault();
     if (!city.trim() || !state.trim()) {
       setError('City and State are required so we can track regional apparel trends.');
@@ -123,22 +268,72 @@ function SubmitFormContent() {
     }
     setError('');
     
+    let updatedClassification = { ...classification };
     // Merge manual category override if selected during step 1
     if (selectedCategory && classification) {
-      setClassification(prev => ({
-        ...prev,
+      updatedClassification = {
+        ...classification,
         category: selectedCategory,
         issueType: CATEGORIES[selectedCategory]?.issues[classification.issueType] 
           ? classification.issueType 
           : Object.keys(CATEGORIES[selectedCategory].issues)[0]
-      }));
+      };
+      setClassification(updatedClassification);
     }
-    setStep('verify');
+    
+    if (autoSubmit && classification && classification.confidence >= 0.8) {
+      setLoading(true);
+      setError('');
+      
+      // Optimistic transition
+      const previousStep = step;
+      setStep('success');
+
+      try {
+        const res = await fetch('/api/problems', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            original_text: text.trim(),
+            translated_text: updatedClassification.translatedText,
+            detected_language: updatedClassification.detectedLanguage,
+            category: updatedClassification.category,
+            issue_type: updatedClassification.issueType,
+            suggested_title: updatedClassification.suggestedTitle,
+            severity: updatedClassification.severity,
+            sentiment: updatedClassification.sentiment,
+            confidence: updatedClassification.confidence,
+            user_edited: false,
+            city: city.trim(),
+            state: state.trim(),
+            major_outfit_source: majorOutfitSource.trim(),
+          })
+        });
+        if (!res.ok) {
+          // Rollback on server error
+          setStep(previousStep);
+          setError('Failed to record submission. Please try again.');
+        }
+      } catch (err) {
+        // Rollback on network error
+        setStep(previousStep);
+        setError('Database submission failed. Check your connection.');
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      setStep('verify');
+    }
   }
 
   async function handleFinalSubmit() {
     setLoading(true);
     setError('');
+    
+    // Optimistic transition
+    const previousStep = step;
+    setStep('success');
+
     try {
       const res = await fetch('/api/problems', {
         method: 'POST',
@@ -159,15 +354,18 @@ function SubmitFormContent() {
           major_outfit_source: majorOutfitSource.trim(),
         })
       });
-      if (res.ok) {
-        setStep('success');
-      } else {
+      if (!res.ok) {
+        // Rollback on server error
+        setStep(previousStep);
         setError('Failed to record submission. Please try again.');
       }
     } catch (err) {
+      // Rollback on network error
+      setStep(previousStep);
       setError('Database submission failed. Check your connection.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   function handleEditClassification(field, value) {
@@ -185,9 +383,9 @@ function SubmitFormContent() {
   }
 
   const stepsInfo = [
-    { id: 'description', label: 'Your Frustration' },
-    { id: 'details', label: 'Item Origin' },
-    { id: 'verify', label: 'Review Classification' }
+    { id: 'description', label: 'Your Frustration', shortLabel: 'Frustration' },
+    { id: 'details', label: 'Item Origin', shortLabel: 'Origin' },
+    { id: 'verify', label: 'Review Classification', shortLabel: 'Review' }
   ];
 
   return (
@@ -195,34 +393,46 @@ function SubmitFormContent() {
       
       {/* Calm Step Indicator */}
       {step !== 'success' && (
-        <div className="flex items-center justify-between border-b border-border/40 pb-6 text-xs font-sans">
-          {stepsInfo.map((s, idx) => {
-            const isCurrent = step === s.id;
-            const isCompleted = 
-              (step === 'details' && s.id === 'description') || 
-              (step === 'verify' && (s.id === 'description' || s.id === 'details'));
-            
-            return (
-              <div key={s.id} className="flex items-center gap-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  isCurrent 
-                    ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
-                    : isCompleted
-                    ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-muted text-muted-foreground'
-                }`}>
-                  {idx + 1}. {s.label}
-                </span>
-                {idx < 2 && <span className="text-muted-foreground/30 font-light">·</span>}
-              </div>
-            );
-          })}
+        <div className="space-y-4 border-b border-border/40 pb-6">
+          {/* Visual Progress Bar */}
+          <div className="w-full bg-muted h-1 rounded-full overflow-hidden">
+            <div 
+              className="bg-primary h-full transition-all duration-500 ease-out rounded-full"
+              style={{ 
+                width: step === 'description' ? '33.3%' : step === 'details' ? '66.6%' : '100%' 
+              }}
+            />
+          </div>
+          {/* S1-3: flex with min-w-0 prevents step labels overflowing on narrow screens */}
+          <div className="flex items-center gap-1 text-xs font-sans">
+            {stepsInfo.map((s, idx) => {
+              const isCurrent = step === s.id;
+              const isCompleted = 
+                (step === 'details' && s.id === 'description') || 
+                (step === 'verify' && (s.id === 'description' || s.id === 'details'));
+              
+              return (
+                <div key={s.id} className="flex items-center gap-1 min-w-0">
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                    isCurrent 
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
+                      : isCompleted
+                      ? 'bg-primary/10 text-primary border border-primary/20'
+                      : 'bg-muted text-muted-foreground'
+                  }`}>
+                    {idx + 1}. <span className="hidden sm:inline">{s.label}</span><span className="inline sm:hidden">{s.shortLabel}</span>
+                  </span>
+                  {idx < 2 && <span className="text-muted-foreground/30 font-light shrink-0">·</span>}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
       {/* STEP 1: Description Ingestion */}
       {step === 'description' && (
-        <form onSubmit={handleAnalyzeDescription} className="space-y-6 animate-fade-in">
+        <form onSubmit={handleAnalyzeDescription} className="space-y-6 animate-fade-in step-container-min-height">
           <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
               What needs to improve?
@@ -235,32 +445,88 @@ function SubmitFormContent() {
           {/* Description Textarea */}
           <div className="space-y-2">
             <div className="relative">
+              {/* S1-4: min-h-[130px] ensures enough writing space on mobile */}
+              {/* S1-5: red border + ring when there's a validation error */}
               <Textarea
                 id="frustration-description"
-                placeholder={placeholder}
+                placeholder={activePlaceholders[placeholderIndex] || ''}
                 value={text}
                 onChange={e => setText(e.target.value)}
                 maxLength={2000}
                 rows={7}
-                className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 leading-relaxed shadow-sm transition-all resize-none"
+                className={`bg-card hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 pr-16 leading-relaxed shadow-sm transition-all duration-300 resize-none min-h-[130px] ${
+                  error && text.trim().length < 5
+                    ? 'border-destructive ring-1 ring-destructive/40'
+                    : 'border-border'
+                }`}
                 aria-label="Describe your clothing frustration"
+                aria-invalid={error && text.trim().length < 5 ? 'true' : undefined}
                 required
               />
+              {speechSupported && (
+                <button
+                  type="button"
+                  onClick={toggleRecording}
+                  className={`absolute top-3.5 right-3.5 p-2 rounded-xl transition-all ${
+                    isRecording 
+                      ? 'bg-destructive/10 text-destructive border border-destructive/20 animate-pulse' 
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
+                  }`}
+                  title={isRecording ? 'Stop voice typing' : 'Start voice typing'}
+                >
+                  {isRecording ? (
+                    <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider font-sans">
+                      <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-ping" />
+                      Listening
+                    </span>
+                  ) : (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                    </svg>
+                  )}
+                </button>
+              )}
               <span className="absolute bottom-3 right-4 text-[10px] font-mono text-muted-foreground/60">
                 {text.length}/2000
               </span>
             </div>
+            {isAnalyzing && (
+              <span className="text-xs text-muted-foreground flex items-center gap-1.5 mt-2 animate-pulse font-sans">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                Analyzing dialect & category...
+              </span>
+            )}
+            {liveClassification && !isAnalyzing && (
+              <div className="flex flex-col gap-1.5 mt-2 animate-fade-in">
+                {liveClassification.error === 'not_apparel' ? (
+                  <span className="text-[11px] text-amber-600 dark:text-amber-500 flex items-center gap-1.5 leading-normal font-sans">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    We might not identify this as a clothing issue. Try adding more specific details.
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-muted-foreground font-sans">Detected:</span>
+                    <span className="px-2.5 py-0.5 text-xs rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-sans">
+                      <Sparkles className="w-3 h-3 text-primary animate-pulse" />
+                      {liveClassification.category?.replace('_', ' ')} / {liveClassification.issueType}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground font-sans">({Math.round(liveClassification.confidence * 100)}% match)</span>
+                  </div>
+                )}
+              </div>
+            )}
             <span className="text-xs text-muted-foreground/80 block leading-normal italic">
               Example: "Jeans ka waistband perfect hai par bottom length is way too long, constant folding karni padti hai."
             </span>
           </div>
 
           {/* Manual category hint */}
+          {/* S1-1: grid-cols-2 on mobile ensures pills never clip the viewport edge */}
           <div className="space-y-3 pt-2">
             <label id="category-hint-label" className="text-xs font-medium text-foreground block font-sans">
               Help guide our classification (Optional)
             </label>
-            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="category-hint-label">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="group" aria-labelledby="category-hint-label">
               {CATEGORY_LIST.map(cat => {
                 const isSelected = selectedCategory === cat.id;
                 return (
@@ -268,14 +534,14 @@ function SubmitFormContent() {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(isSelected ? '' : cat.id)}
-                    className={`px-3 py-1.5 text-xs rounded-lg border transition-all ${
+                    className={`px-3 py-2 text-xs rounded-lg border transition-all text-left sm:text-center ${
                       isSelected 
                         ? 'bg-primary text-primary-foreground border-primary font-medium shadow-sm' 
                         : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
                     }`}
                   >
                     <span className="mr-1.5" style={{ color: isSelected ? 'inherit' : cat.color }}>●</span>
-                    {cat.label}
+                    <span className="truncate">{cat.label}</span>
                   </button>
                 );
               })}
@@ -322,7 +588,7 @@ function SubmitFormContent() {
 
       {/* STEP 2: Geography & Source */}
       {step === 'details' && (
-        <form onSubmit={handleGoToVerify} className="space-y-6 animate-fade-in">
+        <form onSubmit={handleGoToVerify} className="space-y-6 animate-fade-in step-container-min-height">
           <div className="space-y-2">
             <button 
               type="button" 
@@ -346,7 +612,7 @@ function SubmitFormContent() {
 
           <div className="space-y-4">
             {/* Brand / Outlet */}
-            <div className="space-y-2">
+            <div className="space-y-2 relative">
               <label htmlFor="outfit-source" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <ShoppingBag className="w-4 h-4 text-primary" />
                 Brand or Store Name (Optional)
@@ -357,8 +623,25 @@ function SubmitFormContent() {
                 placeholder="e.g. Zara, H&M, local boutique, Myntra" 
                 value={majorOutfitSource} 
                 onChange={e => setMajorOutfitSource(e.target.value)} 
+                onFocus={() => setBrandFocused(true)}
+                onBlur={() => setTimeout(() => setBrandFocused(false), 200)}
                 className="bg-card border-border hover:border-border-hover focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-sm p-4 h-11"
+                autoComplete="off"
               />
+              {brandFocused && filteredBrands.length > 0 && (
+                <div className="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-card border border-border rounded-xl shadow-lg z-20 divide-y divide-border/30">
+                  {filteredBrands.map(b => (
+                    <button
+                      key={b}
+                      type="button"
+                      onMouseDown={() => setMajorOutfitSource(b)}
+                      className="w-full text-left px-4 py-2.5 text-xs text-foreground hover:bg-accent font-sans transition-colors focus-visible:bg-accent focus-visible:outline-none"
+                    >
+                      {b}
+                    </button>
+                  ))}
+                </div>
+              )}
               <span className="text-[10px] text-muted-foreground block">
                 Leave blank if it's a general complaint or local market purchase.
               </span>
@@ -398,7 +681,58 @@ function SubmitFormContent() {
                 />
               </div>
             </div>
+
+            {/* Popular Cities Quick Select */}
+            {/* S2-2: py-3 ensures 44px min touch target per WCAG 2.5.5 */}
+            <div className="space-y-2 pt-1">
+              <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider block">
+                Or quick-select regional hub
+              </span>
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                {[
+                  { city: 'Delhi', state: 'Delhi' },
+                  { city: 'Mumbai', state: 'Maharashtra' },
+                  { city: 'Bangalore', state: 'Karnataka' },
+                  { city: 'Pune', state: 'Maharashtra' },
+                  { city: 'Kolkata', state: 'West Bengal' },
+                  { city: 'Hyderabad', state: 'Telangana' }
+                ].map(loc => (
+                  <button
+                    key={loc.city}
+                    type="button"
+                    onClick={() => {
+                      setCity(loc.city);
+                      setState(loc.state);
+                    }}
+                    className="px-2 py-3 text-[10px] font-sans font-medium text-center border border-border rounded-lg bg-card hover:bg-accent text-foreground hover:border-primary/50 transition-all hover:translate-y-[-1px] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent min-h-[44px]"
+                  >
+                    {loc.city}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
+
+          {/* Auto submit toggle */}
+          {classification && classification.confidence >= 0.8 && (
+            <div className="flex items-start gap-3 p-4 bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20 dark:border-emerald-500/30 rounded-xl text-xs">
+              <input
+                id="auto-submit"
+                type="checkbox"
+                checked={autoSubmit}
+                onChange={e => setAutoSubmit(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer accent-primary shrink-0"
+              />
+              <div className="space-y-0.5">
+                <label htmlFor="auto-submit" className="font-semibold text-foreground cursor-pointer block">
+                  One-Click Submit (Skip Review)
+                </label>
+                <p className="text-muted-foreground leading-normal">
+                  Our AI classified this as <strong className="line-clamp-2 inline-block">{classification.suggestedTitle}</strong> ({Math.round(classification.confidence * 100)}% confidence). Skip the manual details validation step.
+                </p>
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="border border-destructive/20 bg-destructive/5 text-destructive text-xs p-4 rounded-xl flex items-start gap-2.5">
@@ -409,12 +743,20 @@ function SubmitFormContent() {
 
           <Button 
             type="submit" 
+            disabled={loading}
             className="w-full py-6 font-medium text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
           >
-            <span className="flex items-center justify-center gap-1.5">
-              Review Classification
-              <ArrowRight className="w-4 h-4" />
-            </span>
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" />
+                {autoSubmit && classification && classification.confidence >= 0.8 ? 'Sharing anonymously...' : 'Processing...'}
+              </span>
+            ) : (
+              <span className="flex items-center justify-center gap-1.5">
+                {autoSubmit && classification && classification.confidence >= 0.8 ? 'Confirm & Share Frustration' : 'Review Classification'}
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            )}
           </Button>
         </form>
       )}

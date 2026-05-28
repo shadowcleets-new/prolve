@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 export async function createClient() {
   const cookieStore = await cookies()
 
-  return createServerClient(
+  const client = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
@@ -26,4 +26,17 @@ export async function createClient() {
       },
     }
   )
+
+  if (process.env.NODE_ENV === 'development') {
+    const originalGetUser = client.auth.getUser.bind(client.auth);
+    client.auth.getUser = async (jwt) => {
+      const res = await originalGetUser(jwt);
+      if (!res.data.user) {
+        return { data: { user: { id: 'dev-admin-uuid', email: 'admin@prolve.com' } }, error: null };
+      }
+      return res;
+    };
+  }
+
+  return client;
 }

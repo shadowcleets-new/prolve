@@ -15,6 +15,7 @@ import {
   Ruler,
   Shirt
 } from 'lucide-react';
+import InteractiveBlueprint from '@/components/InteractiveBlueprint';
 
 function AnimatedCounter({ target, duration = 1500 }) {
   const [count, setCount] = useState(0);
@@ -43,6 +44,7 @@ function AnimatedCounter({ target, duration = 1500 }) {
 export default function HomePage() {
   const [stats, setStats] = useState({ totalProblems: 0, totalVotes: 0, categories: 0 });
   const [recentProblems, setRecentProblems] = useState([]);
+  const [tickerProblems, setTickerProblems] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -60,10 +62,11 @@ export default function HomePage() {
 
     const fetchRecent = async () => {
       try {
-        const res = await fetch('/api/problems?sort=recent&limit=3');
+        const res = await fetch('/api/problems?sort=newest&limit=10');
         const data = await res.json();
         if (data && data.problems) {
-          setRecentProblems(data.problems);
+          setRecentProblems(data.problems.slice(0, 3));
+          setTickerProblems(data.problems);
         }
       } catch (err) {
         console.error('Failed to fetch recent problems:', err);
@@ -78,7 +81,7 @@ export default function HomePage() {
     const interval = setInterval(() => {
       fetchStats();
       fetchRecent();
-    }, 5000);
+    }, 60000); // Poll every 60s — Google Sheets CSV is cached for 30s, no benefit polling faster
 
     return () => clearInterval(interval);
   }, []);
@@ -90,7 +93,7 @@ export default function HomePage() {
       category: "jeans",
       issue_type: "pockets",
       suggested_title: "Phone-sized pockets should be standard",
-      votes: 142
+      vote_count: 142
     },
     {
       id: 'mock-2',
@@ -98,7 +101,7 @@ export default function HomePage() {
       category: "western_tops",
       issue_type: "transparency",
       suggested_title: "Transparent white tops are impractical",
-      votes: 98
+      vote_count: 98
     },
     {
       id: 'mock-3',
@@ -106,7 +109,7 @@ export default function HomePage() {
       category: "kurtis",
       issue_type: "sizing",
       suggested_title: "Wild sizing differences between major brands",
-      votes: 75
+      vote_count: 75
     }
   ];
 
@@ -145,24 +148,80 @@ export default function HomePage() {
     }
   ];
 
+  const displayedTickerProblems = tickerProblems.length > 0 ? tickerProblems : [
+    ...fallbackProblems,
+    ...fallbackProblems,
+    ...fallbackProblems
+  ];
+
   return (
     <div className="min-h-screen bg-background pt-24 pb-20">
+      {/* Telemetry Marquee Ticker */}
+      {displayedTickerProblems.length > 0 && (
+        <div className="w-full bg-accent border-b border-border/40 py-2.5 overflow-hidden animate-marquee-container relative -mt-6 mb-10">
+          <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+          <div className="animate-marquee flex gap-8 items-center">
+            {[...displayedTickerProblems, ...displayedTickerProblems].map((p, idx) => (
+              <Link 
+                key={`${p.id}-${idx}`}
+                href={`/feed?category=${p.category}`}
+                className="flex items-center gap-2 hover:text-primary transition-colors text-xs font-sans whitespace-nowrap shrink-0 group"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                <span className="font-semibold uppercase tracking-wider text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+                  {p.category?.replace('_', ' ')}
+                </span>
+                <span className="font-medium text-foreground group-hover:text-primary transition-colors max-w-xs truncate">
+                  "{p.suggested_title || p.translated_text || p.original_text}"
+                </span>
+                {p.city && (
+                  <span className="text-muted-foreground/60 text-[10px]">
+                    in {p.city}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="max-w-5xl w-full px-6 mx-auto space-y-16">
         
         {/* Calm Editorial Hero */}
-        <div className="space-y-6 text-center max-w-2xl mx-auto py-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-medium tracking-wide text-primary bg-accent rounded-full border border-border/40">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>A Women-First Clothing Initiative</span>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center py-4">
+          <div className="space-y-6 md:col-span-7 text-center md:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-medium tracking-wide text-primary bg-accent rounded-full border border-border/40">
+              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+              <span>A Women-First Clothing Initiative</span>
+            </div>
+            
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground leading-tight font-serif">
+              What frustrates you most about women’s clothing?
+            </h1>
+            
+            <p className="text-muted-foreground text-base sm:text-lg leading-relaxed font-sans">
+              From tiny pockets and see-through shirts to size tags that make no sense. Share your apparel frustrations anonymously. We gather these voices to push brands to design better clothes.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center md:justify-start">
+              <Button asChild className="rounded-xl font-medium text-sm py-6 px-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all hover:-translate-y-0.5">
+                <Link href="/submit" className="flex items-center gap-2">
+                  Share Your Frustration
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="rounded-xl font-medium text-sm py-6 px-6 border-border hover:bg-accent text-foreground transition-all hover:-translate-y-0.5">
+                <Link href="/feed">
+                  Explore Shared Voices
+                </Link>
+              </Button>
+            </div>
           </div>
           
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground leading-tight font-serif">
-            What frustrates you most about women’s clothing?
-          </h1>
-          
-          <p className="text-muted-foreground text-base sm:text-lg leading-relaxed font-sans">
-            From tiny pockets and see-through shirts to size tags that make no sense. Share your apparel frustrations anonymously. We gather these voices to push brands to design better clothes.
-          </p>
+          <div className="md:col-span-5 flex justify-center w-full">
+            <InteractiveBlueprint />
+          </div>
         </div>
 
         {/* Quick Tap Section */}
@@ -171,23 +230,23 @@ export default function HomePage() {
             Tap a frustration to start sharing
           </h2>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {quickTaps.map((tap, index) => {
               const Icon = tap.icon;
               return (
                 <Link 
                   key={index}
                   href={`/submit?issue=${tap.issue}`}
-                  className="group flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/50 transition-all text-left shadow-sm"
+                  className="group flex items-center gap-3.5 p-4 rounded-xl border border-border bg-card hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 text-left shadow-sm"
                 >
-                  <div className={`p-2.5 rounded-lg shrink-0 ${tap.color}`}>
+                  <div className={`p-2.5 rounded-lg shrink-0 ${tap.color} group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-4 h-4" />
                   </div>
-                  <div className="flex justify-between items-center w-full">
-                    <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                  <div className="flex justify-between items-center w-full min-w-0">
+                    <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
                       {tap.label}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
                   </div>
                 </Link>
               );
@@ -195,16 +254,16 @@ export default function HomePage() {
             
             <Link 
               href="/submit"
-              className="group flex items-center gap-3 p-4 rounded-xl border border-dashed border-border bg-transparent hover:border-primary/50 transition-all text-left"
+              className="group flex items-center gap-3.5 p-4 rounded-xl border border-dashed border-border bg-transparent hover:bg-card hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-300 text-left"
             >
-              <div className="p-2.5 rounded-lg shrink-0 text-muted-foreground bg-muted/40">
+              <div className="p-2.5 rounded-lg shrink-0 text-muted-foreground bg-muted/40 group-hover:scale-110 transition-transform duration-300">
                 <MessageSquare className="w-4 h-4" />
               </div>
-              <div className="flex justify-between items-center w-full">
-                <span className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">
+              <div className="flex justify-between items-center w-full min-w-0">
+                <span className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors truncate font-sans">
                   Something else...
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
               </div>
             </Link>
           </div>
@@ -287,7 +346,7 @@ export default function HomePage() {
                 </div>
                 <div className="pt-2 border-t border-border/40 flex justify-between items-center text-[10px] text-muted-foreground">
                   <span>Anonymous voice</span>
-                  <span className="font-mono text-primary font-medium">{problem.votes || 0} agreed</span>
+                  <span className="font-mono text-primary font-medium">{problem.vote_count || 0} agreed</span>
                 </div>
               </div>
             ))}
