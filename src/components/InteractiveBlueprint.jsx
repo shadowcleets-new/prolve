@@ -505,7 +505,7 @@ export default function InteractiveBlueprint() {
           <button
             key={key}
             onClick={() => handleTabChange(key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+            className={`px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
               activeTab === key
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'bg-background border border-border/50 text-muted-foreground hover:text-foreground hover:bg-accent'
