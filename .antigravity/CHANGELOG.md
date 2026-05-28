@@ -1,5 +1,14 @@
 # Antigravity Redesign UI Changelog
 
+## [main] - Production Release (b4dbcd3) — 2026-05-28
+Promoted `staging` → `main`. Vercel production deployment triggered.
+- **Interactive Blueprint Explorer** — 7 outfit categories, 28 pulsing hotspots, camera zoom-in on click, deep-linked submit/feed CTAs
+- **Ethnic Wear Blueprints** — Salwar Kameez Sets & Ethnic Fusion / Indo-Western added with curated pain-point hotspots
+- **Mobile UX Overhaul** — Bottom nav padding, FAB clearance, responsive step labels, pill scrolling, admin mobile cards
+- **Sleek Scrollbar** — 4px vertical / 3.5px horizontal, transparent track, subtle hover, `.scrollbar-none` utility
+
+---
+
 ## [ag/mobile-ux-fixes → staging] - Scrollbar-None Utility Sync (30cd60d)
 - Synced `scrollbar-none` CSS utility class and `:hover` thumb opacity enhancement from `staging` back into the `ag/mobile-ux-fixes` working branch.
 - Horizontal scrollbar height set to `3.5px` for global consistency; ensures blueprint tab pill strips and filter rows have flush suppression.
