@@ -468,17 +468,32 @@ export default function InteractiveBlueprint() {
   // Zoom out
   const zoomOut = useCallback(() => setSelectedSpotId(null), []);
 
-  // Cinematic zoom transform
+  // Cinematic pan and zoom transition using translate + scale to prevent origin jumping glitches
   const zoomStyle = selectedSpot
-    ? {
-        transform: 'scale(1.9)',
-        transformOrigin: `${selectedSpot.x} ${selectedSpot.y}`,
-        transition: 'transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-      }
+    ? (() => {
+        const S = 1.9;
+        const px = parseFloat(selectedSpot.x) / 100;
+        const py = parseFloat(selectedSpot.y) / 100;
+        
+        // Calculate translation relative to image dimensions (0.5 centers horizontally, 0.42 vertically)
+        let tx = (0.5 - S * px) * 100;
+        let ty = (0.42 - S * py) * 100;
+        
+        // Clamp translations so we never show background at image edges
+        const maxScroll = (1 - S) * 100; // -90%
+        tx = Math.max(maxScroll, Math.min(0, tx));
+        ty = Math.max(maxScroll, Math.min(0, ty));
+        
+        return {
+          transform: `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${S})`,
+          transformOrigin: '0 0',
+          transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)', // Smooth ease-out deceleration
+        };
+      })()
     : {
-        transform: 'scale(1)',
-        transformOrigin: 'center center',
-        transition: 'transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        transform: 'translate(0%, 0%) scale(1)',
+        transformOrigin: '0 0',
+        transition: 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)',
       };
 
   return (
@@ -576,7 +591,7 @@ export default function InteractiveBlueprint() {
 
         {/* ── Detail Card Overlay ────────────────────────────────────── */}
         {selectedSpot ? (
-          <div className="absolute bottom-4 left-4 right-4 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-4 rounded-xl border border-border/60 shadow-lg flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300 pointer-events-auto">
+          <div className="absolute bottom-3 left-3 right-3 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-border/60 shadow-lg flex flex-col gap-2.5 sm:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300 pointer-events-auto">
             {/* Header row */}
             <div className="flex justify-between items-start">
               <div className="flex-1 min-w-0 pr-2">
@@ -598,7 +613,7 @@ export default function InteractiveBlueprint() {
             </div>
 
             {/* Description */}
-            <p className="text-[11px] text-muted-foreground leading-normal font-sans -mt-1">
+            <p className="text-[11px] text-muted-foreground leading-normal font-sans -mt-1 line-clamp-3 sm:line-clamp-none">
               {selectedSpot.desc}
             </p>
 
@@ -612,9 +627,8 @@ export default function InteractiveBlueprint() {
               </span>
             </div>
 
-            {/* Arrow nav row + CTA buttons */}
-            <div className="flex items-center gap-2 mt-1">
-              {/* Prev / Next compact buttons */}
+            {/* Arrow nav row (Navigation) */}
+            <div className="flex items-center justify-center gap-4 py-0.5">
               <button
                 onClick={() => navigate(-1)}
                 className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
@@ -632,7 +646,7 @@ export default function InteractiveBlueprint() {
                     aria-label={`Go to issue ${i + 1}`}
                     className={`rounded-full transition-all duration-300 ${
                       spot.id === selectedSpotId
-                        ? 'w-3 h-1.5 bg-primary'
+                        ? 'w-3.5 h-1.5 bg-primary'
                         : 'w-1.5 h-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60'
                     }`}
                   />
@@ -646,25 +660,27 @@ export default function InteractiveBlueprint() {
               >
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
               </button>
+            </div>
 
-              {/* CTAs */}
+            {/* CTAs row */}
+            <div className="flex gap-2 w-full">
               <Button
                 asChild
                 size="sm"
-                className="rounded-lg text-[11px] h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 ml-1"
+                className="rounded-lg text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 whitespace-nowrap"
               >
-                <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`}>
+                <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`} className="flex items-center justify-center gap-1.5">
                   Report This
-                  <ArrowRight className="w-3 h-3 ml-1" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </Button>
               <Button
                 asChild
                 variant="outline"
                 size="sm"
-                className="rounded-lg text-[11px] h-8 px-3 border-border hover:bg-accent text-foreground flex-1"
+                className="rounded-lg text-xs h-9 border-border hover:bg-accent text-foreground flex-1 whitespace-nowrap"
               >
-                <Link href={`/feed?category=${selectedSpot.category}`}>
+                <Link href={`/feed?category=${selectedSpot.category}`} className="flex items-center justify-center">
                   See Feed
                 </Link>
               </Button>
