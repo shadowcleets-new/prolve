@@ -543,13 +543,13 @@ export default function InteractiveBlueprint() {
           })}
         </div>
 
-        {/* ── Zoom-out overlay button (only while zoomed) ─────── */}
+        {/* ── Zoom-out & Edge Navigation overlay controls (only while zoomed) ─────── */}
         {selectedSpot && (
-          <div className="absolute inset-0 z-30 pointer-events-none">
+          <>
             {/* Zoom-out pill — top right */}
             <button
               onClick={zoomOut}
-              className="pointer-events-auto absolute top-3 right-3 flex items-center gap-1.5 bg-background/90 backdrop-blur-sm border border-border/60 text-foreground text-[10px] font-semibold px-2.5 py-1.5 rounded-full shadow-lg hover:bg-accent transition-all duration-200 active:scale-95"
+              className="absolute top-3 right-3 flex items-center gap-1.5 bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/60 text-foreground text-[10px] font-semibold px-2.5 py-1.5 rounded-full shadow-lg hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto"
               aria-label="Zoom out to full view"
             >
               <ZoomOut className="w-3 h-3" />
@@ -559,43 +559,24 @@ export default function InteractiveBlueprint() {
             {/* Arrow navigation — prev / next — centred on left & right edges */}
             <button
               onClick={() => navigate(-1)}
-              className="pointer-events-auto absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto"
               aria-label="Previous issue"
             >
               <ChevronLeft className="w-4 h-4 text-foreground" />
             </button>
             <button
               onClick={() => navigate(1)}
-              className="pointer-events-auto absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto"
               aria-label="Next issue"
             >
               <ChevronRight className="w-4 h-4 text-foreground" />
             </button>
-
-            {/* Dot indicator strip — bottom centre */}
-            <div className="pointer-events-auto absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm px-2.5 py-1.5 rounded-full border border-border/40 shadow">
-              {hotspots.map((spot, i) => (
-                <button
-                  key={spot.id}
-                  onClick={() => setSelectedSpotId(spot.id)}
-                  aria-label={`Go to issue ${i + 1}: ${spot.title}`}
-                  className={`rounded-full transition-all duration-300 ${
-                    spot.id === selectedSpotId
-                      ? 'w-4 h-2 bg-primary'
-                      : 'w-2 h-2 bg-muted-foreground/40 hover:bg-muted-foreground/70'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
+          </>
         )}
-      </div>
 
-      {/* ── Detail Panel ────────────────────────────────────────── */}
-      <div className="relative min-h-[160px] bg-background border-t border-border/40 p-4 flex flex-col justify-between shrink-0">
+        {/* ── Detail Card Overlay ────────────────────────────────────── */}
         {selectedSpot ? (
-          <div className="flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
-
+          <div className="absolute bottom-4 left-4 right-4 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-4 rounded-xl border border-border/60 shadow-lg flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300 pointer-events-auto">
             {/* Header row */}
             <div className="flex justify-between items-start">
               <div className="flex-1 min-w-0 pr-2">
@@ -632,7 +613,7 @@ export default function InteractiveBlueprint() {
             </div>
 
             {/* Arrow nav row + CTA buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 mt-1">
               {/* Prev / Next compact buttons */}
               <button
                 onClick={() => navigate(-1)}
@@ -641,6 +622,23 @@ export default function InteractiveBlueprint() {
               >
                 <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
               </button>
+              
+              {/* Dot indicators in card */}
+              <div className="flex items-center gap-1.5 mx-1">
+                {hotspots.map((spot, i) => (
+                  <button
+                    key={spot.id}
+                    onClick={() => setSelectedSpotId(spot.id)}
+                    aria-label={`Go to issue ${i + 1}`}
+                    className={`rounded-full transition-all duration-300 ${
+                      spot.id === selectedSpotId
+                        ? 'w-3 h-1.5 bg-primary'
+                        : 'w-1.5 h-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60'
+                    }`}
+                  />
+                ))}
+              </div>
+
               <button
                 onClick={() => navigate(1)}
                 className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
@@ -653,10 +651,10 @@ export default function InteractiveBlueprint() {
               <Button
                 asChild
                 size="sm"
-                className="rounded-lg text-[11px] h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/90 flex-1"
+                className="rounded-lg text-[11px] h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 ml-1"
               >
                 <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`}>
-                  Report What You Want
+                  Report This
                   <ArrowRight className="w-3 h-3 ml-1" />
                 </Link>
               </Button>
@@ -667,15 +665,14 @@ export default function InteractiveBlueprint() {
                 className="rounded-lg text-[11px] h-8 px-3 border-border hover:bg-accent text-foreground flex-1"
               >
                 <Link href={`/feed?category=${selectedSpot.category}`}>
-                  Explore Feed
+                  See Feed
                 </Link>
               </Button>
             </div>
           </div>
-
         ) : (
-          /* Default idle state */
-          <div className="h-full flex flex-col justify-center items-center text-center py-2 space-y-2 animate-in fade-in duration-300">
+          /* Default idle state overlay — pointer-events-none to let users click through to hotspots */
+          <div className="absolute bottom-4 left-4 right-4 z-30 bg-background/95 dark:bg-background/90 backdrop-blur-md p-4 rounded-xl border border-border/40 shadow-md text-center flex flex-col items-center justify-center gap-2 animate-in fade-in duration-300 pointer-events-none">
             <div className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium tracking-wide text-primary bg-primary/5 rounded-full border border-primary/10">
               <Sparkles className="w-3 h-3 text-primary animate-pulse" />
               <span>We know about these issues &amp; hundreds more</span>
