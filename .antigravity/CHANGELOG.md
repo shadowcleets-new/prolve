@@ -1,5 +1,10 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/voice-auto-interpretation → staging] - Automatic Bilingual Voice Recognition & Live Translation (082759d)
+- Removed manual microphone language toggle button. Locked microphone recognition to `hi-IN` to allow seamless automatic bilingual Hinglish/Hindi/English voice-typing.
+- Added a high-fidelity "Real-Time Speech Interpretation" panel in Step 1 of the submit flow.
+- The new panel displays the number of complaints detected, dynamically lists the categorized issues for each part of the sentence, and shows the translated English text in real time so the user can verify our interpretation immediately.
+
 ## [ag/speech-hinglish-complaints → staging] - Hinglish Voice Input & Multi-Complaint Split (73688da)
 - Configured speech recognition language option to toggle between English and Hindi/Hinglish (`hi-IN`) to accurately capture spoken Hinglish phrases without dropping words.
 - Defaulted the speech microphone language to `hi-IN` to ensure Hinglish complaints are prioritized and captured correctly.
