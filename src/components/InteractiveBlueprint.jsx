@@ -670,21 +670,7 @@ export default function InteractiveBlueprint() {
               </Button>
             </div>
           </div>
-        ) : (
-          /* Default idle state overlay — pointer-events-none to let users click through to hotspots */
-          <div className="absolute bottom-4 left-4 right-4 z-30 bg-background/95 dark:bg-background/90 backdrop-blur-md p-4 rounded-xl border border-border/40 shadow-md text-center flex flex-col items-center justify-center gap-2 animate-in fade-in duration-300 pointer-events-none">
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium tracking-wide text-primary bg-primary/5 rounded-full border border-primary/10">
-              <Sparkles className="w-3 h-3 text-primary animate-pulse" />
-              <span>We know about these issues &amp; hundreds more</span>
-            </div>
-            <p className="text-xs text-foreground font-serif font-semibold leading-snug max-w-[280px]">
-              Select an outfit above and tap any pulsing dot to tell us what you want brands to change.
-            </p>
-            <p className="text-[10px] text-muted-foreground leading-normal max-w-[260px] font-sans">
-              We look up to your voice to demand the exact pocket sizes, fabrics, and proportions you need.
-            </p>
-          </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
