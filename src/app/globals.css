@@ -21,9 +21,15 @@
   --destructive: 0.52 0.12 20;       /* Muted red/rose */
   --destructive-foreground: 1 0 0;
   --border: 0.89 0.008 70;           /* Warm beige/stone #E6DFD9 */
-  --input: 0.89 0.008 70;
   --ring: 0.41 0.115 36.3;
   --radius: 8px;
+
+  /* Hotspots: high-contrast monochrome black */
+  --hotspot: oklch(0 0 0);
+  --hotspot-glow: oklch(0 0 0 / 0.15);
+  --hotspot-border: oklch(0 0 0 / 0.45);
+
+
 
   /* Border radii */
   --radius-full: 9999px;
@@ -73,21 +79,34 @@
   --border: 0.24 0.008 40;
   --input: 0.24 0.008 40;
   --ring: 0.52 0.11 36;
+
+  /* Hotspots: high-contrast monochrome white */
+  --hotspot: oklch(1 0 0);
+  --hotspot-glow: oklch(1 0 0 / 0.15);
+  --hotspot-border: oklch(1 0 0 / 0.45);
 }
 
 @layer base {
   * {
     @apply border-border;
+    /* All elements transition colours smoothly by default.
+       The ripple overlay hides the real DOM while we apply the new
+       theme class, so we keep a short transition for continuity. */
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease,
+      fill 0.25s ease,
+      stroke 0.25s ease,
+      box-shadow 0.25s ease;
   }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
     font-feature-settings: "rlig" 1, "calt" 1;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
   h1, h2, h3, h4, h5, h6, .font-serif {
     font-family: var(--font-serif);
-    transition: color 0.3s ease;
   }
 }
 
@@ -116,6 +135,28 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Sleek, near-invisible but functional scrollbar */
+.scrollbar-sleek::-webkit-scrollbar {
+  height: 3px;
+  width: 3px;
+}
+.scrollbar-sleek::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-sleek::-webkit-scrollbar-thumb {
+  background: oklch(var(--muted-foreground) / 0.2);
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+.scrollbar-sleek::-webkit-scrollbar-thumb:hover {
+  background: oklch(var(--muted-foreground) / 0.45);
+}
+.scrollbar-sleek {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(var(--muted-foreground) / 0.2) transparent;
+}
+
 
 /* Anti-screenshot */
 body.anti-screenshot-active {
@@ -184,3 +225,122 @@ body.anti-screenshot-active::after {
   }
 }
 
+/* Premium animations utilities */
+:root {
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.transition-all-premium {
+  transition: all 0.4s var(--ease-out-cubic);
+}
+
+.transition-transform-premium {
+  transition: transform 0.4s var(--ease-out-back);
+}
+
+/* 1. Micro audio wave bar animation */
+@keyframes wave-bounce {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.animate-wave-1 { animation: wave-bounce 0.8s ease-in-out infinite; }
+.animate-wave-2 { animation: wave-bounce 0.6s ease-in-out infinite 0.15s; }
+.animate-wave-3 { animation: wave-bounce 0.9s ease-in-out infinite 0.3s; }
+.animate-wave-4 { animation: wave-bounce 0.7s ease-in-out infinite 0.45s; }
+
+/* 2. SVG draw animation */
+@keyframes stroke-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.animate-stroke-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: stroke-draw 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.2s;
+}
+
+/* 3. Confetti burst animation */
+@keyframes sparkle-burst {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.animate-sparkle-burst {
+  animation: sparkle-burst 0.6s var(--ease-out-cubic) forwards;
+}
+
+/* 4. Spring pop */
+@keyframes spring-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  65% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.animate-spring-pop {
+  animation: spring-pop 0.45s var(--ease-out-back) forwards;
+}
+
+/* 5. Circular ripple upvote burst */
+@keyframes ripple-burst {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.animate-ripple-burst {
+  animation: ripple-burst 0.4s var(--ease-out-cubic) forwards;
+}
+
+/* 6. Step transition slide-fade */
+@keyframes step-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.animate-step-slide-in {
+  animation: step-slide-in 0.5s var(--ease-out-cubic) forwards;
+}
+
+/* ─── Theme Ripple Overlay ──────────────────────────────────────────
+   The overlay is a full-screen div that sits on top of everything.
+   It carries the destination theme's CSS class so its background
+   colour reflects the new theme.  We animate clip-path from a tiny
+   circle (at the toggle button) to a circle large enough to cover
+   the entire viewport, then destroy the element.
+   All real DOM elements transition their colours underneath via the
+   0.25 s transition on every element above, creating the split effect
+   as the circle edge sweeps through them.
+─────────────────────────────────────────────────────────────────── */
+.theme-ripple-overlay {
+  /* No colour transitions on the overlay itself — it must snap */
+  transition: clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path;
+  /* Internal elements (if any) also snap */
+}
+.theme-ripple-overlay * {
+  transition: none !important;
+}

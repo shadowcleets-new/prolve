@@ -1,5 +1,107 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/voice-auto-interpretation → staging] - Automatic Bilingual Voice Recognition & Live Translation (082759d)
+- Removed manual microphone language toggle button. Locked microphone recognition to `hi-IN` to allow seamless automatic bilingual Hinglish/Hindi/English voice-typing.
+- Added a high-fidelity "Real-Time Speech Interpretation" panel in Step 1 of the submit flow.
+- The new panel displays the number of complaints detected, dynamically lists the categorized issues for each part of the sentence, and shows the translated English text in real time so the user can verify our interpretation immediately.
+
+## [ag/speech-hinglish-complaints → staging] - Hinglish Voice Input & Multi-Complaint Split (73688da)
+- Configured speech recognition language option to toggle between English and Hindi/Hinglish (`hi-IN`) to accurately capture spoken Hinglish phrases without dropping words.
+- Defaulted the speech microphone language to `hi-IN` to ensure Hinglish complaints are prioritized and captured correctly.
+- Extended the mock classification engine to split multi-complaint compound inputs using Hinglish/Hindi conjunctions (like `aur`, `और`) and resolve categories and issues using Devanagari keyword matching.
+- Implemented English translation mappings for Devanagari and Hinglish auxiliary verbs to avoid jumbled translations in the mock classification previews.
+- Normalized category-specific issue tags (`utility` vs `pockets`) dynamically to match category taxonomy specifications.
+
+## [ag/hotspot-color-black → staging] - High-Contrast Black/White Hotspot Colors (637352b)
+- Switched the hotspot colors from teal to high-contrast monochrome styles. Hotspot dots, ping rings, and outer rotating dashed circles are now rendered in solid **black** in light mode and glowing **white** in dark mode, ensuring high aesthetic style and visibility on both the light cream background and terracotta/rust-colored garments.
+
+## [ag/hotspot-refinements → staging] - Hotspot Replacements, Sleek Scrollbar & Custom Colors (f2b55b3)
+- Replaced the pocket-related hotspot on **Dresses** with **"Hard-to-reach Zipper"** ("Invisible side or back zippers are placed in awkward angles, making it nearly impossible to dress or undress without assistance, and they frequently snag on the lining.") to match actual dress design logic since customers typically carry purses.
+- Restored the horizontal scrollbar to the apparel category selection tab list. Built a custom scrollbar utility `.scrollbar-sleek` that is thin (3px), rounded, and very close to invisible (subtle transparency) but remains functional and responsive to hover states.
+- Implemented a custom horizontal scroll listener translating vertical mouse wheel events to horizontal scroll (`scrollLeft += e.deltaY`) for smooth desktop navigation across tabs.
+- Added a transition cross-fade effect when changing apparel categories. The image viewport scale-fades out slightly, blurs by 2px, updates the active clothing, and fades back in smoothly over 200ms to eliminate abrupt image swaps.
+- Configured a high-contrast glowing **turquoise-cyan** color palette for the pulsating hotspot core dot, ping animation, and rotating dashed outer cut line circle (`var(--hotspot)`) to ensure high visibility against the rust-colored garments.
+
+## [ag/theme-ripple-transition → staging] - Radial Ripple Theme Transition (e73c667)
+- Replaced the instant CSS class toggle with a cinematic **radial clip-path ripple** that expands outward from the exact center of the theme toggle button.
+- A full-screen overlay div carrying the destination theme's background colour is mounted and its `clip-path: circle()` is animated from `0px` at the button position to `200vmax`, sweeping across the entire viewport in ~680ms with a `cubic-bezier(0.22, 1, 0.36, 1)` ease.
+- At the midpoint (~340ms) the real `.dark` class is toggled on `<html>`, so each element's own 0.25s colour transitions kick in — elements at the circle's leading edge appear half-old, half-new as the wave passes through them, exactly as requested.
+- Added a universal 0.25s property transition (`background-color`, `color`, `border-color`, `fill`, `stroke`, `box-shadow`) to all elements in `@layer base` so every piece of UI participates naturally in the sweep.
+- The toggle button itself sits above the overlay (`z-[9999]`) so users can see it animate simultaneously.
+- Overlay is destroyed after the animation completes with zero layout reflow or jank.
+
+## [ag/stepper-ui-polish → staging] - Unified Timeline Step Indicator (9156752)
+- Replaced the awkward "pill + dot separator" step indicator on `/submit` with a clean, professional **connected timeline stepper**.
+- Each step now shows a circular numbered node connected by an animated sliding bar that fills left-to-right as the user progresses.
+- Completed steps swap their number for a **checkmark icon** and fill with the primary colour.
+- The active step's circle glows with a subtle `ring-4 ring-primary/10` and scales up 5%, while inactive steps are visually de-emphasised at `muted-foreground/60`.
+- Labels animate their colour: completed → `text-primary`, current → `text-foreground font-semibold`, upcoming → `text-muted-foreground/60`.
+- Works cleanly on all screen sizes: short labels (`Frustration`, `Origin`, `Review`) on mobile, full labels on ≥sm.
+
+
+## [ag/premium-animations-details] - Premium Animations, Mic Visualizer & Success Checkmark (d0766ba)
+- Implemented sliding workflow transitions in the submit page for horizontal step slide-in/out effects.
+- Replaced static mic pulse with a multi-bar CSS audio wave visualizer bouncing dynamically at different frequencies when voice recording is active.
+- Configured a drawing SVG checkmark that draws its path elastically, accompanied by an expanding circular sparkle confetti burst overlay.
+- Added sliding active backdrops for category filter pills in the Shared Feed page.
+- Implemented a bouncy upvote spring scale popup and circular upvote ripple burst.
+
+## [ag/premium-animations-details] - Sliding Tab Backdrop & Hotspot Glowing Rings (ea8c049)
+- Designed an active tab sliding backdrop slider using a react-ref coordinate measurement technique that moves smoothly behind categories in the Interactive Blueprint explorer.
+- Applied a slow-rotating outer glow ring element around the active pulsing hotspot.
+- Animated the details card overlay to slide up and fade in simultaneously.
+
+## [ag/premium-animations-details] - Theme Toggle 360 Spin & requestAnimationFrame Counter (3952611)
+- Added a 360-degree rotation and elastic spring bounce to the theme toggle button's sun/moon icon.
+- Enhanced `AnimatedCounter` to use `requestAnimationFrame` and a cubic ease-out calculation for smooth deceleration.
+- Implemented hover lifts and icon scaling for the homepage Quick Frustration Tap cards.
+
+## [ag/premium-animations-details] - Global Page Transitions & Header sliding underlines (5c2461c)
+- Created a hardware-accelerated, path-keyed navigation route transition wrapper `PageTransition.jsx`.
+- Integrated `<PageTransition>` in the root `layout.js` to animate page loads.
+- Polished logo `Sparkles` hover rotations and created smooth sliding underlines for header navigation links.
+
+## [ag/mobile-hotspot-optimization → staging] - Optimize Category Tabs Padding for Mobile (330c5f8)
+- Increased horizontal and vertical padding of the blueprint category tabs on mobile screens (`px-3.5 py-2`) to ensure larger touch targets and prevent accidental mis-clicks.
+
+## [ag/mobile-hotspot-optimization → staging] - Optimize Hotspots & CTAs for Mobile View (f6c6a4f)
+- Increased CTA button heights to `h-11` (44px) on mobile viewports for easy touch target accessibility, scaling back to `h-9` on desktop.
+- Expanded touch target areas of left/right arrow navigation, card prev/next controls, and close buttons to >= 44px using pseudo-element overlays (`after:inset-[-6px]` and `after:inset-[-8px]`).
+- Verified zero regressions and fully compiled with production Next.js build.
+
+## [ag/realign-hotspots → staging] - Fine-Tune Hotspot Coordinates (bd59e06)
+- Fine-tuned coordinate positions for all 9 apparel items (Dresses, Tops, Shirts, Jeans, Pants, Kurtis, Salwar Kameez, Ethnic Fusion, Activewear) in `InteractiveBlueprint.jsx` to sit precisely on the physical features of the garments in the 9:16 photos.
+- Verified compilation and output against local Next.js production build.
+
+## [ag/optimize-mobile-blueprint → staging] - Hotspot Coordinate Realignment & Wording Matching (59d51e8)
+- Repositioned coordinates for all misplaced hotspots across all 9 categories (Dresses, Tops, Shirts, Jeans, Pants, Kurtis, Salwar Kameez, Ethnic Fusion, Activewear) to align perfectly with the physical features visible in the 9:16 real garment photos.
+- Updated Tops tab hotspot descriptions and titles to fit a trench coat (restricted shoulder movement, waist belt slip, shallow coat pockets, dragging coat length) rather than cropped tees.
+- Renamed Kurtis side slits to side seams to match the flared button-down A-line design.
+- Replaced Salwar Kameez dupatta length and bottom transparency complaints with contrast sleeve tightness and unlined body fabric complaints to match the single contrast-sleeve kameez.
+- Aligned Ethnic Fusion complaints to a mandarin collar, sequined sleeve chafing, jacket skirt weight, and front loop closures.
+- Repositioned Activewear hotspots precisely on the sports bra flatlock seam, leggings waistband, leggings glute/hip squat sheerness, and leggings side pocket.
+
+## [ag/optimize-mobile-blueprint → staging] - Mobile Overlay Polish & Smooth Easing (743e430)
+- Optimized details card overlay position on mobile to sit tightly at `bottom-2.5` (`10px` offset) rather than floating at `76px` high, giving the zoomed hotspot maximum breathing room in the viewport.
+- Adjusted zoomed camera center offset `ty` to `0.32` to center the target hotspot perfectly in the visible portion of the viewport above the card overlay.
+- Fixed desktop CTA button layout: configured buttons to use `md:flex-initial md:w-auto md:px-6` (instead of stretching full-width via `flex-1`) and centered them horizontally (`md:justify-center`) to look premium and compact on desktop screens.
+- Replaced the jarring linear ease-out panning transition with a majestic `0.75s` ease-in-out-cubic curve (`cubic-bezier(0.65, 0, 0.35, 1)`) for cinematic camera movement.
+- Added a content-based fade-in transition (`key={selectedSpot.id}`) to the details card text to prevent instant content jumps when switching hotspots.
+
+## [ag/pan-zoom-smooth-ctas → staging] - Smooth Camera Pans & Two-Row CTAs (4863e46)
+- Implemented smooth coordinate-based translation and scaling transformations in `zoomStyle` to allow seamless camera pans between hotspots without origin-jumping glitches.
+- Redesigned details card layout into two clean rows: navigation controls centered on Row 1, and full-width side-by-side CTA buttons on Row 2 to prevent text wrapping on desktop.
+- Clamped translations between `0%` and `-90%` to guarantee the image never slides off-viewport showing the background.
+
+## [ag/hide-idle-overlay → staging] - Hide Idle Details Card (2760f13)
+- Removed default idle state overlay container to keep garment fully clean and visible on load.
+- Details card overlay is now brought in dynamically only after the user clicks a pulsing hotspot.
+
+## [ag/overlay-hotspot-details → staging] - Viewport Detail Overlay (ce2a762)
+- Repositioned the hotspot details card and default idle state inside the aspect-[9/16] viewport as absolute overlays.
+- Added dot indicators inside the card for tab navigation.
+- Removed the separate bottom details panel container to eliminate layout shifts on click and make problems instantly visible on mobile without scrolling.
+
 ## [main] - Production Release (b4dbcd3) — 2026-05-28
 Promoted `staging` → `main`. Vercel production deployment triggered.
 - **Interactive Blueprint Explorer** — 7 outfit categories, 28 pulsing hotspots, camera zoom-in on click, deep-linked submit/feed CTAs

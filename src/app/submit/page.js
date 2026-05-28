@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   Loader2, 
   CheckCircle2, 
+  Check,
   AlertCircle, 
   ArrowRight, 
   ArrowLeft,
@@ -65,6 +66,8 @@ function SubmitFormContent() {
   const [step, setStep] = useState('description'); // description | details | verify | success
   const [loading, setLoading] = useState(false);
   const [classification, setClassification] = useState(null);
+  const [classifications, setClassifications] = useState([]);
+  const [currentClassificationIndex, setCurrentClassificationIndex] = useState(0);
   const [error, setError] = useState('');
   const [placeholder, setPlaceholder] = useState('');
 
@@ -128,7 +131,7 @@ function SubmitFormContent() {
         const rec = new SpeechRecognition();
         rec.continuous = true;
         rec.interimResults = false;
-        rec.lang = 'en-IN'; // Optimized for Indian accents, supporting Hinglish/Hindi pronunciations
+        rec.lang = 'hi-IN'; // Default to hi-IN which handles bilingual English/Hinglish/Hindi inputs flawlessly
 
         rec.onresult = (event) => {
           const transcript = event.results[event.results.length - 1][0].transcript;
@@ -190,8 +193,8 @@ function SubmitFormContent() {
         });
         if (res.ok) {
           const data = await res.json();
-          if (!data.error) {
-            setLiveClassification({ ...data, text: trimmedText });
+          if (!data.error && data.problems && data.problems.length > 0) {
+            setLiveClassification({ ...data.problems[0], allProblems: data.problems, text: trimmedText });
           } else if (data.error === 'not_apparel') {
             setLiveClassification({ error: 'not_apparel', text: trimmedText });
           }
@@ -227,6 +230,8 @@ function SubmitFormContent() {
         return;
       }
       setClassification(liveClassification);
+      setClassifications(liveClassification.allProblems || [liveClassification]);
+      setCurrentClassificationIndex(0);
       setStep('details');
       return;
     }
@@ -251,8 +256,13 @@ function SubmitFormContent() {
         return; 
       }
 
-      setClassification(data);
-      setLiveClassification({ ...data, text: trimmedText });
+      const firstProb = data.problems?.[0] || data;
+      const allProbs = data.problems || [data];
+
+      setClassification(firstProb);
+      setClassifications(allProbs);
+      setCurrentClassificationIndex(0);
+      setLiveClassification({ ...firstProb, allProblems: allProbs, text: trimmedText });
       setStep('details');
     } catch (err) {
       setError('Connection lost. Please check your network and try again.');
@@ -268,54 +278,55 @@ function SubmitFormContent() {
     }
     setError('');
     
-    let updatedClassification = { ...classification };
-    // Merge manual category override if selected during step 1
+    let updatedClassifications = [...classifications];
     if (selectedCategory && classification) {
-      updatedClassification = {
+      const updated = {
         ...classification,
         category: selectedCategory,
         issueType: CATEGORIES[selectedCategory]?.issues[classification.issueType] 
           ? classification.issueType 
           : Object.keys(CATEGORIES[selectedCategory].issues)[0]
       };
-      setClassification(updatedClassification);
+      setClassification(updated);
+      updatedClassifications[currentClassificationIndex] = updated;
+      setClassifications(updatedClassifications);
     }
     
-    if (autoSubmit && classification && classification.confidence >= 0.8) {
+    if (autoSubmit && updatedClassifications.length > 0 && updatedClassifications.every(c => c.confidence >= 0.8)) {
       setLoading(true);
       setError('');
-      
-      // Optimistic transition
       const previousStep = step;
       setStep('success');
 
       try {
-        const res = await fetch('/api/problems', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            original_text: text.trim(),
-            translated_text: updatedClassification.translatedText,
-            detected_language: updatedClassification.detectedLanguage,
-            category: updatedClassification.category,
-            issue_type: updatedClassification.issueType,
-            suggested_title: updatedClassification.suggestedTitle,
-            severity: updatedClassification.severity,
-            sentiment: updatedClassification.sentiment,
-            confidence: updatedClassification.confidence,
-            user_edited: false,
-            city: city.trim(),
-            state: state.trim(),
-            major_outfit_source: majorOutfitSource.trim(),
-          })
+        const promises = updatedClassifications.map(item => {
+          return fetch('/api/problems', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              original_text: text.trim(),
+              translated_text: item.translatedText,
+              detected_language: item.detectedLanguage,
+              category: item.category,
+              issue_type: item.issueType,
+              suggested_title: item.suggestedTitle,
+              severity: item.severity,
+              sentiment: item.sentiment,
+              confidence: item.confidence,
+              user_edited: false,
+              city: city.trim(),
+              state: state.trim(),
+              major_outfit_source: majorOutfitSource.trim(),
+            })
+          });
         });
-        if (!res.ok) {
-          // Rollback on server error
+        const responses = await Promise.all(promises);
+        const allOk = responses.every(res => res.ok);
+        if (!allOk) {
           setStep(previousStep);
-          setError('Failed to record submission. Please try again.');
+          setError('Failed to record some submissions. Please try again.');
         }
       } catch (err) {
-        // Rollback on network error
         setStep(previousStep);
         setError('Database submission failed. Check your connection.');
       } finally {
@@ -329,38 +340,38 @@ function SubmitFormContent() {
   async function handleFinalSubmit() {
     setLoading(true);
     setError('');
-    
-    // Optimistic transition
     const previousStep = step;
     setStep('success');
 
     try {
-      const res = await fetch('/api/problems', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          original_text: text.trim(),
-          translated_text: classification.translatedText,
-          detected_language: classification.detectedLanguage,
-          category: classification.category,
-          issue_type: classification.issueType,
-          suggested_title: classification.suggestedTitle,
-          severity: classification.severity,
-          sentiment: classification.sentiment,
-          confidence: classification.confidence,
-          user_edited: true,
-          city: city.trim(),
-          state: state.trim(),
-          major_outfit_source: majorOutfitSource.trim(),
-        })
+      const promises = classifications.map(item => {
+        return fetch('/api/problems', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            original_text: text.trim(),
+            translated_text: item.translatedText,
+            detected_language: item.detectedLanguage,
+            category: item.category,
+            issue_type: item.issueType,
+            suggested_title: item.suggestedTitle,
+            severity: item.severity,
+            sentiment: item.sentiment,
+            confidence: item.confidence,
+            user_edited: true,
+            city: city.trim(),
+            state: state.trim(),
+            major_outfit_source: majorOutfitSource.trim(),
+          })
+        });
       });
-      if (!res.ok) {
-        // Rollback on server error
+      const responses = await Promise.all(promises);
+      const allOk = responses.every(res => res.ok);
+      if (!allOk) {
         setStep(previousStep);
-        setError('Failed to record submission. Please try again.');
+        setError('Failed to record some submissions. Please try again.');
       }
     } catch (err) {
-      // Rollback on network error
       setStep(previousStep);
       setError('Database submission failed. Check your connection.');
     } finally {
@@ -371,13 +382,17 @@ function SubmitFormContent() {
   function handleEditClassification(field, value) {
     setClassification(prev => {
       const updated = { ...prev, [field]: value };
-      // Reset issueType if category changed and old issueType is not in new category
       if (field === 'category') {
         const issues = CATEGORIES[value]?.issues || {};
         if (!issues[prev.issueType]) {
           updated.issueType = Object.keys(issues)[0] || 'other';
         }
       }
+      setClassifications(arr => {
+        const copy = [...arr];
+        copy[currentClassificationIndex] = updated;
+        return copy;
+      });
       return updated;
     });
   }
@@ -393,18 +408,21 @@ function SubmitFormContent() {
       
       {/* Calm Step Indicator */}
       {step !== 'success' && (
-        <div className="space-y-4 border-b border-border/40 pb-6">
-          {/* Visual Progress Bar */}
-          <div className="w-full bg-muted h-1 rounded-full overflow-hidden">
+        <div className="relative px-1 pb-6 border-b border-border/40">
+          {/* Stepper Container */}
+          <div className="relative flex justify-between items-center w-full">
+            {/* Background Line (Track) */}
+            <div className="absolute top-[18px] left-[16.6%] right-[16.6%] h-[2px] bg-muted z-0 rounded-full" />
+            
+            {/* Foreground Progress Line */}
             <div 
-              className="bg-primary h-full transition-all duration-500 ease-out rounded-full"
-              style={{ 
-                width: step === 'description' ? '33.3%' : step === 'details' ? '66.6%' : '100%' 
+              className="absolute top-[18px] left-[16.6%] h-[2px] bg-primary z-0 rounded-full transition-all duration-500 ease-out"
+              style={{
+                width: step === 'description' ? '0%' : step === 'details' ? '50%' : '100%'
               }}
             />
-          </div>
-          {/* S1-3: flex with min-w-0 prevents step labels overflowing on narrow screens */}
-          <div className="flex items-center gap-1 text-xs font-sans">
+
+            {/* Step Nodes */}
             {stepsInfo.map((s, idx) => {
               const isCurrent = step === s.id;
               const isCompleted = 
@@ -412,17 +430,37 @@ function SubmitFormContent() {
                 (step === 'verify' && (s.id === 'description' || s.id === 'details'));
               
               return (
-                <div key={s.id} className="flex items-center gap-1 min-w-0">
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
-                    isCurrent 
-                      ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
-                      : isCompleted
-                      ? 'bg-primary/10 text-primary border border-primary/20'
-                      : 'bg-muted text-muted-foreground'
-                  }`}>
-                    {idx + 1}. <span className="hidden sm:inline">{s.label}</span><span className="inline sm:hidden">{s.shortLabel}</span>
-                  </span>
-                  {idx < 2 && <span className="text-muted-foreground/30 font-light shrink-0">·</span>}
+                <div key={s.id} className="flex flex-col items-center flex-1 relative z-10">
+                  {/* Circle Node */}
+                  <div 
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-300 font-sans border-2 ${
+                      isCurrent 
+                        ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_12px_oklch(var(--primary)/0.25)] ring-4 ring-primary/10 scale-105' 
+                        : isCompleted
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-card text-muted-foreground border-border/80'
+                    }`}
+                  >
+                    {isCompleted ? (
+                      <Check className="w-4 h-4 text-primary-foreground" />
+                    ) : (
+                      <span>{idx + 1}</span>
+                    )}
+                  </div>
+
+                  {/* Label */}
+                  <div className="mt-2 text-center px-1">
+                    <span className={`block text-[11px] sm:text-xs font-medium transition-colors duration-300 whitespace-nowrap ${
+                      isCurrent 
+                        ? 'text-foreground font-semibold' 
+                        : isCompleted
+                        ? 'text-primary font-medium'
+                        : 'text-muted-foreground/60'
+                    }`}>
+                      <span className="hidden sm:inline">{s.label}</span>
+                      <span className="inline sm:hidden">{s.shortLabel}</span>
+                    </span>
+                  </div>
                 </div>
               );
             })}
@@ -432,7 +470,7 @@ function SubmitFormContent() {
 
       {/* STEP 1: Description Ingestion */}
       {step === 'description' && (
-        <form onSubmit={handleAnalyzeDescription} className="space-y-6 animate-fade-in step-container-min-height">
+        <form onSubmit={handleAnalyzeDescription} className="space-y-6 animate-step-slide-in step-container-min-height">
           <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
               What needs to improve?
@@ -444,6 +482,11 @@ function SubmitFormContent() {
 
           {/* Description Textarea */}
           <div className="space-y-2">
+            <div className="flex justify-between items-center px-1">
+              <label htmlFor="frustration-description" className="text-xs font-semibold text-foreground font-sans">
+                Describe your clothing frustration
+              </label>
+            </div>
             <div className="relative">
               {/* S1-4: min-h-[130px] ensures enough writing space on mobile */}
               {/* S1-5: red border + ring when there's a validation error */}
@@ -475,8 +518,13 @@ function SubmitFormContent() {
                   title={isRecording ? 'Stop voice typing' : 'Start voice typing'}
                 >
                   {isRecording ? (
-                    <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider font-sans">
-                      <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-ping" />
+                    <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider font-sans">
+                      <div className="flex items-center gap-0.5 h-3.5 w-6 px-1">
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-1" />
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-2" />
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-3" />
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-4" />
+                      </div>
                       Listening
                     </span>
                   ) : (
@@ -497,20 +545,56 @@ function SubmitFormContent() {
               </span>
             )}
             {liveClassification && !isAnalyzing && (
-              <div className="flex flex-col gap-1.5 mt-2 animate-fade-in">
+              <div className="flex flex-col gap-3 mt-3 animate-in fade-in slide-in-from-top-2 duration-300 ease-out-cubic">
                 {liveClassification.error === 'not_apparel' ? (
                   <span className="text-[11px] text-amber-600 dark:text-amber-500 flex items-center gap-1.5 leading-normal font-sans">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     We might not identify this as a clothing issue. Try adding more specific details.
                   </span>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-muted-foreground font-sans">Detected:</span>
-                    <span className="px-2.5 py-0.5 text-xs rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-sans">
-                      <Sparkles className="w-3 h-3 text-primary animate-pulse" />
-                      {liveClassification.category?.replace('_', ' ')} / {liveClassification.issueType}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground font-sans">({Math.round(liveClassification.confidence * 100)}% match)</span>
+                  <div className="bg-muted/30 border border-border/50 rounded-xl p-4 space-y-3">
+                    <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                      <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider">
+                        Real-Time Speech Interpretation
+                      </span>
+                      <span className="text-[10px] text-muted-foreground/80 font-mono">
+                        ({liveClassification.allProblems?.length || 1} {(liveClassification.allProblems?.length || 1) === 1 ? 'complaint' : 'complaints'} detected)
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1">
+                      {(liveClassification.allProblems || [liveClassification]).map((prob, idx) => (
+                        <div key={idx} className="bg-card/50 border border-border/40 rounded-lg p-3 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-semibold text-foreground">
+                                {CATEGORIES[prob.category]?.label || prob.category}
+                              </span>
+                              <span className="text-muted-foreground text-[10px]">/</span>
+                              <span className="text-[11px] text-muted-foreground font-medium">
+                                {CATEGORIES[prob.category]?.issues[prob.issueType] || prob.issueType}
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-2 py-0.5 text-[9px] font-sans font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 capitalize">
+                                {prob.detectedLanguage}
+                              </span>
+                              <span className="text-[10px] text-muted-foreground">
+                                {Math.round(prob.confidence * 100)}% match
+                              </span>
+                            </div>
+                          </div>
+                          
+                          {prob.detectedLanguage !== 'english' && (
+                            <div className="text-[11px] text-muted-foreground leading-relaxed pl-1.5 border-l-2 border-primary/20">
+                              <span className="font-semibold text-[9px] uppercase tracking-wider text-muted-foreground/60 block mb-0.5">Translation</span>
+                              "{prob.translatedText}"
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -588,7 +672,7 @@ function SubmitFormContent() {
 
       {/* STEP 2: Geography & Source */}
       {step === 'details' && (
-        <form onSubmit={handleGoToVerify} className="space-y-6 animate-fade-in step-container-min-height">
+        <form onSubmit={handleGoToVerify} className="space-y-6 animate-step-slide-in step-container-min-height">
           <div className="space-y-2">
             <button 
               type="button" 
@@ -763,11 +847,19 @@ function SubmitFormContent() {
 
       {/* STEP 3: Review / Verify */}
       {step === 'verify' && classification && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-6 animate-step-slide-in">
           <div className="space-y-2">
             <button 
               type="button" 
-              onClick={() => setStep('details')}
+              onClick={() => {
+                if (currentClassificationIndex > 0) {
+                  const prevIdx = currentClassificationIndex - 1;
+                  setCurrentClassificationIndex(prevIdx);
+                  setClassification(classifications[prevIdx]);
+                } else {
+                  setStep('details');
+                }
+              }}
               className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -776,7 +868,12 @@ function SubmitFormContent() {
             <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
               Is this classification correct?
             </h1>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+            {classifications.length > 1 && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-primary bg-primary/5 rounded-full border border-primary/10">
+                Complaint {currentClassificationIndex + 1} of {classifications.length} ({CATEGORIES[classification.category]?.label || classification.category})
+              </div>
+            )}
+            <p className="text-muted-foreground text-sm leading-relaxed mt-1">
               Our initiative structures every frustration to identify macro trends. Feel free to refine how we categorized this.
             </p>
           </div>
@@ -883,35 +980,61 @@ function SubmitFormContent() {
             </div>
           )}
 
-          <Button 
-            onClick={handleFinalSubmit} 
-            disabled={loading}
-            className="w-full py-6 font-medium text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
-          >
-            {loading ? (
-              <span className="flex items-center justify-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" />
-                Sharing anonymously...
-              </span>
-            ) : (
-              'Confirm & Share Frustration'
-            )}
-          </Button>
+          {currentClassificationIndex < classifications.length - 1 ? (
+            <Button 
+              onClick={() => {
+                const nextIdx = currentClassificationIndex + 1;
+                setCurrentClassificationIndex(nextIdx);
+                setClassification(classifications[nextIdx]);
+              }} 
+              className="w-full py-6 font-medium text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+            >
+              Confirm &amp; Next Complaint
+            </Button>
+          ) : (
+            <Button 
+              onClick={handleFinalSubmit} 
+              disabled={loading}
+              className="w-full py-6 font-medium text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+            >
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" />
+                  Sharing anonymously...
+                </span>
+              ) : (
+                classifications.length > 1 ? 'Confirm & Share All Frustrations' : 'Confirm & Share Frustration'
+              )}
+            </Button>
+          )}
         </div>
       )}
 
       {/* STEP 4: Success View */}
       {step === 'success' && (
-        <div className="border border-border/40 bg-card rounded-2xl p-8 text-center space-y-6 shadow-sm animate-fade-in">
-          <div className="flex justify-center">
-            <CheckCircle2 className="w-14 h-14 text-emerald-500" />
+        <div className="border border-border/40 bg-card rounded-2xl p-8 text-center space-y-6 shadow-sm animate-step-slide-in">
+          <div className="flex justify-center relative">
+            <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center relative">
+              {/* Animated Sparkles around the circle */}
+              <div className="absolute inset-0 animate-sparkle-burst pointer-events-none rounded-full border-2 border-dashed border-emerald-500/40 scale-125" />
+              
+              <svg className="w-8 h-8 text-emerald-500 animate-spring-pop" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                <path className="animate-stroke-draw" strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
           </div>
           
           <div className="space-y-3">
             <h2 className="text-2xl font-bold text-foreground font-serif">Your voice has been added</h2>
             <p className="text-muted-foreground text-sm max-w-md mx-auto leading-relaxed">
-              Thank you for sharing. We've anonymously recorded your frustration:
-              <span className="block font-medium text-foreground mt-2 italic">"{classification?.suggestedTitle}"</span>
+              Thank you for sharing. We've anonymously recorded your frustrations:
+              <span className="block mt-2 space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
+                {classifications.map((c, i) => (
+                  <span key={i} className="block font-medium text-foreground text-xs italic bg-accent/40 px-3 py-1.5 border border-border/40 rounded-lg">
+                    "{c.suggestedTitle}"
+                  </span>
+                ))}
+              </span>
             </p>
           </div>
 

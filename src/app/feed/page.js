@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CATEGORY_LIST, CATEGORIES, SEVERITY_LEVELS } from '@/lib/categories';
@@ -71,6 +71,22 @@ function FeedContent() {
   const [locationSearch, setLocationSearch] = useState('');
   const [animatingVoteId, setAnimatingVoteId] = useState(null);
   const [expandedIds, setExpandedIds] = useState(new Set());
+
+  const [filterCoords, setFilterCoords] = useState({ left: 0, width: 0, top: 0, height: 0 });
+  const filterContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (!filterContainerRef.current) return;
+    const activeEl = filterContainerRef.current.querySelector('[data-active="true"]');
+    if (activeEl) {
+      setFilterCoords({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+        top: activeEl.offsetTop,
+        height: activeEl.offsetHeight,
+      });
+    }
+  }, [category, problems, loading]);
 
   function toggleExpand(id) {
     setExpandedIds(prev => {
@@ -240,31 +256,52 @@ function FeedContent() {
             Filter by Apparel Category
           </span>
           <div className="relative">
-            <div className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-none -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap">
+            <div 
+              ref={filterContainerRef}
+              className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-none -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap relative"
+            >
+              {/* Sliding active backdrop */}
+              {filterCoords.width > 0 && (
+                <div 
+                  className="absolute bg-primary rounded-full transition-all duration-300 ease-out-cubic pointer-events-none shadow-sm z-0"
+                  style={{
+                    left: `${filterCoords.left}px`,
+                    width: `${filterCoords.width}px`,
+                    top: `${filterCoords.top}px`,
+                    height: `${filterCoords.height}px`,
+                  }}
+                />
+              )}
+              
               <button
+                data-active={category === 'all'}
                 onClick={() => setCategory('all')}
-                className={`px-4 py-1.5 rounded-full text-xs transition-all border whitespace-nowrap shadow-sm ${
+                className={`relative z-10 px-4 py-1.5 rounded-full text-xs transition-all duration-300 border whitespace-nowrap ${
                   category === 'all' 
-                    ? 'bg-primary text-primary-foreground border-primary font-semibold'
-                    : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
+                    ? 'text-primary-foreground border-primary font-semibold shadow-sm'
+                    : 'bg-transparent text-muted-foreground border-transparent hover:border-muted-foreground/30 hover:text-foreground hover:bg-muted/40'
                 }`}
               >
                 All Apparel ({problems.length})
               </button>
-              {CATEGORY_LIST.map(cat => (
-                <button
-                  key={cat.id}
-                  onClick={() => setCategory(cat.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs transition-all border whitespace-nowrap shadow-sm ${
-                    category === cat.id 
-                      ? 'bg-primary text-primary-foreground border-primary font-semibold'
-                      : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
-                  }`}
-                >
-                  <span className="mr-1.5" style={{ color: category === cat.id ? 'inherit' : cat.color }}>●</span>
-                  {cat.label}
-                </button>
-              ))}
+              {CATEGORY_LIST.map(cat => {
+                const isActive = category === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    data-active={isActive}
+                    onClick={() => setCategory(cat.id)}
+                    className={`relative z-10 px-4 py-1.5 rounded-full text-xs transition-all duration-300 border whitespace-nowrap ${
+                      isActive 
+                        ? 'text-primary-foreground border-primary font-semibold shadow-sm'
+                        : 'bg-transparent text-muted-foreground border-transparent hover:border-muted-foreground/30 hover:text-foreground hover:bg-muted/40'
+                    }`}
+                  >
+                    <span className="mr-1.5" style={{ color: isActive ? 'inherit' : cat.color }}>●</span>
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
             {/* Fade gradient to signal more pills on mobile */}
             <div
@@ -491,16 +528,20 @@ function FeedContent() {
                       <button
                         onClick={() => !hasVoted && handleVote(p.id)}
                         disabled={hasVoted}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                        className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-300 overflow-hidden active:scale-95 ${
                           hasVoted 
                             ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 cursor-default'
                             : 'bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-primary'
-                        } ${animatingVoteId === p.id ? 'animate-heart-pulse shadow-sm' : ''}`}
+                        } ${animatingVoteId === p.id ? 'animate-spring-pop shadow-sm' : ''}`}
                       >
+                        {/* Pink ripple burst circle */}
+                        {animatingVoteId === p.id && (
+                          <span className="absolute inset-0 rounded-full bg-primary/20 animate-ripple-burst pointer-events-none" />
+                        )}
                         {hasVoted ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Validated</span>
+                            <Check className="w-3.5 h-3.5 text-emerald-600 animate-spring-pop" />
+                            <span className="animate-in fade-in duration-300">Validated</span>
                           </>
                         ) : (
                           <>
@@ -509,7 +550,7 @@ function FeedContent() {
                             <span className="inline sm:hidden">Agree</span>
                           </>
                         )}
-                        <span className="font-mono bg-muted/70 px-1.5 py-0.5 rounded text-[9px] font-bold text-foreground">
+                        <span className="relative z-10 font-mono bg-muted/70 px-1.5 py-0.5 rounded text-[9px] font-bold text-foreground transition-all duration-300">
                           {p.vote_count}
                         </span>
                       </button>

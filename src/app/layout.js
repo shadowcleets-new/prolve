@@ -47,6 +47,8 @@ import PublicChrome from '@/components/PublicChrome';
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
+import PageTransition from '@/components/PageTransition';
+
 export default async function RootLayout({ children }) {
   const headersList = await headers();
   const restrictCapture = headersList.get('x-restrict-capture') !== 'false';
@@ -76,7 +78,9 @@ export default async function RootLayout({ children }) {
         <SecurityGuard restrictCapture={restrictCapture} />
         <div className="page-bg" aria-hidden="true" />
         <PublicChrome>
-          {children}
+          <PageTransition>
+            {children}
+          </PageTransition>
         </PublicChrome>
         <Analytics />
         <SpeedInsights />

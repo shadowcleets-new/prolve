@@ -19,8 +19,8 @@ export default function Header() {
   return (
     <header className="fixed top-0 z-50 w-full border-b border-border/45 bg-background/95 backdrop-blur-sm">
       <div className="max-w-5xl w-full mx-auto px-6 flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 transition-all hover:opacity-90">
-          <Sparkles className="w-5 h-5 text-primary" />
+        <Link href="/" className="group flex items-center gap-2.5 transition-all hover:opacity-90">
+          <Sparkles className="w-5 h-5 text-primary transition-transform duration-300 group-hover:rotate-[15deg] group-hover:scale-110" />
           <div className="flex flex-col -space-y-0.5">
             <span className="text-lg font-bold tracking-tight text-foreground font-serif">PROLVE</span>
             <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase hidden sm:inline-block">Clothing Feedback Initiative</span>
@@ -34,10 +34,10 @@ export default function Header() {
               href={item.href}
               aria-current={pathname === item.href ? "page" : undefined}
               className={cn(
-                "text-sm font-medium transition-colors relative py-1",
+                "text-sm font-medium transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary after:origin-left after:transition-transform after:duration-300",
                 pathname === item.href 
-                  ? "text-primary font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary" 
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-primary font-semibold after:scale-x-100" 
+                  : "text-muted-foreground hover:text-foreground after:scale-x-0 hover:after:scale-x-100"
               )}
             >
               {item.label}

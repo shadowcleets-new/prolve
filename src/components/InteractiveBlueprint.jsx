@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { X, ArrowRight, Sparkles, ChevronLeft, ChevronRight, ZoomOut } from 'lucide-react';
@@ -33,14 +33,14 @@ const blueprints = {
         y: '55%',
       },
       {
-        id: 'dress-pockets',
-        title: 'Tiny / Missing Pockets',
-        desc: 'Dress pockets are decorative at best — too shallow to hold even a lip balm.',
-        promptText: 'What pocket depth or placement do you want as standard in all dresses?',
+        id: 'dress-zipper',
+        title: 'Hard-to-reach Zipper',
+        desc: 'Invisible side or back zippers are placed in awkward angles, making it nearly impossible to dress or undress without assistance, and they frequently snag on the lining.',
+        promptText: 'Would you pay more for a dress if it featured a smooth, side-placed zipper or a flexible stretch panel instead of a back-zip?',
         category: 'dresses',
-        issue: 'pockets',
-        x: '72%',
-        y: '52%',
+        issue: 'zipper',
+        x: '38%',
+        y: '38%',
       },
       {
         id: 'dress-length',
@@ -61,43 +61,43 @@ const blueprints = {
     hotspots: [
       {
         id: 'tops-transparency',
-        title: 'See-Through Fabrics',
-        desc: 'Blouses and work shirts are made paper-thin, revealing underwear unless layered.',
-        promptText: 'What fabric GSM or weave density do you need for single-layer opacity?',
+        title: 'Shallow Side Pockets',
+        desc: 'Side pockets are too shallow to hold a smartphone safely, and keys easily tear the thin inner lining.',
+        promptText: 'What pocket depth and lining durability standards do you expect for coats?',
         category: 'western_tops',
         issue: 'transparency',
-        x: '50%',
-        y: '42%',
+        x: '37%',
+        y: '54%',
       },
       {
         id: 'tops-gaping',
-        title: 'Bust Button Gaping',
-        desc: 'Standard button placements gap open at the chest, causing exposure risk when moving.',
-        promptText: 'Would you prefer hidden security buttons, inner snaps, or revised placement intervals?',
+        title: 'Slipping Waist Belt',
+        desc: 'The waist belt lacks secure loops and frequently slips loose, causing the coat to open up while walking.',
+        promptText: 'Would you prefer a double-loop buckle or inner button anchors to keep the belt secure?',
         category: 'western_tops',
         issue: 'buttons',
-        x: '50%',
-        y: '32%',
+        x: '52%',
+        y: '38%',
       },
       {
         id: 'tops-armholes',
-        title: 'Tight Armholes & Shoulders',
-        desc: 'Rigid woven shirts restrict shoulder mobility, making reaching or driving uncomfortable.',
-        promptText: 'How can cuts be redesigned (e.g. action backs, gussets) to improve comfort?',
+        title: 'Restricted Shoulder Movement',
+        desc: 'Tight armholes and stiff shoulder cuts restrict arm movement, especially when worn over sweaters or layers.',
+        promptText: 'What shoulder cut adjustments or gussets would you like to see for layered outerwear?',
         category: 'western_tops',
         issue: 'fit',
-        x: '22%',
+        x: '32%',
         y: '25%',
       },
       {
         id: 'tops-length',
-        title: 'Excessive Cropping',
-        desc: 'Standard tops are cropped too short, riding up and exposing the waist under normal movement.',
-        promptText: 'What minimum hem length (in inches or cm) do you want for basic tops?',
+        title: 'Excessive Coat Length',
+        desc: 'The coat hem is cut too long, causing it to drag on stairs and collect dirt under ordinary movement.',
+        promptText: 'What length choices (e.g. mid-thigh, knee, calf) should brands offer for outerwear?',
         category: 'western_tops',
         issue: 'length',
         x: '50%',
-        y: '68%',
+        y: '83%',
       },
     ],
   },
@@ -114,7 +114,7 @@ const blueprints = {
         category: 'western_tops',
         issue: 'fit',
         x: '50%',
-        y: '18%',
+        y: '25%',
       },
       {
         id: 'shirts-chest',
@@ -128,19 +128,19 @@ const blueprints = {
       },
       {
         id: 'shirts-back',
-        title: 'Boxy Back Fit',
+        title: 'Boxy Waist Fit',
         desc: 'Excess fabric bunches at the back because men\'s-style shirts ignore women\'s waist curves.',
         promptText: 'Do you want side-tie options, back darts, or stretch inserts to fix the boxy back?',
         category: 'western_tops',
         issue: 'fabric',
-        x: '75%',
-        y: '45%',
+        x: '72%',
+        y: '60%',
       },
       {
         id: 'shirts-transparency',
-        title: 'Sheer Shirt Fabric',
-        desc: 'White and pastel shirts are frequently translucent, requiring a camisole underneath.',
-        promptText: 'What minimum GSM weave do you expect for an opaque everyday shirt?',
+        title: 'Thin / Sheer Fabric',
+        desc: 'Even solid-colored linen and cotton shirts are often woven too thin, making them translucent under sunlight and showing undergarment outlines.',
+        promptText: 'What minimum fabric weight (GSM) do you expect for a standard opaque button-down?',
         category: 'western_tops',
         issue: 'transparency',
         x: '50%',
@@ -160,8 +160,8 @@ const blueprints = {
         promptText: 'What cut changes or stretch waistband materials do you want to eliminate the gap?',
         category: 'jeans',
         issue: 'waist',
-        x: '50%',
-        y: '22%',
+        x: '38%',
+        y: '18%',
       },
       {
         id: 'jeans-pockets',
@@ -170,8 +170,8 @@ const blueprints = {
         promptText: 'Exactly what pocket length or shape do you want to hold everyday carry securely?',
         category: 'jeans',
         issue: 'pockets',
-        x: '28%',
-        y: '38%',
+        x: '38%',
+        y: '21%',
       },
       {
         id: 'jeans-thigh',
@@ -180,8 +180,8 @@ const blueprints = {
         promptText: 'What fabric reinforcement or stitch pattern do you want brands to use to stop inner thigh rips?',
         category: 'jeans',
         issue: 'thigh_wear',
-        x: '50%',
-        y: '58%',
+        x: '45%',
+        y: '35%',
       },
       {
         id: 'jeans-stretch',
@@ -190,8 +190,8 @@ const blueprints = {
         promptText: 'What cotton-to-stretch ratio or shape retention standard do you want for all-day wear?',
         category: 'jeans',
         issue: 'stretch',
-        x: '50%',
-        y: '76%',
+        x: '38%',
+        y: '54%',
       },
     ],
   },
@@ -202,13 +202,13 @@ const blueprints = {
     hotspots: [
       {
         id: 'pants-rise',
-        title: 'Low Rise Exposure',
-        desc: 'Trouser waistbands sit too low, exposing the lower back when sitting or bending.',
-        promptText: 'What rise height (low / mid / high) should be the baseline for everyday trousers?',
+        title: 'Waistband Digging',
+        desc: 'High-waisted trousers fit perfectly while standing but dig painfully into the stomach and ribs when sitting.',
+        promptText: 'Would you prefer elasticated back panels or contoured waistbands to prevent sitting discomfort?',
         category: 'jeans',
         issue: 'waist',
         x: '50%',
-        y: '22%',
+        y: '19%',
       },
       {
         id: 'pants-pockets',
@@ -217,8 +217,8 @@ const blueprints = {
         promptText: 'Should functional side pockets be mandatory on all women\'s trousers?',
         category: 'jeans',
         issue: 'pockets',
-        x: '72%',
-        y: '38%',
+        x: '71%',
+        y: '25%',
       },
       {
         id: 'pants-thigh',
@@ -227,8 +227,8 @@ const blueprints = {
         promptText: 'Should brands offer separate waist and hip sizing like men\'s trousers?',
         category: 'jeans',
         issue: 'sizing',
-        x: '50%',
-        y: '55%',
+        x: '59%',
+        y: '45%',
       },
       {
         id: 'pants-length',
@@ -237,8 +237,8 @@ const blueprints = {
         promptText: 'Which inseam lengths (petite / regular / tall) should every trouser come in?',
         category: 'jeans',
         issue: 'length',
-        x: '50%',
-        y: '82%',
+        x: '59%',
+        y: '81%',
       },
     ],
   },
@@ -264,18 +264,18 @@ const blueprints = {
         promptText: 'How deep and on which side do you want functional pockets integrated into kurtis?',
         category: 'kurtis',
         issue: 'utility',
-        x: '70%',
-        y: '52%',
+        x: '63%',
+        y: '48%',
       },
       {
         id: 'kurtis-stitching',
-        title: 'Weak Side Slits',
-        desc: 'Stitching unravels at the top of the side slits during ordinary sitting or movement.',
-        promptText: 'What reinforced stitches or bar-tack details do you want brands to apply to side slits?',
+        title: 'Weak Side Seams',
+        desc: 'Stitching unravels along the side seams under standard movement or sitting, leading to fabric splitting.',
+        promptText: 'What reinforced stitches or bar-tack details do you want brands to apply to side seams?',
         category: 'kurtis',
         issue: 'durability',
-        x: '30%',
-        y: '72%',
+        x: '31%',
+        y: '58%',
       },
       {
         id: 'kurtis-bleeding',
@@ -285,7 +285,7 @@ const blueprints = {
         category: 'kurtis',
         issue: 'bleeding',
         x: '50%',
-        y: '85%',
+        y: '84%',
       },
     ],
   },
@@ -306,19 +306,19 @@ const blueprints = {
       },
       {
         id: 'salwar-dupatta',
-        title: 'Short Dupatta Length',
-        desc: 'Dupattas are cut too short or narrow to drape properly, sliding off shoulders constantly.',
-        promptText: 'What exact dupatta length or width do you want standard in sets?',
+        title: 'Tight Contrast Sleeves',
+        desc: 'The contrast sleeves are cut extremely narrow compared to the main body, restricting elbow and arm movement when bent.',
+        promptText: 'Should brands adopt a standard arm-circumference ratio for sleeve sizing?',
         category: 'salwar_kameez',
         issue: 'dupatta',
-        x: '28%',
+        x: '32%',
         y: '32%',
       },
       {
         id: 'salwar-transparency',
-        title: 'Transparent Salwar Fabric',
-        desc: 'Bottom fabrics are frequently sheer and require separate linings to be wearable.',
-        promptText: 'What fabric weight or lining thickness do you expect for salwar bottoms?',
+        title: 'Unlined Body Fabric',
+        desc: 'The lightweight fabric of the kameez is semi-sheer and unlined, showing outlines unless worn with a full camisole.',
+        promptText: 'What fabric thickness or lining weight do you want brands to include as standard?',
         category: 'salwar_kameez',
         issue: 'transparency',
         x: '50%',
@@ -331,8 +331,8 @@ const blueprints = {
         promptText: 'What stitch count or thread reinforcement should brands use to secure vents?',
         category: 'salwar_kameez',
         issue: 'stitching',
-        x: '72%',
-        y: '42%',
+        x: '65%',
+        y: '30%',
       },
     ],
   },
@@ -343,43 +343,43 @@ const blueprints = {
     hotspots: [
       {
         id: 'fusion-drape',
-        title: 'Loose Pre-Stitched Drapes',
-        desc: 'Pre-draped pleats and cowls sag or look asymmetrical due to weak snap fasteners.',
-        promptText: 'What built-in pins, secure hooks, or adjustable ties do you want to keep drapes clean?',
+        title: 'Tight Mandarin Collar',
+        desc: 'The stiff embroidered collar is cut too tight, pressing against the throat when fully closed.',
+        promptText: 'What neck circumference standards or collar height should brands adopt for comfort?',
         category: 'ethnic_fusion',
         issue: 'attachment',
         x: '50%',
-        y: '28%',
+        y: '16%',
       },
       {
         id: 'fusion-sequins',
         title: 'Sequined Fabric Chafing',
-        desc: 'Border sequins scratch and chafe against the arms and thighs when moving.',
-        promptText: 'What border linings or soft satin backings do you want to keep sequined edges comfortable?',
+        desc: 'Border sequins and embroidery scratch and chafe against the arms and wrists when moving.',
+        promptText: 'What border linings or soft satin backings do you want to keep embroidered edges comfortable?',
         category: 'ethnic_fusion',
         issue: 'comfort',
-        x: '72%',
-        y: '48%',
+        x: '71%',
+        y: '44%',
       },
       {
         id: 'fusion-weight',
         title: 'Uncomfortable Outfit Weight',
-        desc: 'Heavy fusion skirts drag the waistband down, putting pressure on hips.',
+        desc: 'Heavy fusion skirts or jackets drag the waistband down, putting pressure on hips and shoulders.',
         promptText: 'What inner support bands, adjustable drawstrings, or straps do you want to distribute weight?',
         category: 'ethnic_fusion',
         issue: 'weight',
-        x: '50%',
-        y: '62%',
+        x: '38%',
+        y: '58%',
       },
       {
         id: 'fusion-hardware',
-        title: 'Fragile Skirt Zippers',
-        desc: 'Weak plastic zippers split or break under the tension of heavy skirts.',
-        promptText: 'Should heavy-duty metal zippers or safety clasp locks be standard on fusion skirts?',
+        title: 'Weak Front Closures',
+        desc: 'The front metal loops and buttons are poorly attached, easily popping open under chest tension.',
+        promptText: 'Should heavy-duty snap buttons or concealed zipper closures be standard on fusion shirts?',
         category: 'ethnic_fusion',
         issue: 'pricing',
-        x: '30%',
-        y: '78%',
+        x: '50%',
+        y: '28%',
       },
     ],
   },
@@ -395,8 +395,8 @@ const blueprints = {
         promptText: 'What waistband height or interior grip lining do you want to keep activewear secure?',
         category: 'activewear',
         issue: 'elastic',
-        x: '50%',
-        y: '30%',
+        x: '67%',
+        y: '21%',
       },
       {
         id: 'active-squat',
@@ -405,28 +405,28 @@ const blueprints = {
         promptText: 'What weave thickness or test standards do you demand for activewear opacity?',
         category: 'activewear',
         issue: 'transparency',
-        x: '35%',
-        y: '55%',
+        x: '58%',
+        y: '33%',
       },
       {
         id: 'active-pockets',
-        title: 'No Secure Pockets',
-        desc: 'No pockets or tiny key pockets that cannot hold a phone during outdoor runs.',
-        promptText: 'Where do you want phone pockets placed on activewear (side, back waistband)?',
+        title: 'Bouncing Side Pockets',
+        desc: 'Side pockets are too shallow or loose, causing smartphones to bounce heavily or slip out during runs.',
+        promptText: 'Do you prefer zipper closures or compression elastic bands to lock phones in side pockets?',
         category: 'activewear',
         issue: 'pockets',
-        x: '68%',
-        y: '48%',
+        x: '80%',
+        y: '35%',
       },
       {
         id: 'active-seams',
         title: 'Chafing Flatlock Seams',
-        desc: 'Abrasive thread or poor seam routing causes skin irritation during high-intensity training.',
+        desc: 'Abrasive thread or poor flatlock seam routing on sports bras and leggings causes skin irritation during high-intensity training.',
         promptText: 'What thread softness or flatlock stitch routes do you want for irritation-free exercise?',
         category: 'activewear',
         issue: 'durability',
-        x: '50%',
-        y: '72%',
+        x: '22%',
+        y: '31%',
       },
     ],
   },
@@ -437,18 +437,56 @@ const blueprints = {
 // ---------------------------------------------------------------------------
 export default function InteractiveBlueprint() {
   const [activeTab, setActiveTab] = useState('dresses');
+  const [displayTab, setDisplayTab] = useState('dresses');
+  const [isChanging, setIsChanging] = useState(false);
   const [selectedSpotId, setSelectedSpotId] = useState(null);
+  const [tabCoords, setTabCoords] = useState({ left: 0, width: 0 });
+  const containerRef = useRef(null);
 
-  const activeBlueprint = blueprints[activeTab];
+  // Horizontal scroll via mouse wheel
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const onWheel = (e) => {
+      if (e.deltaY !== 0) {
+        e.preventDefault();
+        container.scrollLeft += e.deltaY * 0.8;
+      }
+    };
+    container.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      container.removeEventListener('wheel', onWheel);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const activeEl = containerRef.current.querySelector('[data-active="true"]');
+    if (activeEl) {
+      setTabCoords({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+      });
+    }
+  }, [activeTab]);
+
+  const activeBlueprint = blueprints[displayTab];
   const hotspots = activeBlueprint.hotspots;
   const selectedIndex = hotspots.findIndex((s) => s.id === selectedSpotId);
   const selectedSpot = selectedIndex >= 0 ? hotspots[selectedIndex] : null;
 
   // Switch tab → reset selection
   const handleTabChange = useCallback((key) => {
-    setActiveTab(key);
+    if (key === activeTab) return;
+    setIsChanging(true);
     setSelectedSpotId(null);
-  }, []);
+    setActiveTab(key);
+    
+    setTimeout(() => {
+      setDisplayTab(key);
+      setIsChanging(false);
+    }, 200);
+  }, [activeTab]);
 
   // Click dot → zoom in (or zoom out if same dot)
   const handleSpotClick = useCallback((spot) => {
@@ -458,47 +496,79 @@ export default function InteractiveBlueprint() {
   // Arrow navigation — wraps around
   const navigate = useCallback((dir) => {
     setSelectedSpotId((prev) => {
-      const list = blueprints[activeTab].hotspots;
+      const list = blueprints[displayTab].hotspots;
       const idx = list.findIndex((s) => s.id === prev);
       const next = (idx + dir + list.length) % list.length;
       return list[next].id;
     });
-  }, [activeTab]);
+  }, [displayTab]);
 
   // Zoom out
   const zoomOut = useCallback(() => setSelectedSpotId(null), []);
 
-  // Cinematic zoom transform
+  // Cinematic pan and zoom transition using translate + scale to prevent origin jumping glitches
   const zoomStyle = selectedSpot
-    ? {
-        transform: 'scale(1.9)',
-        transformOrigin: `${selectedSpot.x} ${selectedSpot.y}`,
-        transition: 'transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-      }
+    ? (() => {
+        const S = 1.9;
+        const px = parseFloat(selectedSpot.x) / 100;
+        const py = parseFloat(selectedSpot.y) / 100;
+        
+        // Calculate translation relative to image dimensions (0.5 centers horizontally, 0.32 vertically)
+        let tx = (0.5 - S * px) * 100;
+        let ty = (0.32 - S * py) * 100;
+        
+        // Clamp translations so we never show background at image edges
+        const maxScroll = (1 - S) * 100; // -90%
+        tx = Math.max(maxScroll, Math.min(0, tx));
+        ty = Math.max(maxScroll, Math.min(0, ty));
+        
+        return {
+          transform: `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${S})`,
+          transformOrigin: '0 0',
+          transition: 'transform 0.75s cubic-bezier(0.65, 0, 0.35, 1)', // Smooth ease-in-out deceleration
+        };
+      })()
     : {
-        transform: 'scale(1)',
-        transformOrigin: 'center center',
-        transition: 'transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        transform: 'translate(0%, 0%) scale(1)',
+        transformOrigin: '0 0',
+        transition: 'transform 0.6s cubic-bezier(0.65, 0, 0.35, 1)',
       };
 
   return (
     <div className="relative w-full max-w-sm md:max-w-none rounded-2xl overflow-hidden border border-border/60 shadow-lg bg-card hover:shadow-xl transition-shadow duration-500 flex flex-col">
 
       {/* ── Category Tabs ───────────────────────────────────────── */}
-      <div className="bg-accent/40 border-b border-border/40 p-3 flex gap-2 overflow-x-auto scrollbar-none shrink-0">
-        {Object.entries(blueprints).map(([key, data]) => (
-          <button
-            key={key}
-            onClick={() => handleTabChange(key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              activeTab === key
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'bg-background border border-border/50 text-muted-foreground hover:text-foreground hover:bg-accent'
-            }`}
-          >
-            {data.label}
-          </button>
-        ))}
+      <div 
+        ref={containerRef}
+        className="bg-accent/40 border-b border-border/40 p-3 flex gap-2 overflow-x-auto scrollbar-sleek shrink-0 relative"
+      >
+        {/* Sliding active backdrop */}
+        {tabCoords.width > 0 && (
+          <div 
+            className="absolute top-3 bottom-3 bg-primary rounded-lg transition-all duration-300 ease-out-cubic pointer-events-none shadow-sm z-0"
+            style={{
+              left: `${tabCoords.left}px`,
+              width: `${tabCoords.width}px`
+            }}
+          />
+        )}
+        {Object.entries(blueprints).map(([key, data]) => {
+          const isActive = activeTab === key;
+          return (
+            <button
+              key={key}
+              data-active={isActive}
+              onClick={() => handleTabChange(key)}
+              className={`relative z-10 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-300 ${
+                isActive
+                  ? 'text-primary-foreground'
+                  : 'bg-transparent border border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'
+              }`}
+            >
+              {data.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* ── Image Viewport ──────────────────────────────────────── */}
@@ -506,7 +576,12 @@ export default function InteractiveBlueprint() {
       <div className="aspect-[9/16] relative bg-accent select-none shrink-0 overflow-hidden">
 
         {/* Zoomable layer */}
-        <div className="w-full h-full relative" style={zoomStyle}>
+        <div 
+          className={`w-full h-full relative transition-all duration-200 ease-out-cubic ${
+            isChanging ? 'opacity-0 scale-[0.98] blur-[2px]' : 'opacity-100 scale-100 blur-0'
+          }`}
+          style={zoomStyle}
+        >
           <img
             src={activeBlueprint.image}
             alt={`${activeBlueprint.label} illustration`}
@@ -528,28 +603,40 @@ export default function InteractiveBlueprint() {
               >
                 {/* Ping ring — suppressed when this dot is active (already zoomed in) */}
                 {!isActive && (
-                  <span className="absolute w-6 h-6 rounded-full bg-primary/30 animate-ping" />
+                  <span 
+                    className="absolute w-6 h-6 rounded-full animate-ping" 
+                    style={{ backgroundColor: 'var(--hotspot-glow)' }}
+                  />
+                )}
+                {/* Outer rotating glow ring for active hotspot */}
+                {isActive && (
+                  <span 
+                    className="absolute inset-1.5 rounded-full border border-dashed animate-spin [animation-duration:8s] scale-150 z-0" 
+                    style={{ borderColor: 'var(--hotspot-border)' }}
+                  />
                 )}
                 {/* Core dot */}
                 <span
                   className={`relative z-10 rounded-full border-2 border-background shadow-lg transition-all duration-300 ${
-                    isActive
-                      ? 'w-5 h-5 bg-primary scale-125 ring-2 ring-primary/40'
-                      : 'w-3.5 h-3.5 bg-primary/80 group-hover/spot:bg-primary group-hover/spot:scale-110'
+                    isActive ? 'w-5 h-5 scale-125' : 'w-3.5 h-3.5 group-hover/spot:scale-110'
                   }`}
+                  style={{
+                    backgroundColor: 'var(--hotspot)',
+                    boxShadow: isActive ? '0 0 0 3px var(--hotspot-glow)' : 'none'
+                  }}
                 />
               </button>
             );
           })}
         </div>
 
-        {/* ── Zoom-out overlay button (only while zoomed) ─────── */}
+        {/* ── Zoom-out & Edge Navigation overlay controls (only while zoomed) ─────── */}
         {selectedSpot && (
-          <div className="absolute inset-0 z-30 pointer-events-none">
+          <>
             {/* Zoom-out pill — top right */}
             <button
               onClick={zoomOut}
-              className="pointer-events-auto absolute top-3 right-3 flex items-center gap-1.5 bg-background/90 backdrop-blur-sm border border-border/60 text-foreground text-[10px] font-semibold px-2.5 py-1.5 rounded-full shadow-lg hover:bg-accent transition-all duration-200 active:scale-95"
+              className="absolute top-3 right-3 flex items-center gap-1.5 bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/60 text-foreground text-[10px] font-semibold px-2.5 py-1.5 rounded-full shadow-lg hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto"
               aria-label="Zoom out to full view"
             >
               <ZoomOut className="w-3 h-3" />
@@ -559,135 +646,121 @@ export default function InteractiveBlueprint() {
             {/* Arrow navigation — prev / next — centred on left & right edges */}
             <button
               onClick={() => navigate(-1)}
-              className="pointer-events-auto absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto after:absolute after:inset-[-6px] after:content-['']"
               aria-label="Previous issue"
             >
               <ChevronLeft className="w-4 h-4 text-foreground" />
             </button>
             <button
               onClick={() => navigate(1)}
-              className="pointer-events-auto absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-background/90 dark:bg-background/80 backdrop-blur-sm border border-border/50 rounded-full shadow-md hover:bg-accent transition-all duration-200 active:scale-95 z-30 pointer-events-auto after:absolute after:inset-[-6px] after:content-['']"
               aria-label="Next issue"
             >
               <ChevronRight className="w-4 h-4 text-foreground" />
             </button>
-
-            {/* Dot indicator strip — bottom centre */}
-            <div className="pointer-events-auto absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm px-2.5 py-1.5 rounded-full border border-border/40 shadow">
-              {hotspots.map((spot, i) => (
-                <button
-                  key={spot.id}
-                  onClick={() => setSelectedSpotId(spot.id)}
-                  aria-label={`Go to issue ${i + 1}: ${spot.title}`}
-                  className={`rounded-full transition-all duration-300 ${
-                    spot.id === selectedSpotId
-                      ? 'w-4 h-2 bg-primary'
-                      : 'w-2 h-2 bg-muted-foreground/40 hover:bg-muted-foreground/70'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
+          </>
         )}
-      </div>
 
-      {/* ── Detail Panel ────────────────────────────────────────── */}
-      <div className="relative min-h-[160px] bg-background border-t border-border/40 p-4 flex flex-col justify-between shrink-0">
+        {/* ── Detail Card Overlay ────────────────────────────────────── */}
         {selectedSpot ? (
-          <div className="flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="absolute bottom-2.5 sm:bottom-3 left-2.5 sm:left-3 right-2.5 sm:right-3 z-40 bg-background/95 dark:bg-background/90 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-border/60 shadow-lg pointer-events-auto animate-in fade-in slide-in-from-bottom-5 duration-500 ease-out-cubic">
+            <div key={selectedSpot.id} className="flex flex-col gap-2 sm:gap-3 animate-in fade-in duration-300">
+              {/* Header row */}
+              <div className="flex justify-between items-start">
+                <div className="flex-1 min-w-0 pr-2">
+                  <span className="text-[9px] uppercase tracking-wider font-semibold text-primary block">
+                    Frustration Highlighted · {selectedIndex + 1} of {hotspots.length}
+                  </span>
+                  <span className="text-sm text-foreground font-serif font-bold block mt-0.5 leading-snug">
+                    {selectedSpot.title}
+                  </span>
+                </div>
+                {/* Close / zoom-out */}
+                <button
+                  onClick={zoomOut}
+                  className="relative text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-accent transition-colors shrink-0 -mt-1 -mr-1 after:absolute after:inset-[-8px] after:content-['']"
+                  aria-label="Zoom out to full view"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
-            {/* Header row */}
-            <div className="flex justify-between items-start">
-              <div className="flex-1 min-w-0 pr-2">
-                <span className="text-[9px] uppercase tracking-wider font-semibold text-primary block">
-                  Frustration Highlighted · {selectedIndex + 1} of {hotspots.length}
+              {/* Description */}
+              <p className="text-[11px] text-muted-foreground leading-normal font-sans -mt-1 line-clamp-3 sm:line-clamp-none">
+                {selectedSpot.desc}
+              </p>
+
+              {/* Empowerment prompt */}
+              <div className="bg-accent/40 border-l-2 border-primary/40 px-2 py-1.5 rounded-r">
+                <span className="text-[9px] font-bold text-foreground block font-sans">
+                  💡 How can we make this problem go away?
                 </span>
-                <span className="text-sm text-foreground font-serif font-bold block mt-0.5 leading-snug">
-                  {selectedSpot.title}
+                <span className="text-[10px] text-muted-foreground leading-snug block mt-0.5">
+                  {selectedSpot.promptText}
                 </span>
               </div>
-              {/* Close / zoom-out */}
-              <button
-                onClick={zoomOut}
-                className="text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-accent transition-colors shrink-0 -mt-1 -mr-1"
-                aria-label="Zoom out to full view"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
 
-            {/* Description */}
-            <p className="text-[11px] text-muted-foreground leading-normal font-sans -mt-1">
-              {selectedSpot.desc}
-            </p>
+              {/* Arrow nav row (Navigation) */}
+              <div className="flex items-center justify-center gap-4 py-0.5">
+                <button
+                  onClick={() => navigate(-1)}
+                  className="relative w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0 after:absolute after:inset-[-8px] after:content-['']"
+                  aria-label="Previous issue"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+                
+                {/* Dot indicators in card */}
+                <div className="flex items-center gap-1.5 mx-1">
+                  {hotspots.map((spot, i) => (
+                    <button
+                      key={spot.id}
+                      onClick={() => setSelectedSpotId(spot.id)}
+                      aria-label={`Go to issue ${i + 1}`}
+                      className={`rounded-full transition-all duration-300 ${
+                        spot.id === selectedSpotId
+                          ? 'w-3.5 h-1.5 bg-primary'
+                          : 'w-1.5 h-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60'
+                      }`}
+                    />
+                  ))}
+                </div>
 
-            {/* Empowerment prompt */}
-            <div className="bg-accent/40 border-l-2 border-primary/40 px-2 py-1.5 rounded-r">
-              <span className="text-[9px] font-bold text-foreground block font-sans">
-                💡 How can we make this problem go away?
-              </span>
-              <span className="text-[10px] text-muted-foreground leading-snug block mt-0.5">
-                {selectedSpot.promptText}
-              </span>
-            </div>
+                <button
+                  onClick={() => navigate(1)}
+                  className="relative w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0 after:absolute after:inset-[-8px] after:content-['']"
+                  aria-label="Next issue"
+                >
+                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </div>
 
-            {/* Arrow nav row + CTA buttons */}
-            <div className="flex items-center gap-2">
-              {/* Prev / Next compact buttons */}
-              <button
-                onClick={() => navigate(-1)}
-                className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
-                aria-label="Previous issue"
-              >
-                <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
-              </button>
-              <button
-                onClick={() => navigate(1)}
-                className="w-7 h-7 flex items-center justify-center rounded-full border border-border hover:bg-accent transition-colors shrink-0"
-                aria-label="Next issue"
-              >
-                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
-              </button>
-
-              {/* CTAs */}
-              <Button
-                asChild
-                size="sm"
-                className="rounded-lg text-[11px] h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/90 flex-1"
-              >
-                <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`}>
-                  Report What You Want
-                  <ArrowRight className="w-3 h-3 ml-1" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="rounded-lg text-[11px] h-8 px-3 border-border hover:bg-accent text-foreground flex-1"
-              >
-                <Link href={`/feed?category=${selectedSpot.category}`}>
-                  Explore Feed
-                </Link>
-              </Button>
+              {/* CTAs row */}
+              <div className="flex gap-2 w-full justify-center">
+                <Button
+                  asChild
+                  size="sm"
+                  className="rounded-lg text-xs h-11 md:h-9 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
+                >
+                  <Link href={`/submit?category=${selectedSpot.category}&issue=${selectedSpot.issue}`} className="flex items-center justify-center gap-1.5">
+                    Report This
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="rounded-lg text-xs h-11 md:h-9 border-border hover:bg-accent text-foreground flex-1 md:flex-initial md:w-auto md:px-6 whitespace-nowrap"
+                >
+                  <Link href={`/feed?category=${selectedSpot.category}`} className="flex items-center justify-center">
+                    See Feed
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
-
-        ) : (
-          /* Default idle state */
-          <div className="h-full flex flex-col justify-center items-center text-center py-2 space-y-2 animate-in fade-in duration-300">
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium tracking-wide text-primary bg-primary/5 rounded-full border border-primary/10">
-              <Sparkles className="w-3 h-3 text-primary animate-pulse" />
-              <span>We know about these issues &amp; hundreds more</span>
-            </div>
-            <p className="text-xs text-foreground font-serif font-semibold leading-snug max-w-[280px]">
-              Select an outfit above and tap any pulsing dot to tell us what you want brands to change.
-            </p>
-            <p className="text-[10px] text-muted-foreground leading-normal max-w-[260px] font-sans">
-              We look up to your voice to demand the exact pocket sizes, fabrics, and proportions you need.
-            </p>
-          </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

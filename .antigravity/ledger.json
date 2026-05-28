@@ -1,5 +1,181 @@
 [
   {
+    "commit": "082759d",
+    "timestamp": "2026-05-29T01:00:00+05:30",
+    "branch": "ag/voice-auto-interpretation",
+    "description": "feat(speech): auto-detect voice input using hi-IN and display real-time bilingual translation interpretation card",
+    "files": [
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "73688da",
+    "timestamp": "2026-05-29T00:54:00+05:30",
+    "branch": "ag/speech-hinglish-complaints",
+    "description": "feat(speech): support Hinglish voice input toggle and multi-complaint parsing/translation in mock classifier",
+    "files": [
+      "src/app/submit/page.js",
+      "src/lib/gemini.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "637352b4a105aba739d052acc944cbdbf5a6c3bf",
+    "timestamp": "2026-05-29T00:46:00+05:30",
+    "branch": "ag/hotspot-color-black",
+    "description": "feat(ux): switch hotspot colors to high contrast black in light mode and white in dark mode",
+    "files": [
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "f2b55b3b41abb5209bd98fceaa8e3a3a6d63a57a",
+    "timestamp": "2026-05-29T00:36:00+05:30",
+    "branch": "ag/hotspot-refinements",
+    "description": "feat(ux): replace dress pockets with zipper, restore sleek scrollbar, add horizontal wheel scroll, fade-blur category transitions, and high-contrast turquoise-cyan hotspots",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx",
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "e73c667",
+    "timestamp": "2026-05-28T21:26:00+05:30",
+    "branch": "ag/theme-ripple-transition",
+    "description": "feat(ux): radial clip-path ripple theme transition from toggle button origin — circle expands outward revealing new theme; mid-animation real class applied for half-and-half element split effect",
+    "files": [
+      "src/components/ThemeToggle.jsx",
+      "src/app/globals.css"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "9156752",
+    "timestamp": "2026-05-28T21:24:00+05:30",
+    "branch": "ag/stepper-ui-polish",
+    "description": "feat(ux): redesign step progress indicator with unified timeline nodes — circular numbered steps, sliding connector bar, checkmark completion icons, and per-step label transitions",
+    "files": [
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+
+    "commit": "d0766ba9c1b5e2ae2baebd89f95727b99f349313",
+    "timestamp": "2026-05-28T20:25:00+05:30",
+    "description": "feat(ux): implement submit page step horizontal slide-in, micro audio wave visualizer, success drawing checkmark, feed filter active backdrop, and spring upvote pop with ripple bursts",
+    "files": [
+      "src/app/submit/page.js",
+      "src/app/feed/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "ea8c049c832ac8aa6d413c6fa72dea4aee6a3c9f",
+    "timestamp": "2026-05-28T20:22:00+05:30",
+    "description": "feat(ux): implement category tabs sliding active backdrop, hotspot rotating outer glow rings, and details card slide-up animations",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "395261188ab7cd7e0c68e40c84211ce0f19de0d6",
+    "timestamp": "2026-05-28T20:20:00+05:30",
+    "description": "feat(ux): implement sun/moon rotation and spring pop theme switch, counter requestAnimationFrame ease-out timing, and quick taps animations",
+    "files": [
+      "src/components/ThemeToggle.jsx",
+      "src/app/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "5c2461cd02f5af486248af6e3ad041f23d2ad637",
+    "timestamp": "2026-05-28T20:18:00+05:30",
+    "description": "feat(ux): implement global page transitions, sparkles logo animations, and sliding active links",
+    "files": [
+      "src/app/globals.css",
+      "src/app/layout.js",
+      "src/components/Header.jsx",
+      "src/components/PageTransition.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "330c5f8502f1a6f8ff535c5b96f1fa7c164bf210",
+    "timestamp": "2026-05-28T20:05:00+05:30",
+    "description": "feat(ux): optimize category tabs padding for mobile viewports",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "f6c6a4fb1d31fa2e0222f7cc4fe143c7bfa168a7",
+    "timestamp": "2026-05-28T20:02:00+05:30",
+    "description": "feat(ux): optimize hotspot navigation and cta button sizes for mobile viewports",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "bd59e068f5a6d0bd8d38bcf0a60a71d58761bbfe",
+    "timestamp": "2026-05-28T19:40:00+05:30",
+    "description": "feat(ux): fine-tune hotspot coordinates to sit precisely on the physical garments",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "59d51e851ecb5bef4919ace801e01ab35862a3b2",
+    "timestamp": "2026-05-28T16:30:00+05:30",
+    "description": "feat(ux): realign hotspot coordinates and rewrite complaints to match physical garments",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "743e43049b0b940907488534e1ef0401e1155109",
+    "timestamp": "2026-05-28T14:20:00+05:30",
+    "description": "feat(ux): optimize mobile card spacing, desktop button widths, and ease-in-out camera transitions",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "4863e4624d6ea284a4e2d3a4fde609d94e702091",
+    "timestamp": "2026-05-28T14:09:00+05:30",
+    "description": "feat(ux): implement smooth camera pan transitions and two-row CTA buttons layout",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "2760f135b5a034293f0b2405786ed8be361869e5",
+    "timestamp": "2026-05-28T13:59:00+05:30",
+    "description": "feat(ux): remove default idle card overlay to keep garment clean until clicked",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "ce2a762742d5506d4397355623bf77c7c1091be6",
+    "timestamp": "2026-05-28T13:45:00+05:30",
+    "description": "feat(ux): move details card into image viewport overlay",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "b4dbcd389628813605afede9461696ac3a0f3330",
     "timestamp": "2026-05-28T09:18:00+05:30",
     "description": "release: promote staging to production — interactive blueprint, zoom hotspots, ethnic wear, mobile UX fixes, sleek scrollbar",
