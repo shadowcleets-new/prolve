@@ -432,7 +432,7 @@ function SubmitFormContent() {
 
       {/* STEP 1: Description Ingestion */}
       {step === 'description' && (
-        <form onSubmit={handleAnalyzeDescription} className="space-y-6 animate-fade-in step-container-min-height">
+        <form onSubmit={handleAnalyzeDescription} className="space-y-6 animate-step-slide-in step-container-min-height">
           <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight text-foreground font-serif">
               What needs to improve?
@@ -475,8 +475,13 @@ function SubmitFormContent() {
                   title={isRecording ? 'Stop voice typing' : 'Start voice typing'}
                 >
                   {isRecording ? (
-                    <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider font-sans">
-                      <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-ping" />
+                    <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider font-sans">
+                      <div className="flex items-center gap-0.5 h-3.5 w-6 px-1">
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-1" />
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-2" />
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-3" />
+                        <span className="w-0.5 h-full bg-destructive rounded-full origin-bottom animate-wave-4" />
+                      </div>
                       Listening
                     </span>
                   ) : (
@@ -497,7 +502,7 @@ function SubmitFormContent() {
               </span>
             )}
             {liveClassification && !isAnalyzing && (
-              <div className="flex flex-col gap-1.5 mt-2 animate-fade-in">
+              <div className="flex flex-col gap-1.5 mt-2 animate-in fade-in zoom-in-95 duration-300 ease-out-cubic">
                 {liveClassification.error === 'not_apparel' ? (
                   <span className="text-[11px] text-amber-600 dark:text-amber-500 flex items-center gap-1.5 leading-normal font-sans">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -506,7 +511,11 @@ function SubmitFormContent() {
                 ) : (
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-muted-foreground font-sans">Detected:</span>
-                    <span className="px-2.5 py-0.5 text-xs rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-sans">
+                    <span className={`px-2.5 py-0.5 text-xs rounded-full border flex items-center gap-1 font-sans transition-all ${
+                      liveClassification.confidence >= 0.8
+                        ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 shadow-[0_0_12px_rgba(16,185,129,0.1)]'
+                        : 'bg-primary/10 text-primary border border-primary/20'
+                    }`}>
                       <Sparkles className="w-3 h-3 text-primary animate-pulse" />
                       {liveClassification.category?.replace('_', ' ')} / {liveClassification.issueType}
                     </span>
@@ -588,7 +597,7 @@ function SubmitFormContent() {
 
       {/* STEP 2: Geography & Source */}
       {step === 'details' && (
-        <form onSubmit={handleGoToVerify} className="space-y-6 animate-fade-in step-container-min-height">
+        <form onSubmit={handleGoToVerify} className="space-y-6 animate-step-slide-in step-container-min-height">
           <div className="space-y-2">
             <button 
               type="button" 
@@ -763,7 +772,7 @@ function SubmitFormContent() {
 
       {/* STEP 3: Review / Verify */}
       {step === 'verify' && classification && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-6 animate-step-slide-in">
           <div className="space-y-2">
             <button 
               type="button" 
@@ -902,9 +911,16 @@ function SubmitFormContent() {
 
       {/* STEP 4: Success View */}
       {step === 'success' && (
-        <div className="border border-border/40 bg-card rounded-2xl p-8 text-center space-y-6 shadow-sm animate-fade-in">
-          <div className="flex justify-center">
-            <CheckCircle2 className="w-14 h-14 text-emerald-500" />
+        <div className="border border-border/40 bg-card rounded-2xl p-8 text-center space-y-6 shadow-sm animate-step-slide-in">
+          <div className="flex justify-center relative">
+            <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center relative">
+              {/* Animated Sparkles around the circle */}
+              <div className="absolute inset-0 animate-sparkle-burst pointer-events-none rounded-full border-2 border-dashed border-emerald-500/40 scale-125" />
+              
+              <svg className="w-8 h-8 text-emerald-500 animate-spring-pop" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                <path className="animate-stroke-draw" strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
           </div>
           
           <div className="space-y-3">
