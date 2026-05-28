@@ -1,5 +1,14 @@
 [
   {
+    "commit": "2760f135b5a034293f0b2405786ed8be361869e5",
+    "timestamp": "2026-05-28T13:59:00+05:30",
+    "description": "feat(ux): remove default idle card overlay to keep garment clean until clicked",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "ce2a762742d5506d4397355623bf77c7c1091be6",
     "timestamp": "2026-05-28T13:45:00+05:30",
     "description": "feat(ux): move details card into image viewport overlay",
