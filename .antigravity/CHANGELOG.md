@@ -15,6 +15,7 @@
 - **Security Guard De-escalation**: Removed the window blur screen blackout overlay and the aggressive CPU-monitoring debugger loop in `SecurityGuard.js` to prevent admin stutters and lockouts.
 - **Dynamic Share URLs**: Replaced hardcoded production share domains with `window.location.origin` inside feed sharing templates.
 - **Mobile category navigation**: Implemented custom `scrollIntoView` centering to smooth-scroll active category tabs into viewport view on mobile screens, and synchronized coordinate positions on window resize events (c38bafc).
+- **Missing Sarees Illustration**: Added the untracked `public/sarees.png` fashion sketch image asset to correct rendering of the sarees tab on production (e21e59a).
 
 ## [ag/fix-rls-voting → staging] - Fix RLS Policy Violation on Voting (20950cb)
 - Replaced the direct `upsert` of problem metadata during votes with a `select` check followed by a targeted `insert` (using `vote_count = 0` and `status = 'open'`) to successfully pass public/anonymous insert RLS policies on the `problems` table in Supabase.
