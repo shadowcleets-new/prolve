@@ -66,17 +66,8 @@ export default function SecurityGuard({ restrictCapture = true }) {
       e.preventDefault();
     };
 
-    // DevTools detection loop (debugger trap) - only in production
-    const devToolsTrap = process.env.NODE_ENV !== 'development' ? setInterval(() => {
-      const before = new Date().getTime();
-      // eslint-disable-next-line no-debugger
-      debugger;
-      const after = new Date().getTime();
-      if (after - before > 100) {
-        // DevTools is likely open and paused on the debugger
-        document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#fff;font-family:sans-serif;">Security Violation Detected. Access Denied.</div>';
-      }
-    }, 1000) : null;
+    // DevTools detection loop (debugger trap) - removed to prevent low-end device lockouts
+    const devToolsTrap = null;
 
     // Add general listeners
     document.addEventListener('contextmenu', handleContextMenu);
@@ -86,26 +77,16 @@ export default function SecurityGuard({ restrictCapture = true }) {
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('dragstart', handleDragStart);
 
-    // Obscure screen on blur / PrintScreen handling
-    let handleBlur, handleFocus, handleKeyUpCapture;
+    // PrintScreen handling
+    let handleKeyUpCapture;
 
     if (restrictCapture) {
-      handleBlur = () => {
-        document.body.classList.add('anti-screenshot-active');
-      };
-      
-      handleFocus = () => {
-        document.body.classList.remove('anti-screenshot-active');
-      };
-
       handleKeyUpCapture = (e) => {
         if (e.key === 'PrintScreen') {
           navigator.clipboard.writeText(''); // Attempt to clear clipboard
         }
       };
 
-      window.addEventListener('blur', handleBlur);
-      window.addEventListener('focus', handleFocus);
       window.addEventListener('keyup', handleKeyUpCapture);
     }
 
@@ -116,11 +97,8 @@ export default function SecurityGuard({ restrictCapture = true }) {
       document.removeEventListener('paste', handleCopyCutPaste);
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('dragstart', handleDragStart);
-      clearInterval(devToolsTrap);
 
       if (restrictCapture) {
-        window.removeEventListener('blur', handleBlur);
-        window.removeEventListener('focus', handleFocus);
         window.removeEventListener('keyup', handleKeyUpCapture);
         document.body.classList.remove('anti-screenshot-active');
       }

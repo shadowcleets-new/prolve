@@ -5,6 +5,7 @@ import styles from "./SupportWidget.module.css";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
+import html2canvas from "html2canvas";
 
 const FEEDBACK_TYPES = [
   { value: "bug", label: "🐛 Bug Report", color: "var(--destructive)" },
@@ -151,19 +152,7 @@ export default function SupportWidget() {
     document.body.classList.remove("anti-screenshot-active");
 
     try {
-      // Load html2canvas from CDN if not already loaded
-      if (!window.html2canvas) {
-        await new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src =
-            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-          script.onload = resolve;
-          script.onerror = reject;
-          document.head.appendChild(script);
-        });
-      }
-
-      const canvas = await window.html2canvas(document.body, {
+      const canvas = await html2canvas(document.body, {
         useCORS: true,
         allowTaint: true,
         scale: 1,

@@ -65,7 +65,7 @@ const blueprints = {
         desc: 'Side pockets are too shallow to hold a smartphone safely, and keys easily tear the thin inner lining.',
         promptText: 'What pocket depth and lining durability standards do you expect for coats?',
         category: 'western_tops',
-        issue: 'transparency',
+        issue: 'fabric',
         x: '37%',
         y: '54%',
       },
@@ -205,7 +205,7 @@ const blueprints = {
         title: 'Waistband Digging',
         desc: 'High-waisted trousers fit perfectly while standing but dig painfully into the stomach and ribs when sitting.',
         promptText: 'Would you prefer elasticated back panels or contoured waistbands to prevent sitting discomfort?',
-        category: 'jeans',
+        category: 'bottomwear',
         issue: 'waist',
         x: '50%',
         y: '19%',
@@ -215,7 +215,7 @@ const blueprints = {
         title: 'Fake Pocket Seams',
         desc: 'Many trousers show pocket stitching but have no actual opening — purely decorative.',
         promptText: 'Should functional side pockets be mandatory on all women\'s trousers?',
-        category: 'jeans',
+        category: 'bottomwear',
         issue: 'pockets',
         x: '71%',
         y: '25%',
@@ -225,8 +225,8 @@ const blueprints = {
         title: 'Thigh-to-Waist Proportion',
         desc: 'Trousers that fit the thighs are too big at the waist and vice versa — no in-between.',
         promptText: 'Should brands offer separate waist and hip sizing like men\'s trousers?',
-        category: 'jeans',
-        issue: 'sizing',
+        category: 'bottomwear',
+        issue: 'fit',
         x: '59%',
         y: '45%',
       },
@@ -235,7 +235,7 @@ const blueprints = {
         title: 'One-Size Inseam',
         desc: 'Trouser inseam is offered in one length only, leaving petite and tall women to hem constantly.',
         promptText: 'Which inseam lengths (petite / regular / tall) should every trouser come in?',
-        category: 'jeans',
+        category: 'bottomwear',
         issue: 'length',
         x: '59%',
         y: '81%',
@@ -430,6 +430,241 @@ const blueprints = {
       },
     ],
   },
+
+  sarees: {
+    label: 'Sarees & Blouses',
+    image: '/sarees.png',
+    hotspots: [
+      {
+        id: 'sarees-back-gaping',
+        title: 'Back Neck Gaping',
+        desc: 'Blouse shoulders fall off constantly and the back neck gapes due to poor neck-width proportions.',
+        promptText: 'Should readymade blouses feature elastic drawstrings or strap anchors to prevent shoulder slippage?',
+        category: 'sarees',
+        issue: 'back_gaping',
+        x: '49%',
+        y: '23%',
+      },
+      {
+        id: 'sarees-cups',
+        title: 'Built-in Cup Positioning',
+        desc: 'Built-in chest padding is stitched in rigid, standardized heights that rarely align with real body curves.',
+        promptText: 'Would you prefer blouses with removable cups or custom cup-height options?',
+        category: 'sarees',
+        issue: 'cups',
+        x: '52%',
+        y: '32%',
+      },
+      {
+        id: 'sarees-drape',
+        title: 'Drape Slippage',
+        desc: 'Pre-stitched pleats use weak hook fasteners that slip loose under walking movement, causing drape sagging.',
+        promptText: 'Do you want inner waistband belt locks or zipper pleat panels to secure pre-stitched sarees?',
+        category: 'sarees',
+        issue: 'drape',
+        x: '50%',
+        y: '45%',
+      },
+      {
+        id: 'sarees-fabric',
+        title: 'Itchy Fall Fabric',
+        desc: 'The synthetic cotton-polyester fall fabric is rough, causing skin chafing and uneven pleat drapes.',
+        promptText: 'Should falls be made from organic pre-washed cotton or satin for premium draping?',
+        category: 'sarees',
+        issue: 'fabric',
+        x: '42%',
+        y: '65%',
+      },
+    ],
+  },
+
+  maternity: {
+    label: 'Maternity',
+    image: '/maternity.png',
+    hotspots: [
+      {
+        id: 'maternity-belly',
+        title: 'Belly Support Digging',
+        desc: 'Over-belly waistbands are often made with cheap elastic that rolls down or digs into the ribs.',
+        promptText: 'Should brands use soft micromodal or adjustable button elastic tabs in maternity waistbands?',
+        category: 'maternity',
+        issue: 'belly',
+        x: '50%',
+        y: '45%',
+      },
+      {
+        id: 'maternity-nursing',
+        title: 'Nursing Access Angle',
+        desc: 'Invisible zippers for nursing are often placed too low or are too short, making feeding access difficult.',
+        promptText: 'Do you prefer front vertical double-zip openings or horizontal wrap folds for nursing access?',
+        category: 'maternity',
+        issue: 'nursing',
+        x: '52%',
+        y: '32%',
+      },
+      {
+        id: 'maternity-seams',
+        title: 'Itchy & Rigid Seams',
+        desc: 'While fabric is stretchy, the thread and stitching around seams do not stretch, causing itching and digging.',
+        promptText: 'Should brands mandate flatlock stitching with nylon wooly threads for all maternity seams?',
+        category: 'maternity',
+        issue: 'seams',
+        x: '42%',
+        y: '58%',
+      },
+      {
+        id: 'maternity-fit',
+        title: 'Tight Sleeves',
+        desc: 'Outerwear and sleeve cuffs lack stretch, ignoring arm swelling during pregnancy.',
+        promptText: 'What type of sleeve cuffs (e.g. rib knit, loose elastic, wide cuffs) do you prefer?',
+        category: 'maternity',
+        issue: 'fit',
+        x: '30%',
+        y: '28%',
+      },
+    ],
+  },
+
+  lingerie: {
+    label: 'Lingerie',
+    image: '/lingerie.png',
+    hotspots: [
+      {
+        id: 'lingerie-straps',
+        title: 'Strap Digging',
+        desc: 'Narrow shoulder straps concentrate the weight of the chest, creating deep, painful shoulder grooves.',
+        promptText: 'Should wider, padded straps be standard for D-cup sizes and above?',
+        category: 'lingerie',
+        issue: 'straps',
+        x: '41%',
+        y: '15%',
+      },
+      {
+        id: 'lingerie-wire',
+        title: 'Underwire Poking',
+        desc: 'Standard steel wire casings tear open within a few washes, causing the metal to poke directly into the ribs.',
+        promptText: 'Should brands replace steel underwires with flexible resin channels or seamless padding?',
+        category: 'lingerie',
+        issue: 'wire',
+        x: '50%',
+        y: '32%',
+      },
+      {
+        id: 'lingerie-elastic',
+        title: 'Waistband Rolling',
+        desc: 'Lower band elastic stretches out of shape or rolls up, losing cup support completely.',
+        promptText: 'What width and fabric composition should support bands have to prevent roll-up?',
+        category: 'lingerie',
+        issue: 'elastic',
+        x: '50%',
+        y: '38%',
+      },
+      {
+        id: 'lingerie-sizing',
+        title: 'Standard Cup Mismatch',
+        desc: 'S/M/L sizing in bralettes fails to accommodate different band-to-cup ratios, creating cup gaping.',
+        promptText: 'Should brands offer cup-specific sizes (like 32DD) instead of generic S/M/L sizing?',
+        category: 'lingerie',
+        issue: 'sizing',
+        x: '55%',
+        y: '26%',
+      },
+    ],
+  },
+
+  sleepwear: {
+    label: 'Sleepwear',
+    image: '/sleepwear.png',
+    hotspots: [
+      {
+        id: 'sleepwear-seams',
+        title: 'Seam Irritation',
+        desc: 'Overlocked synthetic seams rub against the skin, causing redness and sleep disruption.',
+        promptText: 'Should sleepwear utilize seamless bonding or flat-felled organic seams as standard?',
+        category: 'sleepwear',
+        issue: 'seams',
+        x: '42%',
+        y: '30%',
+      },
+      {
+        id: 'sleepwear-breathability',
+        title: 'Fabric Overheating',
+        desc: 'Polyester-blend satin looks beautiful but traps body heat, causing nighttime sweating.',
+        promptText: 'Should brands prioritize 100% bamboo, Tencel, or organic cotton for sleepwear lines?',
+        category: 'sleepwear',
+        issue: 'breathability',
+        x: '50%',
+        y: '45%',
+      },
+      {
+        id: 'sleepwear-waistband',
+        title: 'Constricting Waistband',
+        desc: 'Heavy elastic in pajamas is stitched down too tight, leaving deep red marks on the skin by morning.',
+        promptText: 'Do you prefer wide, soft elastic bands or adjustable drawstring ribbons for pajama waistbands?',
+        category: 'sleepwear',
+        issue: 'waistband',
+        x: '50%',
+        y: '53%',
+      },
+      {
+        id: 'sleepwear-pockets',
+        title: 'No Pockets',
+        desc: 'Loungewear pants have zero pockets, leaving no place to carry a phone or keys at home.',
+        promptText: 'Should deep side-seam pockets be included in all loungewear trousers?',
+        category: 'sleepwear',
+        issue: 'pockets',
+        x: '68%',
+        y: '58%',
+      },
+    ],
+  },
+
+  winterwear: {
+    label: 'Winterwear',
+    image: '/winterwear.png',
+    hotspots: [
+      {
+        id: 'winterwear-pilling',
+        title: 'Knit Pilling',
+        desc: 'Wool and synthetic blends pill heavily at the underarms and chest after just one or two wears.',
+        promptText: 'What fiber blend or tight-knit standard should brands follow to prevent pilling?',
+        category: 'winterwear',
+        issue: 'pilling',
+        x: '44%',
+        y: '45%',
+      },
+      {
+        id: 'winterwear-itchiness',
+        title: 'Wool Itchiness',
+        desc: 'Direct skin contact with wool collars or turtlenecks causes severe itching and skin irritation.',
+        promptText: 'Should winter sweaters feature brushed cotton or modal lining inside collars?',
+        category: 'winterwear',
+        issue: 'itchiness',
+        x: '50%',
+        y: '23%',
+      },
+      {
+        id: 'winterwear-shape',
+        title: 'Lost Cuff Elasticity',
+        desc: 'Ribbed cuffs lose their shape after a few stretches, letting cold air flow up the sleeves.',
+        promptText: 'Would you support adding elastane-reinforced ribbing to keep sleeve cuffs snug?',
+        category: 'winterwear',
+        issue: 'shape',
+        x: '30%',
+        y: '52%',
+      },
+      {
+        id: 'winterwear-hardware',
+        title: 'Stiff Zippers',
+        desc: 'Heavy metal zippers ripple and buckle when sitting, making the jacket look bulky and awkward.',
+        promptText: 'Should brands use lighter, flexible coil zippers instead of heavy metal zippers?',
+        category: 'winterwear',
+        issue: 'hardware',
+        x: '50%',
+        y: '35%',
+      },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -582,12 +817,20 @@ export default function InteractiveBlueprint() {
           }`}
           style={zoomStyle}
         >
-          <img
-            src={activeBlueprint.image}
-            alt={`${activeBlueprint.label} illustration`}
-            className="object-cover w-full h-full"
-            draggable={false}
-          />
+          {Object.entries(blueprints).map(([key, data]) => {
+            const isTabActive = displayTab === key;
+            return (
+              <img
+                key={key}
+                src={data.image}
+                alt={`${data.label} illustration`}
+                className={`absolute inset-0 object-cover w-full h-full transition-opacity duration-300 ${
+                  isTabActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+                draggable={false}
+              />
+            );
+          })}
 
           {/* Pulsing hotspot dots */}
           {hotspots.map((spot) => {
