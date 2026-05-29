@@ -78,6 +78,60 @@ let mockProblems = [
     major_outfit_source: 'Decathlon',
     created_at: new Date(Date.now() - 86400000 * 1).toISOString()
   },
+  {
+    id: '4', original_text: 'Myntra readymade blouses have terrible padding. The cups are stitched too high up and they don\'t align with natural chest lines, plus the armholes are cut so tight they dig in and cause raw chafing by the end of the day.',
+    translated_text: "Myntra readymade blouses have terrible padding. The cups are stitched too high up and they don't align with natural chest lines, plus the armholes are cut so tight they dig in and cause raw chafing by the end of the day.",
+    detected_language: 'english', category: 'sarees', issue_type: 'cups',
+    suggested_title: 'Poor padded cup alignment & tight armholes in readymade blouses', severity: 'high', sentiment: 'frustrated',
+    confidence: 0.93, vote_count: 245, status: 'open', user_edited: false,
+    major_outfit_source: 'Myntra',
+    created_at: new Date(Date.now() - 86400000 * 4).toISOString()
+  },
+  {
+    id: '5', original_text: 'The elastic waistband on standard brand leggings is so thin and hard it literally bruises my skin. After sitting for 2 hours, it rolls down and digs into my lower belly, leaving deep red marks.',
+    translated_text: "The elastic waistband on standard brand leggings is so thin and hard it literally bruises my skin. After sitting for 2 hours, it rolls down and digs into my lower belly, leaving deep red marks.",
+    detected_language: 'english', category: 'bottomwear', issue_type: 'elastic',
+    suggested_title: 'Tight elastic waistband rolling and bruising skin', severity: 'medium', sentiment: 'annoyed',
+    confidence: 0.90, vote_count: 184, status: 'open', user_edited: false,
+    major_outfit_source: 'Go Colors',
+    created_at: new Date(Date.now() - 86400000 * 5).toISOString()
+  },
+  {
+    id: '6', original_text: 'Ajio seller advertised this Kurti set as "100% Cotton". When it arrived, it felt incredibly scratchy and hot. Checked the inner tag, and it was 80% polyester! When I tried to return it, the pickup was cancelled twice by the delivery agent for no reason.',
+    translated_text: "Ajio seller advertised this Kurti set as \"100% Cotton\". When it arrived, it felt incredibly scratchy and hot. Checked the inner tag, and it was 80% polyester! When I tried to return it, the pickup was cancelled twice by the delivery agent for no reason.",
+    detected_language: 'english', category: 'kurtis', issue_type: 'fabric',
+    suggested_title: 'Polyester blend sold as pure cotton and return pickup jank', severity: 'high', sentiment: 'angry',
+    confidence: 0.95, vote_count: 312, status: 'open', user_edited: false,
+    major_outfit_source: 'Ajio',
+    created_at: new Date(Date.now() - 86400000 * 6).toISOString()
+  },
+  {
+    id: '7', original_text: 'Readymade backless/deep-neck blouses from Amazon have zero structure. The shoulders keep slipping off constantly. I had to stitch custom safety pin loops just to keep my bra straps hidden and the blouse from falling off.',
+    translated_text: "Readymade backless/deep-neck blouses from Amazon have zero structure. The shoulders keep slipping off constantly. I had to stitch custom safety pin loops just to keep my bra straps hidden and the blouse from falling off.",
+    detected_language: 'english', category: 'sarees', issue_type: 'back_gaping',
+    suggested_title: 'Shoulder straps slipping off in deep-neck readymade blouses', severity: 'medium', sentiment: 'disappointed',
+    confidence: 0.88, vote_count: 156, status: 'open', user_edited: false,
+    major_outfit_source: 'Amazon',
+    created_at: new Date(Date.now() - 86400000 * 7).toISOString()
+  },
+  {
+    id: '8', original_text: 'Bought a gorgeous Kurti from FabIndia, but after just one delicate hand wash, the side seams completely unravelled and the fabric tore at the slits. The seam allowance was so narrow (barely 2mm) that it was bound to rip.',
+    translated_text: "Bought a gorgeous Kurti from FabIndia, but after just one delicate hand wash, the side seams completely unravelled and the fabric tore at the slits. The seam allowance was so narrow (barely 2mm) that it was bound to rip.",
+    detected_language: 'english', category: 'kurtis', issue_type: 'durability',
+    suggested_title: 'Unravelling side seams and insufficient seam allowance', severity: 'high', sentiment: 'frustrated',
+    confidence: 0.92, vote_count: 221, status: 'open', user_edited: false,
+    major_outfit_source: 'FabIndia',
+    created_at: new Date(Date.now() - 86400000 * 8).toISOString()
+  },
+  {
+    id: '9', original_text: 'Cotton petticoat drawstrings are a form of torture. To support a heavy organza or silk saree, you have to tie the drawstring so tight it cuts into the hip bone, leaving raw friction burns. Why can\'t we have wide, soft waistband petticoats?',
+    translated_text: "Cotton petticoat drawstrings are a form of torture. To support a heavy organza or silk saree, you have to tie the drawstring so tight it cuts into the hip bone, leaving raw friction burns. Why can't we have wide, soft waistband petticoats?",
+    detected_language: 'english', category: 'sarees', issue_type: 'petticoat',
+    suggested_title: 'Drawstring waistband cutting into hips and causing friction burns', severity: 'high', sentiment: 'angry',
+    confidence: 0.94, vote_count: 420, status: 'open', user_edited: false,
+    major_outfit_source: 'Local Brand',
+    created_at: new Date(Date.now() - 86400000 * 9).toISOString()
+  }
 ];
 let mockVotes = {};
 let mockFeedback = [];
