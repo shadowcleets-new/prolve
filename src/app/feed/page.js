@@ -38,7 +38,8 @@ function getTwitterShareUrl(problem) {
   const count = problem.vote_count || 1;
 
   const tweetText = `Hey${brandText}, ${count} women have validated${issueText} issues in your ${categoryText} category via @Prolve. We want better designs! #BetterApparel #Prolve`;
-  const shareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent('https://prolve.vercel.app/feed')}`;
+  const baseOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://prolve.vercel.app';
+  const shareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(`${baseOrigin}/feed`)}`;
   
   return shareUrl;
 }
@@ -46,8 +47,9 @@ function getTwitterShareUrl(problem) {
 function getWhatsAppShareUrl(problem) {
   const brandText = problem.major_outfit_source ? ` by ${problem.major_outfit_source}` : '';
   const categoryText = CATEGORIES[problem.category]?.label || problem.category;
+  const baseOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://prolve.vercel.app';
   
-  const text = `I just validated this clothing issue on Prolve: "${problem.suggested_title}" in ${categoryText}${brandText}. Add your voice to demand better designs: https://prolve.vercel.app/feed`;
+  const text = `I just validated this clothing issue on Prolve: "${problem.suggested_title}" in ${categoryText}${brandText}. Add your voice to demand better designs: ${baseOrigin}/feed`;
   
   return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
 }
@@ -200,7 +202,7 @@ function FeedContent() {
     '@type': 'ItemList',
     'name': "Shared Voices Feed — Women's Clothing Frustrations | Prolve",
     'description': 'Real apparel quality, sizing, and durability complaints shared anonymously by women across India.',
-    'url': 'https://prolve.vercel.app/feed',
+    'url': typeof window !== 'undefined' ? `${window.location.origin}/feed` : 'https://prolve.vercel.app/feed',
     'numberOfItems': filteredProblems.length,
     'itemListElement': filteredProblems.map((p, idx) => ({
       '@type': 'ListItem',
@@ -258,7 +260,7 @@ function FeedContent() {
           <div className="relative">
             <div 
               ref={filterContainerRef}
-              className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-none -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap relative"
+              className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-sleek -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap relative"
             >
               {/* Sliding active backdrop */}
               {filterCoords.width > 0 && (

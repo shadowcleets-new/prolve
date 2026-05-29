@@ -61,78 +61,98 @@ const STATE_NAMES = {
 export async function POST(request) {
   try {
     const ip = getClientIp(request);
-    if (isRateLimited(ip, 5, 5 * 60_000)) { // 5 submissions per 5 minutes per IP
+    // 15 submissions per 5 minutes to accommodate complex multi-split submissions
+    if (await isRateLimited(ip, 15, 5 * 60_000)) {
       return NextResponse.json({ error: 'Too many submissions. Please wait a few minutes.' }, { status: 429 });
     }
     const body = await request.json();
-    const { original_text, translated_text, detected_language, category, issue_type, suggested_title, severity, sentiment, confidence, user_edited, city, state, major_outfit_source } = body;
+    const isArray = Array.isArray(body);
+    const problemsToCreate = isArray ? body : [body];
 
-    if (!original_text || !category) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (problemsToCreate.length === 0) {
+      return NextResponse.json({ error: 'No data provided' }, { status: 400 });
     }
 
-    // Strict schema boundary validation
-    const categoryConfig = CATEGORIES[category];
-    if (!categoryConfig) {
-      return NextResponse.json({ error: 'Invalid product category' }, { status: 400 });
-    }
-
-    if (issue_type && !categoryConfig.issues[issue_type]) {
-      return NextResponse.json({ error: 'Invalid issue type for the selected category' }, { status: 400 });
-    }
-
-    if (severity && !SEVERITY_LEVELS[severity]) {
-      return NextResponse.json({ error: 'Invalid severity level' }, { status: 400 });
-    }
-
-    const floatConfidence = parseFloat(confidence);
-    if (confidence !== undefined && (isNaN(floatConfidence) || floatConfidence < 0 || floatConfidence > 1)) {
-      return NextResponse.json({ error: 'Invalid confidence score boundary' }, { status: 400 });
-    }
-
-    const validSentiments = ['frustrated', 'angry', 'disappointed', 'annoyed', 'neutral', 'constructive'];
-    if (sentiment && !validSentiments.includes(sentiment)) {
-      return NextResponse.json({ error: 'Invalid sentiment classification' }, { status: 400 });
-    }
-
-    // Auto-detect city/state from Vercel geolocation headers if not manually filled
-    let detectedCity = city ? String(city).trim() : '';
-    if (!detectedCity) {
-      const vercelCity = request.headers.get('x-vercel-ip-city');
-      if (vercelCity) {
-        try {
-          detectedCity = decodeURIComponent(vercelCity).trim();
-        } catch {
-          detectedCity = vercelCity.trim();
-        }
+    // Auto-detect city/state from Vercel geolocation headers once if not manually filled
+    const vercelCityHeader = request.headers.get('x-vercel-ip-city');
+    let vercelCity = '';
+    if (vercelCityHeader) {
+      try {
+        vercelCity = decodeURIComponent(vercelCityHeader).trim();
+      } catch {
+        vercelCity = vercelCityHeader.trim();
       }
     }
 
-    let detectedState = state ? String(state).trim() : '';
-    if (!detectedState) {
-      const vercelRegion = request.headers.get('x-vercel-ip-country-region');
-      if (vercelRegion) {
-        try {
-          detectedState = decodeURIComponent(vercelRegion).trim();
-        } catch {
-          detectedState = vercelRegion.trim();
-        }
+    const vercelRegionHeader = request.headers.get('x-vercel-ip-country-region');
+    let vercelState = '';
+    if (vercelRegionHeader) {
+      try {
+        vercelState = decodeURIComponent(vercelRegionHeader).trim();
+      } catch {
+        vercelState = vercelRegionHeader.trim();
       }
     }
-
-    if (detectedState && STATE_NAMES[detectedState.toUpperCase()]) {
-      detectedState = STATE_NAMES[detectedState.toUpperCase()];
+    if (vercelState && STATE_NAMES[vercelState.toUpperCase()]) {
+      vercelState = STATE_NAMES[vercelState.toUpperCase()];
     }
 
-    const { data, error } = await db.createProblem({
-      original_text, translated_text, detected_language, category, issue_type,
-      suggested_title, severity, sentiment, confidence: parseFloat(confidence) || 0,
-      user_edited: !!user_edited, city: detectedCity, state: detectedState, major_outfit_source
-    });
+    const createdProblems = [];
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ problem: data }, { status: 201 });
+    for (const prob of problemsToCreate) {
+      const { original_text, translated_text, detected_language, category, issue_type, suggested_title, severity, sentiment, confidence, user_edited, city, state, major_outfit_source } = prob;
+
+      if (!original_text || !category) {
+        return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+      }
+
+      // Strict schema boundary validation
+      const categoryConfig = CATEGORIES[category];
+      if (!categoryConfig) {
+        return NextResponse.json({ error: 'Invalid product category' }, { status: 400 });
+      }
+
+      if (issue_type && !categoryConfig.issues[issue_type]) {
+        return NextResponse.json({ error: 'Invalid issue type for the selected category' }, { status: 400 });
+      }
+
+      if (severity && !SEVERITY_LEVELS[severity]) {
+        return NextResponse.json({ error: 'Invalid severity level' }, { status: 400 });
+      }
+
+      const floatConfidence = parseFloat(confidence);
+      if (confidence !== undefined && (isNaN(floatConfidence) || floatConfidence < 0 || floatConfidence > 1)) {
+        return NextResponse.json({ error: 'Invalid confidence score boundary' }, { status: 400 });
+      }
+
+      const validSentiments = ['frustrated', 'angry', 'disappointed', 'annoyed', 'neutral', 'constructive'];
+      if (sentiment && !validSentiments.includes(sentiment)) {
+        return NextResponse.json({ error: 'Invalid sentiment classification' }, { status: 400 });
+      }
+
+      let detectedCity = city ? String(city).trim() : vercelCity;
+      let detectedState = state ? String(state).trim() : vercelState;
+
+      if (detectedState && STATE_NAMES[detectedState.toUpperCase()]) {
+        detectedState = STATE_NAMES[detectedState.toUpperCase()];
+      }
+
+      const { data, error } = await db.createProblem({
+        original_text, translated_text, detected_language, category, issue_type,
+        suggested_title, severity, sentiment, confidence: parseFloat(confidence) || 0,
+        user_edited: !!user_edited, city: detectedCity, state: detectedState, major_outfit_source
+      });
+
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      createdProblems.push(data);
+    }
+
+    return NextResponse.json(
+      isArray ? { problems: createdProblems } : { problem: createdProblems[0] }, 
+      { status: 201 }
+    );
   } catch (err) {
+    console.error('API create problem error:', err);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

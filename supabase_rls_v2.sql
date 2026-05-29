@@ -30,16 +30,8 @@ ON problems FOR SELECT
 TO public 
 USING (true);
 
--- Anyone can submit a problem, but they cannot spoof votes or status
-CREATE POLICY "Enable insert for public submissions" 
-ON problems FOR INSERT 
-TO public 
-WITH CHECK (
-    vote_count = 0 AND 
-    status = 'open'
-);
-
--- Only authenticated admins can update or delete problems
+-- Only authenticated admins can insert, update, or delete problems. 
+-- Server-side writes using the service role key will bypass RLS.
 CREATE POLICY "Enable all access for admins" 
 ON problems FOR ALL 
 TO authenticated 
@@ -70,13 +62,8 @@ ON votes FOR SELECT
 TO public 
 USING (true);
 
--- Anyone can cast a vote
-CREATE POLICY "Enable insert for public voting" 
-ON votes FOR INSERT 
-TO public 
-WITH CHECK (true);
-
--- Only admins can manage votes (delete/edit)
+-- Only admins can manage/insert votes directly.
+-- Server-side voting via the API will bypass RLS using the service role key.
 CREATE POLICY "Enable admin management for votes" 
 ON votes FOR ALL 
 TO authenticated 

@@ -299,30 +299,29 @@ function SubmitFormContent() {
       setStep('success');
 
       try {
-        const promises = updatedClassifications.map(item => {
-          return fetch('/api/problems', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              original_text: text.trim(),
-              translated_text: item.translatedText,
-              detected_language: item.detectedLanguage,
-              category: item.category,
-              issue_type: item.issueType,
-              suggested_title: item.suggestedTitle,
-              severity: item.severity,
-              sentiment: item.sentiment,
-              confidence: item.confidence,
-              user_edited: false,
-              city: city.trim(),
-              state: state.trim(),
-              major_outfit_source: majorOutfitSource.trim(),
-            })
-          });
+        const payload = updatedClassifications.map(item => ({
+          original_text: text.trim(),
+          translated_text: item.translatedText,
+          detected_language: item.detectedLanguage,
+          category: item.category,
+          issue_type: item.issueType,
+          suggested_title: item.suggestedTitle,
+          severity: item.severity,
+          sentiment: item.sentiment,
+          confidence: item.confidence,
+          user_edited: false,
+          city: city.trim(),
+          state: state.trim(),
+          major_outfit_source: majorOutfitSource.trim(),
+        }));
+
+        const response = await fetch('/api/problems', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
         });
-        const responses = await Promise.all(promises);
-        const allOk = responses.every(res => res.ok);
-        if (!allOk) {
+
+        if (!response.ok) {
           setStep(previousStep);
           setError('Failed to record some submissions. Please try again.');
         }
@@ -344,30 +343,29 @@ function SubmitFormContent() {
     setStep('success');
 
     try {
-      const promises = classifications.map(item => {
-        return fetch('/api/problems', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            original_text: text.trim(),
-            translated_text: item.translatedText,
-            detected_language: item.detectedLanguage,
-            category: item.category,
-            issue_type: item.issueType,
-            suggested_title: item.suggestedTitle,
-            severity: item.severity,
-            sentiment: item.sentiment,
-            confidence: item.confidence,
-            user_edited: true,
-            city: city.trim(),
-            state: state.trim(),
-            major_outfit_source: majorOutfitSource.trim(),
-          })
-        });
+      const payload = classifications.map(item => ({
+        original_text: text.trim(),
+        translated_text: item.translatedText,
+        detected_language: item.detectedLanguage,
+        category: item.category,
+        issue_type: item.issueType,
+        suggested_title: item.suggestedTitle,
+        severity: item.severity,
+        sentiment: item.sentiment,
+        confidence: item.confidence,
+        user_edited: true,
+        city: city.trim(),
+        state: state.trim(),
+        major_outfit_source: majorOutfitSource.trim(),
+      }));
+
+      const response = await fetch('/api/problems', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
-      const responses = await Promise.all(promises);
-      const allOk = responses.every(res => res.ok);
-      if (!allOk) {
+
+      if (!response.ok) {
         setStep(previousStep);
         setError('Failed to record some submissions. Please try again.');
       }

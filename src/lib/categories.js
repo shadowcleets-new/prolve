@@ -72,7 +72,7 @@ export const CATEGORIES = {
     }
   },
   bottomwear: {
-    label: 'Trousers & Skirts',
+    label: 'Bottomwear (Pants, Leggings, Palazzos)',
     marker: '●',
     color: '#2C3E50',
     issues: {
@@ -84,6 +84,9 @@ export const CATEGORIES = {
       zipper: 'Hardware Quality',
       lining: 'Lack of Lining',
       fit: 'Hip/Thigh Fit',
+      chafing: 'Inner Thigh Chafing',
+      elastic: 'Waistband Rolling/Tightness',
+      crotch: 'Crotch Slippage/Sagging',
       other: 'Other'
     }
   },
@@ -134,6 +137,24 @@ export const CATEGORIES = {
       comfort: 'Skin Irritation (Sequins/Work)',
       versatility: 'Lack of Styling Options',
       pricing: 'High Price vs Quality',
+      other: 'Other'
+    }
+  },
+  sarees: {
+    label: 'Sarees & Blouses',
+    marker: '●',
+    color: '#E0115F',
+    issues: {
+      armhole: 'Armhole/Sleeve Bunching',
+      cups: 'Uncomfortable Built-in Cups',
+      fabric: 'Itchy/Rigid Fall Fabric',
+      back_gaping: 'Back Neck Gaping',
+      petticoat: 'Petticoat Waistband Bruising',
+      drape: 'Pre-stitched Drape Slippage',
+      length: 'Saree/Pleat Length Mismatch',
+      pricing: 'Overpriced Readymade Blouses',
+      hardware: 'Loose Hooks/Zipper Quality',
+      chafing: 'Underarm/Seam Chafing',
       other: 'Other'
     }
   },
