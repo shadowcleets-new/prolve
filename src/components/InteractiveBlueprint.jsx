@@ -695,14 +695,31 @@ export default function InteractiveBlueprint() {
   }, []);
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    const activeEl = containerRef.current.querySelector('[data-active="true"]');
-    if (activeEl) {
-      setTabCoords({
-        left: activeEl.offsetLeft,
-        width: activeEl.offsetWidth,
-      });
+    const updateCoords = () => {
+      if (!containerRef.current) return;
+      const activeEl = containerRef.current.querySelector('[data-active="true"]');
+      if (activeEl) {
+        setTabCoords({
+          left: activeEl.offsetLeft,
+          width: activeEl.offsetWidth,
+        });
+      }
+    };
+
+    updateCoords();
+    window.addEventListener('resize', updateCoords);
+    
+    // Smoothly scroll the active tab into center view of the tab list on mobile
+    if (containerRef.current) {
+      const activeEl = containerRef.current.querySelector('[data-active="true"]');
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
     }
+
+    return () => {
+      window.removeEventListener('resize', updateCoords);
+    };
   }, [activeTab]);
 
   const activeBlueprint = blueprints[displayTab];
