@@ -5,7 +5,7 @@ import { isRateLimited, getClientIp } from '@/lib/rateLimit';
 export async function POST(request) {
   try {
     const ip = getClientIp(request);
-    if (isRateLimited(ip, 10, 30 * 60_000)) { // 10 classification requests per 30 minutes per IP
+    if (await isRateLimited(ip, 10, 30 * 60_000)) { // 10 classification requests per 30 minutes per IP
       return NextResponse.json({ error: 'rate_limited', message: 'Too many requests. Please try again later.' }, { status: 429 });
     }
 

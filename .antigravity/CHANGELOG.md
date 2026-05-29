@@ -1,5 +1,20 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/resolve-gaps] - Resolve All Codebase Gaps & Vulnerabilities (0179877)
+- **Exposed Supabase Writes**: Removed public insert/update permissions on `problems` and `votes` tables in `supabase_rls_v2.sql`. Updated `supabaseClient.js` to dynamically load `SUPABASE_SERVICE_ROLE_KEY` on the server and fallback to the anon key on the client to secure direct browser writes.
+- **Dynamic html2canvas script injection**: Installed `html2canvas` locally in `package.json` and statically imported it in `SupportWidget.js` to eliminate dynamic script injection at runtime.
+- **Feedback API Rate Limiting**: Added IP-based rate limiting to `/api/feedback` to prevent abuse.
+- **Insecure Voter Cookie trust**: Updated `/api/vote` to read the `voterCookie` from request cookies rather than the POST JSON body payload to prevent voting spoofing.
+- **Missing Security Headers**: Configured HSTS, CSP, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy inside `next.config.js`.
+- **Compound Complaint Rate Limit Lockout**: Refactored the `/submit` page to POST all problem classifications in a single batch request to `/api/problems` and increased the API rate limit to 15 per 5 minutes to accommodate large multi-complaint speech submissions.
+- **Concurrency Locking & Deletions in Sheets**: Configured `scratch/google_apps_script.js` to acquire a script lock using `LockService` for all writes and group deletions contiguously using `deleteRows` to speed up operations.
+- **KV/Redis Rate Limiter**: Added Vercel KV REST pipeline rate limiting inside `rateLimit.js` falling back to local memory.
+- **Category List Scrollbar**: Restored horizontal scroll bar styling on feed page category filters by changing `scrollbar-none` to `scrollbar-sleek`.
+- **Interactive Blueprint Category Mappings**: Mapped `pants` tab hotspots to the correct `bottomwear` category (instead of `jeans`), mapped tops first hotspot to `fabric`, and generated new blueprint sketches to add support for the `sarees`, `maternity`, `lingerie`, `sleepwear`, and `winterwear` categories.
+- **Flickering Visual Transitions**: Rendered all blueprint images absolute in the viewport DOM, toggling their opacities to allow smooth cross-fading and prevent tab-switch loading flickers.
+- **Security Guard De-escalation**: Removed the window blur screen blackout overlay and the aggressive CPU-monitoring debugger loop in `SecurityGuard.js` to prevent admin stutters and lockouts.
+- **Dynamic Share URLs**: Replaced hardcoded production share domains with `window.location.origin` inside feed sharing templates.
+
 ## [ag/fix-rls-voting → staging] - Fix RLS Policy Violation on Voting (20950cb)
 - Replaced the direct `upsert` of problem metadata during votes with a `select` check followed by a targeted `insert` (using `vote_count = 0` and `status = 'open'`) to successfully pass public/anonymous insert RLS policies on the `problems` table in Supabase.
 
