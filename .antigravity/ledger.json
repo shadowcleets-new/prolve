@@ -1,5 +1,15 @@
 [
   {
+    "commit": "c38bafc",
+    "timestamp": "2026-05-29T10:10:00+05:30",
+    "branch": "ag/resolve-gaps",
+    "description": "fix(mobile): smooth-scroll active tab into center view and synchronize backdrop coords on resize",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "0179877",
     "timestamp": "2026-05-29T09:38:00+05:30",
     "branch": "ag/resolve-gaps",
