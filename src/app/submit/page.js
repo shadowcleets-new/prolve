@@ -608,7 +608,7 @@ function SubmitFormContent() {
             <label id="category-hint-label" className="text-xs font-medium text-foreground block font-sans">
               Help guide our classification (Optional)
             </label>
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="group" aria-labelledby="category-hint-label">
+            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="category-hint-label">
               {CATEGORY_LIST.map(cat => {
                 const isSelected = selectedCategory === cat.id;
                 return (
@@ -616,14 +616,14 @@ function SubmitFormContent() {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(isSelected ? '' : cat.id)}
-                    className={`px-3 py-2 text-xs rounded-lg border transition-all text-left sm:text-center ${
+                    className={`px-3 py-2 text-xs rounded-lg border transition-all flex items-center gap-1.5 ${
                       isSelected 
                         ? 'bg-primary text-primary-foreground border-primary font-medium shadow-sm' 
                         : 'bg-card text-muted-foreground border-border hover:border-muted-foreground/45 hover:text-foreground'
                     }`}
                   >
-                    <span className="mr-1.5" style={{ color: isSelected ? 'inherit' : cat.color }}>●</span>
-                    <span className="truncate">{cat.label}</span>
+                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: isSelected ? 'currentColor' : cat.color }} />
+                    <span className="whitespace-normal break-words leading-tight">{cat.label}</span>
                   </button>
                 );
               })}
