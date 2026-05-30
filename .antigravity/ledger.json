@@ -1,5 +1,18 @@
 [
   {
+    "commit": "83d3397",
+    "timestamp": "2026-05-31T01:03:00+05:30",
+    "branch": "ag/fix-sso-login-flow",
+    "description": "fix(auth): synchronize and secure Supabase cookie options across all clients",
+    "files": [
+      "src/app/auth/callback/route.js",
+      "src/utils/supabase/client.js",
+      "src/utils/supabase/middleware.js",
+      "src/utils/supabase/server.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "67cf8af",
     "timestamp": "2026-05-30T23:54:00+05:30",
     "branch": "ag/fix-sso-login-flow",

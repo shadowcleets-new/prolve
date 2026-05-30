@@ -39,6 +39,11 @@ export async function updateSession(request) {
           )
         },
       },
+      cookieOptions: {
+        path: '/',
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+      },
     }
   )
 
