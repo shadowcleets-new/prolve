@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-hotspots] - Project Lingerie Hotspots Correctly for Square Image Crop (80ab235)
+- Adjusted all 4 lingerie coordinates in `InteractiveBlueprint.jsx` to account for the `object-cover` crop of the `1024x1024` square image within the `9:16` aspect ratio container.
+- Repositioned `lingerie-straps` to `(30%, 22%)`, `lingerie-sizing` to `(27%, 32%)`, `lingerie-wire` to `(29%, 42%)`, and `lingerie-elastic` to `(50%, 44%)` to align them precisely on the straps, cups, and underband.
+
 ## [ag/fix-hotspots] - Move Maternity Fit Sleeve Hotspot to y: 40% (a7731ad)
 - Repositioned the maternity dress sleeve fit hotspot (`maternity-fit`) to `(73%, 40%)` to sit directly on the sleeve silhouette (previously mispositioned in empty space below the cuff at `y: 49%`).
 

@@ -536,7 +536,7 @@ const blueprints = {
         promptText: 'Should wider, padded straps be standard for D-cup sizes and above?',
         category: 'lingerie',
         issue: 'straps',
-        x: '36%',
+        x: '30%',
         y: '22%',
       },
       {
@@ -546,7 +546,7 @@ const blueprints = {
         promptText: 'Should brands replace steel underwires with flexible resin channels or seamless padding?',
         category: 'lingerie',
         issue: 'wire',
-        x: '38%',
+        x: '29%',
         y: '42%',
       },
       {
@@ -557,7 +557,7 @@ const blueprints = {
         category: 'lingerie',
         issue: 'elastic',
         x: '50%',
-        y: '50%',
+        y: '44%',
       },
       {
         id: 'lingerie-sizing',
@@ -566,7 +566,7 @@ const blueprints = {
         promptText: 'Should brands offer cup-specific sizes (like 32DD) instead of generic S/M/L sizing?',
         category: 'lingerie',
         issue: 'sizing',
-        x: '36%',
+        x: '27%',
         y: '32%',
       },
     ],
