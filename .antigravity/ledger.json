@@ -1,5 +1,26 @@
 [
   {
+    "commit": "a7731adb6eef6d6baffba19a01441ac8398c9be3",
+    "timestamp": "2026-05-30T12:58:00+05:30",
+    "branch": "ag/fix-hotspots",
+    "description": "fix(hotspots): move maternity fit sleeve hotspot to y: 40% to align directly on right sleeve",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "6a962b1",
+    "timestamp": "2026-05-30T12:50:00+05:30",
+    "branch": "ag/fix-hotspots",
+    "description": "feat(hotspots): realign hotspots and resolve pocket issue mismatch across sarees, maternity, lingerie, sleepwear, and winterwear",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx",
+      "src/lib/categories.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "54d6e27f1b5c92380526b1331daf05ba65fb9af0",
     "timestamp": "2026-05-30T12:32:00+05:30",
     "branch": "ag/update-category-images",
@@ -154,7 +175,7 @@
     ],
     "tests_passed": true
   },
-
+  {
     "commit": "d0766ba9c1b5e2ae2baebd89f95727b99f349313",
     "timestamp": "2026-05-28T20:25:00+05:30",
     "description": "feat(ux): implement submit page step horizontal slide-in, micro audio wave visualizer, success drawing checkmark, feed filter active backdrop, and spring upvote pop with ripple bursts",
@@ -272,7 +293,9 @@
     "timestamp": "2026-05-28T09:18:00+05:30",
     "description": "release: promote staging to production — interactive blueprint, zoom hotspots, ethnic wear, mobile UX fixes, sleek scrollbar",
     "branch": "main",
-    "files": ["ALL — 48 files, 6773 insertions"],
+    "files": [
+      "ALL — 48 files, 6773 insertions"
+    ],
     "tests_passed": true
   },
   {
@@ -490,98 +513,131 @@
     "commit": "03dac7251c69db5ca1df8ef555cc54bea1c0f8ca",
     "timestamp": "2026-05-21T07:53:00Z",
     "description": "Initialize redesign UI task branch",
-    "files": [".gitignore"],
+    "files": [
+      ".gitignore"
+    ],
     "tests_passed": true
   },
   {
     "commit": "3d9136f488da36e77e08b60259f6a5c194b55c44",
     "timestamp": "2026-05-21T07:53:50Z",
     "description": "style: set global border radius to 6px",
-    "files": ["src/app/globals.css"],
+    "files": [
+      "src/app/globals.css"
+    ],
     "tests_passed": true
   },
   {
     "commit": "38ab73d426b18b418f503f0a6da1adac693779a2",
     "timestamp": "2026-05-21T07:54:20Z",
     "description": "style: redesign header navigation bar for enterprise clarity",
-    "files": ["src/components/Header.jsx"],
+    "files": [
+      "src/components/Header.jsx"
+    ],
     "tests_passed": true
   },
   {
     "commit": "06be2eab70a802e45ba51e1604d6dd721ae53030",
     "timestamp": "2026-05-21T07:54:50Z",
     "description": "style: redesign footer component for structured minimalism",
-    "files": ["src/components/Footer.jsx"],
+    "files": [
+      "src/components/Footer.jsx"
+    ],
     "tests_passed": true
   },
   {
     "commit": "2eded3401533801edf1adeb28e19cc01e9f0296c",
     "timestamp": "2026-05-21T07:57:00Z",
     "description": "style: redesign homepage as structured telemetry dashboard",
-    "files": ["src/app/page.js", "src/app/page.module.css"],
+    "files": [
+      "src/app/page.js",
+      "src/app/page.module.css"
+    ],
     "tests_passed": true
   },
   {
     "commit": "8283d4690020e13e530326367536d8ae1368a226",
     "timestamp": "2026-05-21T07:59:50Z",
     "description": "style: redesign signal feed page into dense tabular data grid",
-    "files": ["src/app/feed/page.js", "src/app/feed/page.module.css"],
+    "files": [
+      "src/app/feed/page.js",
+      "src/app/feed/page.module.css"
+    ],
     "tests_passed": true
   },
   {
     "commit": "b954ee8716da5b52bc8e73dd0e0efa8642a45b9d",
     "timestamp": "2026-05-21T08:03:40Z",
     "description": "style: redesign submit page with structured step-by-step progress tracking",
-    "files": ["src/app/submit/page.js", "src/app/submit/page.module.css"],
+    "files": [
+      "src/app/submit/page.js",
+      "src/app/submit/page.module.css"
+    ],
     "tests_passed": true
   },
   {
     "commit": "0354e7fa247e1f1ef916d9d8c912edcf0a7a5431",
     "timestamp": "2026-05-21T08:07:50Z",
     "description": "style: redesign admin console for systematic telemetry and data grids",
-    "files": ["src/app/mira/page.js", "src/app/mira/page.module.css"],
+    "files": [
+      "src/app/mira/page.js",
+      "src/app/mira/page.module.css"
+    ],
     "tests_passed": true
   },
   {
     "commit": "7fb5ae9927c387309d18caddc5fab658095757b1",
     "timestamp": "2026-05-21T08:31:00Z",
     "description": "style: update global colors and header for calm consumer voice",
-    "files": ["src/app/globals.css", "src/components/Header.jsx"],
+    "files": [
+      "src/app/globals.css",
+      "src/components/Header.jsx"
+    ],
     "tests_passed": true
   },
   {
     "commit": "baeee5238da9101013f5df5b186829c25a32a6a8",
     "timestamp": "2026-05-21T08:32:30Z",
     "description": "style: update footer styling and messaging for trustworthy consumer feel",
-    "files": ["src/components/Footer.jsx"],
+    "files": [
+      "src/components/Footer.jsx"
+    ],
     "tests_passed": true
   },
   {
     "commit": "36f63149bf3add4b4a44efa6bdc15f7fa51894b5",
     "timestamp": "2026-05-21T08:33:39Z",
     "description": "style: redesign homepage as a warm, women-first consumer initiative",
-    "files": ["src/app/page.js"],
+    "files": [
+      "src/app/page.js"
+    ],
     "tests_passed": true
   },
   {
     "commit": "52cdeea8944c86b254ec0409986cfdc3a96e1413",
     "timestamp": "2026-05-21T13:58:00Z",
     "description": "style: redesign submit flow to be conversational and privacy-first",
-    "files": ["src/app/submit/page.js"],
+    "files": [
+      "src/app/submit/page.js"
+    ],
     "tests_passed": true
   },
   {
     "commit": "b11cec327a73bcb1f52afc18d8f0498d7f9bf303",
     "timestamp": "2026-05-21T13:59:00Z",
     "description": "style: redesign shared voices feed as a grid of blockquote cards",
-    "files": ["src/app/feed/page.js"],
+    "files": [
+      "src/app/feed/page.js"
+    ],
     "tests_passed": true
   },
   {
     "commit": "a8208a04b6cfd24f702d931ce171a67309c0c9a7",
     "timestamp": "2026-05-21T14:00:00Z",
     "description": "style: restyle admin console to match warm editorial theme",
-    "files": ["src/app/mira/page.js"],
+    "files": [
+      "src/app/mira/page.js"
+    ],
     "tests_passed": true
   },
   {
