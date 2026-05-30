@@ -1,5 +1,15 @@
 [
   {
+    "commit": "695addd",
+    "timestamp": "2026-05-30T19:14:00+05:30",
+    "branch": "ag/login-credential-identifier",
+    "description": "fix(login): allow usernames without at symbol by changing input type to text",
+    "files": [
+      "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "cb2083b",
     "timestamp": "2026-05-30T18:58:30+05:30",
     "branch": "ag/mobile-responsive-categories",

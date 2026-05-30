@@ -1,3 +1,7 @@
+### [ag/login-credential-identifier] - Support Non-Email Username Login (695addd)
+- Changed the Credential Identifier input `type` from `email` to `text` to prevent HTML5 browser-level email format validation (which strictly enforces the `@` character) from blocking non-email usernames.
+- Updated input element `aria-label` attribute value from `"Clear email"` to `"Clear identifier"` for improved screen-reader accessibility mapping.
+
 ### [ag/mobile-responsive-categories] - Category Select Mobile-Responsive Flex Layout (cb2083b)
 - Replaced the strict grid-cols-2 layout container for category selection buttons with a flexible wrap layout (`flex flex-wrap gap-2`) to allow auto-sizing on mobile viewports.
 - Removed the `truncate` class and applied `whitespace-normal break-words leading-tight` to button labels to prevent clipping of longer category names.
