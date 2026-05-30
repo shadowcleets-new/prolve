@@ -4,6 +4,10 @@ import { NextResponse } from 'next/server'
 export async function updateSession(request) {
   const pathname = request.nextUrl.pathname;
 
+  if (pathname.startsWith('/auth/')) {
+    console.log('[middleware] Auth path cookies:', request.cookies.getAll().map(c => `${c.name}: ${c.value ? 'exists' : 'empty'}`))
+  }
+
   // Fallback: If landing on any page with a code parameter but not on the auth callback,
   // redirect to the callback endpoint to exchange the code for a session.
   const code = request.nextUrl.searchParams.get('code');
