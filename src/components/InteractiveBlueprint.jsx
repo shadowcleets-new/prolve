@@ -520,7 +520,7 @@ const blueprints = {
         category: 'maternity',
         issue: 'fit',
         x: '73%',
-        y: '49%',
+        y: '40%',
       },
     ],
   },

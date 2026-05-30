@@ -1,5 +1,11 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-hotspots] - Realign Hotspots and Resolve Pocket Mismatch (6a962b1)
+- Corrected coordinate positions for all 5 newly added categories (**Sarees & Blouses**, **Maternity**, **Lingerie**, **Sleepwear**, **Winterwear**) in `InteractiveBlueprint.jsx` to sit precisely on physical garment features.
+- Moved the `winterwear-shape` ("Lost Cuff Elasticity") sleeve cuff hotspot to the actual visual cuff position at `(14%, 70%)`.
+- Replaced the unused `winterwear-hardware` ("Stiff Zippers") hotspot with a new `winterwear-pockets` ("Lack of Pockets") hotspot at the torso side `(30%, 52%)` to resolve the pocket-to-sleeve issue mismatch.
+- Shifted the `sleepwear-pockets` ("No Pockets") hotspot to `(63%, 48%)` to align it directly over the pajama pants pocket area.
+
 ## [ag/update-category-images] - Update Category Images (5d654f6 & 54d6e27)
 - Replaced custom sketch illustrations for **Sarees & Blouses** (`sarees.png`), **Maternity** (`maternity.png`), **Sleepwear** (`sleepwear.png`), and **Winterwear** (`winterwear.png`) with new high-fidelity product images provided by the user.
 - Generated and replaced the custom sketch illustration for the **Lingerie** category (`lingerie.png`) with a matching high-fidelity black & terracotta product illustration.
