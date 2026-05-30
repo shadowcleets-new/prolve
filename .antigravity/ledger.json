@@ -1,5 +1,16 @@
 [
   {
+    "commit": "600d36f",
+    "timestamp": "2026-05-30T14:15:00+05:30",
+    "branch": "ag/theme-transition",
+    "description": "feat(theme): implement native view transitions with circular clip-path reveal and optimize global CSS transitions",
+    "files": [
+      "src/app/globals.css",
+      "src/components/ThemeToggle.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "80ab235",
     "timestamp": "2026-05-30T13:08:00+05:30",
     "branch": "ag/fix-hotspots",

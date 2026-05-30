@@ -1,5 +1,12 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/theme-transition] - Premium View Transitions for Theme Toggle (600d36f)
+- Implemented the native browser **View Transition API** in `ThemeToggle.jsx` to perform a smooth, hardware-accelerated circular clip-path reveal when switching themes.
+- Removed the wildcard `*` CSS transition in `globals.css` that was running color transitions on every element simultaneously, resolving layout jarring, stuttering, and uncoordinated fades.
+- Added coordinated layout-specific fallback CSS transitions on key elements (`body`, `header`, `footer`, `main`, `card`, etc.) to support browsers without native View Transitions.
+- Added `html.view-transitioning * { transition: none !important; }` to ensure elements snap instantly during View Transitions, preventing half-transitioned frames in the browser screenshots.
+- Cleaned up the legacy solid-color `.theme-ripple-overlay` DOM structure and inline state handlers.
+
 ## [ag/fix-hotspots] - Project Lingerie Hotspots Correctly for Square Image Crop (80ab235)
 - Adjusted all 4 lingerie coordinates in `InteractiveBlueprint.jsx` to account for the `object-cover` crop of the `1024x1024` square image within the `9:16` aspect ratio container.
 - Repositioned `lingerie-straps` to `(30%, 22%)`, `lingerie-sizing` to `(27%, 32%)`, `lingerie-wire` to `(29%, 42%)`, and `lingerie-elastic` to `(50%, 44%)` to align them precisely on the straps, cups, and underband.

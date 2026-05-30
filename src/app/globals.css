@@ -89,16 +89,6 @@
 @layer base {
   * {
     @apply border-border;
-    /* All elements transition colours smoothly by default.
-       The ripple overlay hides the real DOM while we apply the new
-       theme class, so we keep a short transition for continuity. */
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease,
-      border-color 0.25s ease,
-      fill 0.25s ease,
-      stroke 0.25s ease,
-      box-shadow 0.25s ease;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -107,6 +97,25 @@
   }
   h1, h2, h3, h4, h5, h6, .font-serif {
     font-family: var(--font-serif);
+  }
+
+  /* Coordinated fallback transition for browsers without View Transitions support */
+  html:not(.view-transitioning) body,
+  html:not(.view-transitioning) header,
+  html:not(.view-transitioning) footer,
+  html:not(.view-transitioning) main,
+  html:not(.view-transitioning) section,
+  html:not(.view-transitioning) article,
+  html:not(.view-transitioning) div,
+  html:not(.view-transitioning) button,
+  html:not(.view-transitioning) a,
+  html:not(.view-transitioning) input,
+  html:not(.view-transitioning) textarea {
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
   }
 }
 
@@ -325,22 +334,27 @@ body.anti-screenshot-active::after {
   animation: step-slide-in 0.5s var(--ease-out-cubic) forwards;
 }
 
-/* ─── Theme Ripple Overlay ──────────────────────────────────────────
-   The overlay is a full-screen div that sits on top of everything.
-   It carries the destination theme's CSS class so its background
-   colour reflects the new theme.  We animate clip-path from a tiny
-   circle (at the toggle button) to a circle large enough to cover
-   the entire viewport, then destroy the element.
-   All real DOM elements transition their colours underneath via the
-   0.25 s transition on every element above, creating the split effect
-   as the circle edge sweeps through them.
+/* ─── Premium View Transitions ──────────────────────────────────────
+   During theme changes, we disable standard transitions to prevent
+   uncoordinated fades and layout shifts while capturing the old/new
+   view screenshots. We then animate the new view on top of the old
+   view using a circular clip-path reveal.
 ─────────────────────────────────────────────────────────────────── */
-.theme-ripple-overlay {
-  /* No colour transitions on the overlay itself — it must snap */
-  transition: clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: clip-path;
-  /* Internal elements (if any) also snap */
-}
-.theme-ripple-overlay * {
+html.view-transitioning * {
   transition: none !important;
+  animation: none !important;
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
