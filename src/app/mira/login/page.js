@@ -125,7 +125,7 @@ export default function LoginPage() {
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input
                       id="mira-email"
-                      type="email"
+                      type="text"
                       placeholder="admin@prolve.com"
                       className="pl-10 pr-10 h-12 bg-background/50 border-border/50 focus:border-primary/50 focus:ring-primary/20 rounded-xl transition-all"
                       value={email}
@@ -138,7 +138,7 @@ export default function LoginPage() {
                         type="button"
                         onClick={() => setEmail('')}
                         className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground rounded-lg transition-colors focus:outline-none"
-                        aria-label="Clear email"
+                        aria-label="Clear identifier"
                       >
                         <X className="h-4 w-4" />
                       </button>
