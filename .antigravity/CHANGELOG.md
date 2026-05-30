@@ -1,3 +1,8 @@
+### [ag/fix-sso-login-flow] - Synchronize and Secure Supabase Cookie Options (83d3397)
+- Standardized `cookieOptions` across all Supabase clients (client, server, middleware, and route callback) to use secure host-only cookies in production.
+- Enabled `secure: true` in production environment builds dynamically while leaving it disabled in development to support localhost HTTP.
+- Omitted the `domain` option entirely to ensure cookies default to host-only, avoiding domain wildcard restrictions on `.vercel.app` subdomains due to the Public Suffix List.
+
 ### [ag/fix-sso-login-flow] - Display Raw SSO Auth Errors on Login Page (67cf8af)
 - Wrapped the admin login page (`/mira/login`) inside a React `<Suspense>` boundary to safely extract search parameter errors using Next.js `useSearchParams()` client-side hooks without de-optimizing the build.
 - Updated the OAuth callback handler (`src/app/auth/callback/route.js`) to append the raw error message (`error.message`) to the redirection failure query parameters when session exchange fails.

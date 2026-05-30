@@ -45,6 +45,11 @@ export async function GET(request) {
           })
         },
       },
+      cookieOptions: {
+        path: '/',
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+      },
     }
   )
 
