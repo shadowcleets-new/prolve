@@ -1,5 +1,15 @@
 [
   {
+    "commit": "54d6e27f1b5c92380526b1331daf05ba65fb9af0",
+    "timestamp": "2026-05-30T12:32:00+05:30",
+    "branch": "ag/update-category-images",
+    "description": "feat(assets): replace lingerie category placeholder sketch with high-fidelity product rendering matching new theme",
+    "files": [
+      "public/lingerie.png"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "5d654f6c89f3f52fdff2d9dcc331eb82232a08dd",
     "timestamp": "2026-05-30T12:05:00+05:30",
     "branch": "ag/update-category-images",

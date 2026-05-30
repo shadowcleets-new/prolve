@@ -1,7 +1,8 @@
 # Antigravity Redesign UI Changelog
 
-## [ag/update-category-images] - Update Category Images (5d654f6)
+## [ag/update-category-images] - Update Category Images (5d654f6 & 54d6e27)
 - Replaced custom sketch illustrations for **Sarees & Blouses** (`sarees.png`), **Maternity** (`maternity.png`), **Sleepwear** (`sleepwear.png`), and **Winterwear** (`winterwear.png`) with new high-fidelity product images provided by the user.
+- Generated and replaced the custom sketch illustration for the **Lingerie** category (`lingerie.png`) with a matching high-fidelity black & terracotta product illustration.
 - Retained custom blueprint hotspot mapping coordinates and interactive camera pan/zoom capabilities for all updated categories.
 
 ## [ag/resolve-gaps] - Resolve All Codebase Gaps & Vulnerabilities (0179877)
