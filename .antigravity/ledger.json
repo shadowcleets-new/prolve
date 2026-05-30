@@ -1,5 +1,59 @@
 [
   {
+    "commit": "67cf8af",
+    "timestamp": "2026-05-30T23:54:00+05:30",
+    "branch": "ag/fix-sso-login-flow",
+    "description": "fix(auth): append and display raw error message on login screen on OAuth SSO callback failure",
+    "files": [
+      "src/app/auth/callback/route.js",
+      "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "695addd",
+    "timestamp": "2026-05-30T19:14:00+05:30",
+    "branch": "ag/login-credential-identifier",
+    "description": "fix(login): allow usernames without at symbol by changing input type to text",
+    "files": [
+      "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "cb2083b",
+    "timestamp": "2026-05-30T18:58:30+05:30",
+    "branch": "ag/mobile-responsive-categories",
+    "description": "style(submit): refactor category select buttons to mobile-responsive wrap layout",
+    "files": [
+      "src/app/submit/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "ddb7270",
+    "timestamp": "2026-05-30T18:34:00+05:30",
+    "branch": "ag/login-eye-icon",
+    "description": "feat(login): implement password visibility toggle and email clear button on access control screen",
+    "files": [
+      "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
+    "commit": "70fba31",
+    "timestamp": "2026-05-30T18:59:00+05:30",
+    "branch": "ag/integrate-sheet-tabs",
+    "description": "feat(sheets): implement parallel multi-tab loading and category mapping for Google Sheets driver",
+    "files": [
+      "src/lib/sheets.js",
+      "scratch/scrape_complaints.js",
+      "scratch/scraped_complaints.json",
+      "scratch/upload_to_user_sheet.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "677c59b",
     "timestamp": "2026-05-30T14:21:00+05:30",
     "branch": "ag/theme-transition",
