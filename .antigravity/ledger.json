@@ -1,5 +1,16 @@
 [
   {
+    "commit": "67cf8af",
+    "timestamp": "2026-05-30T23:54:00+05:30",
+    "branch": "ag/fix-sso-login-flow",
+    "description": "fix(auth): append and display raw error message on login screen on OAuth SSO callback failure",
+    "files": [
+      "src/app/auth/callback/route.js",
+      "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "695addd",
     "timestamp": "2026-05-30T19:14:00+05:30",
     "branch": "ag/login-credential-identifier",

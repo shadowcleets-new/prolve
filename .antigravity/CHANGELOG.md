@@ -1,3 +1,8 @@
+### [ag/fix-sso-login-flow] - Display Raw SSO Auth Errors on Login Page (67cf8af)
+- Wrapped the admin login page (`/mira/login`) inside a React `<Suspense>` boundary to safely extract search parameter errors using Next.js `useSearchParams()` client-side hooks without de-optimizing the build.
+- Updated the OAuth callback handler (`src/app/auth/callback/route.js`) to append the raw error message (`error.message`) to the redirection failure query parameters when session exchange fails.
+- Modified the access control login form (`src/app/mira/login/page.js`) to parse the URL search parameters on mount, showing the specific Google OAuth error dynamically in the visual alert box.
+
 ### [ag/login-credential-identifier] - Support Non-Email Username Login (695addd)
 - Changed the Credential Identifier input `type` from `email` to `text` to prevent HTML5 browser-level email format validation (which strictly enforces the `@` character) from blocking non-email usernames.
 - Updated input element `aria-label` attribute value from `"Clear email"` to `"Clear identifier"` for improved screen-reader accessibility mapping.
