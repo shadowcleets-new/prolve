@@ -1,5 +1,9 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/update-category-images] - Update Category Images (5d654f6)
+- Replaced custom sketch illustrations for **Sarees & Blouses** (`sarees.png`), **Maternity** (`maternity.png`), **Sleepwear** (`sleepwear.png`), and **Winterwear** (`winterwear.png`) with new high-fidelity product images provided by the user.
+- Retained custom blueprint hotspot mapping coordinates and interactive camera pan/zoom capabilities for all updated categories.
+
 ## [ag/resolve-gaps] - Resolve All Codebase Gaps & Vulnerabilities (0179877)
 - **Exposed Supabase Writes**: Removed public insert/update permissions on `problems` and `votes` tables in `supabase_rls_v2.sql`. Updated `supabaseClient.js` to dynamically load `SUPABASE_SERVICE_ROLE_KEY` on the server and fallback to the anon key on the client to secure direct browser writes.
 - **Dynamic html2canvas script injection**: Installed `html2canvas` locally in `package.json` and statically imported it in `SupportWidget.js` to eliminate dynamic script injection at runtime.
