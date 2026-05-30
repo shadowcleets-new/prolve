@@ -15,10 +15,10 @@ export async function GET(request) {
 
   // Always redirect to the admin panel after SSO — not the homepage
   const successUrl = new URL(safeNext, origin).toString()
-  const failureUrl = new URL('/mira/login?error=auth_failed', origin).toString()
 
   if (!code) {
     console.error('[auth/callback] No code param — possible CSRF or misconfigured redirect URL in Supabase dashboard')
+    const failureUrl = new URL('/mira/login?error=auth_failed&message=No+authorization+code+returned+from+identity+provider', origin).toString()
     return NextResponse.redirect(failureUrl)
   }
 
@@ -52,6 +52,7 @@ export async function GET(request) {
 
   if (error) {
     console.error('[auth/callback] exchangeCodeForSession failed:', error.message)
+    const failureUrl = new URL(`/mira/login?error=auth_failed&message=${encodeURIComponent(error.message)}`, origin).toString()
     return NextResponse.redirect(failureUrl)
   }
 
