@@ -48,6 +48,16 @@ export async function GET(request) {
     }
   )
 
+  const projectRef = process.env.NEXT_PUBLIC_SUPABASE_URL?.split('//')[1]?.split('.')[0]
+  console.log('[auth/callback] Project Ref:', projectRef)
+  console.log('[auth/callback] Request Cookies:', cookieStore.getAll().map(c => `${c.name}: ${c.value ? 'exists' : 'empty'}`))
+  
+  const verifierName = projectRef ? `sb-${projectRef}-auth-token-code-verifier` : null
+  if (verifierName) {
+    const verifierCookie = cookieStore.get(verifierName)
+    console.log(`[auth/callback] Code verifier cookie (${verifierName}) exists:`, !!verifierCookie)
+  }
+
   const { error } = await supabase.auth.exchangeCodeForSession(code)
 
   if (error) {
