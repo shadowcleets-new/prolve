@@ -1,4 +1,11 @@
-# Antigravity Redesign UI Changelog
+### [ag/integrate-sheet-tabs] - Parallel Multi-Tab Sheets Integration (70fba31)
+- Implemented parallel loading of all 14 category-specific tabs from the Google Sheet using `/gviz/tq?tqx=out:csv&sheet=TabName`.
+- Added dynamic category mapping of sheet tab names back to internal taxonomy IDs (e.g., `Tops` and `Shirts` to `western_tops`) for full filter compatibility.
+- Updated `mockProblems` local fallback to load all 400 compiled authentic complaints in developer mode.
+- Configured dynamic category mapping for problem creation requests to direct brand-new user submissions to correct spreadsheet tabs.
+- Added `.js` extension to native client imports in sheets engine to support ESM execution in Node environments.
+
+ Antigravity Redesign UI Changelog
 
 ## [ag/theme-transition] - Premium View Transitions for Theme Toggle (d5524c4 & 677c59b)
 - Implemented the native browser **View Transition API** in `ThemeToggle.jsx` to perform a smooth, hardware-accelerated circular clip-path reveal when switching themes.
