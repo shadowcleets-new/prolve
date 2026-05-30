@@ -216,6 +216,7 @@ export const CATEGORIES = {
       shape: 'Shape Retention (Stretch)',
       warmth: 'Inadequate Warmth',
       hardware: 'Heavy Zipper/Buttons',
+      pockets: 'Lack of Pockets',
       shrinkage: 'Wash Shrinkage',
       weight: 'Excessive Weight',
       bulk: 'Too Bulky/Unflattering',

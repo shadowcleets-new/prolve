@@ -1,5 +1,26 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/theme-transition] - Premium View Transitions for Theme Toggle (d5524c4 & 677c59b)
+- Implemented the native browser **View Transition API** in `ThemeToggle.jsx` to perform a smooth, hardware-accelerated circular clip-path reveal when switching themes.
+- Slowed down the circle reveal animation to `850ms` (from `620ms`) to provide a more elegant, premium transition.
+- Removed the wildcard `*` CSS transition in `globals.css` that was running color transitions on every element simultaneously, resolving layout jarring, stuttering, and uncoordinated fades.
+- Added coordinated layout-specific fallback CSS transitions on key elements (`body`, `header`, `footer`, `main`, `card`, etc.) with a slowed `0.35s` transition to support browsers without native View Transitions.
+- Added `html.view-transitioning * { transition: none !important; }` to ensure elements snap instantly during View Transitions, preventing half-transitioned frames in the browser screenshots.
+- Cleaned up the legacy solid-color `.theme-ripple-overlay` DOM structure and inline state handlers.
+
+## [ag/fix-hotspots] - Project Lingerie Hotspots Correctly for Square Image Crop (80ab235)
+- Adjusted all 4 lingerie coordinates in `InteractiveBlueprint.jsx` to account for the `object-cover` crop of the `1024x1024` square image within the `9:16` aspect ratio container.
+- Repositioned `lingerie-straps` to `(30%, 22%)`, `lingerie-sizing` to `(27%, 32%)`, `lingerie-wire` to `(29%, 42%)`, and `lingerie-elastic` to `(50%, 44%)` to align them precisely on the straps, cups, and underband.
+
+## [ag/fix-hotspots] - Move Maternity Fit Sleeve Hotspot to y: 40% (a7731ad)
+- Repositioned the maternity dress sleeve fit hotspot (`maternity-fit`) to `(73%, 40%)` to sit directly on the sleeve silhouette (previously mispositioned in empty space below the cuff at `y: 49%`).
+
+## [ag/fix-hotspots] - Realign Hotspots and Resolve Pocket Mismatch (6a962b1)
+- Corrected coordinate positions for all 5 newly added categories (**Sarees & Blouses**, **Maternity**, **Lingerie**, **Sleepwear**, **Winterwear**) in `InteractiveBlueprint.jsx` to sit precisely on physical garment features.
+- Moved the `winterwear-shape` ("Lost Cuff Elasticity") sleeve cuff hotspot to the actual visual cuff position at `(14%, 70%)`.
+- Replaced the unused `winterwear-hardware` ("Stiff Zippers") hotspot with a new `winterwear-pockets` ("Lack of Pockets") hotspot at the torso side `(30%, 52%)` to resolve the pocket-to-sleeve issue mismatch.
+- Shifted the `sleepwear-pockets` ("No Pockets") hotspot to `(63%, 48%)` to align it directly over the pajama pants pocket area.
+
 ## [ag/update-category-images] - Update Category Images (5d654f6 & 54d6e27)
 - Replaced custom sketch illustrations for **Sarees & Blouses** (`sarees.png`), **Maternity** (`maternity.png`), **Sleepwear** (`sleepwear.png`), and **Winterwear** (`winterwear.png`) with new high-fidelity product images provided by the user.
 - Generated and replaced the custom sketch illustration for the **Lingerie** category (`lingerie.png`) with a matching high-fidelity black & terracotta product illustration.
