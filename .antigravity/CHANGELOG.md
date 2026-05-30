@@ -1,3 +1,8 @@
+### [ag/mobile-responsive-categories] - Category Select Mobile-Responsive Flex Layout (cb2083b)
+- Replaced the strict grid-cols-2 layout container for category selection buttons with a flexible wrap layout (`flex flex-wrap gap-2`) to allow auto-sizing on mobile viewports.
+- Removed the `truncate` class and applied `whitespace-normal break-words leading-tight` to button labels to prevent clipping of longer category names.
+- Replaced the unicode bullet circle character `●` with a CSS circular `span` (`w-1.5 h-1.5 rounded-full shrink-0`) to ensure consistent, perfectly centered cross-browser rendering.
+
 ### [ag/login-eye-icon] - Password Visibility Toggle & Email Clear Button (ddb7270)
 - Implemented interactive password visibility toggle (eye / eye-off icons) for the security cipher input.
 - Implemented email clear button (X icon) inside the credential identifier input that dynamically displays when the input contains text.
