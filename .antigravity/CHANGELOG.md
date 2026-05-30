@@ -1,3 +1,8 @@
+### [ag/login-eye-icon] - Password Visibility Toggle & Email Clear Button (ddb7270)
+- Implemented interactive password visibility toggle (eye / eye-off icons) for the security cipher input.
+- Implemented email clear button (X icon) inside the credential identifier input that dynamically displays when the input contains text.
+- Re-styled inputs with standard padding (`pl-10 pr-10`) to align the icons inside the relative container overlays and prevent text clipping.
+
 ### [ag/integrate-sheet-tabs] - Parallel Multi-Tab Sheets Integration (70fba31)
 - Implemented parallel loading of all 14 category-specific tabs from the Google Sheet using `/gviz/tq?tqx=out:csv&sheet=TabName`.
 - Added dynamic category mapping of sheet tab names back to internal taxonomy IDs (e.g., `Tops` and `Shirts` to `western_tops`) for full filter compatibility.
