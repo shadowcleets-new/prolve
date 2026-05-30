@@ -1,9 +1,10 @@
 # Antigravity Redesign UI Changelog
 
-## [ag/theme-transition] - Premium View Transitions for Theme Toggle (600d36f)
+## [ag/theme-transition] - Premium View Transitions for Theme Toggle (d5524c4 & 677c59b)
 - Implemented the native browser **View Transition API** in `ThemeToggle.jsx` to perform a smooth, hardware-accelerated circular clip-path reveal when switching themes.
+- Slowed down the circle reveal animation to `850ms` (from `620ms`) to provide a more elegant, premium transition.
 - Removed the wildcard `*` CSS transition in `globals.css` that was running color transitions on every element simultaneously, resolving layout jarring, stuttering, and uncoordinated fades.
-- Added coordinated layout-specific fallback CSS transitions on key elements (`body`, `header`, `footer`, `main`, `card`, etc.) to support browsers without native View Transitions.
+- Added coordinated layout-specific fallback CSS transitions on key elements (`body`, `header`, `footer`, `main`, `card`, etc.) with a slowed `0.35s` transition to support browsers without native View Transitions.
 - Added `html.view-transitioning * { transition: none !important; }` to ensure elements snap instantly during View Transitions, preventing half-transitioned frames in the browser screenshots.
 - Cleaned up the legacy solid-color `.theme-ripple-overlay` DOM structure and inline state handlers.
 
