@@ -1,5 +1,18 @@
 [
   {
+    "commit": "5d654f6c89f3f52fdff2d9dcc331eb82232a08dd",
+    "timestamp": "2026-05-30T12:05:00+05:30",
+    "branch": "ag/update-category-images",
+    "description": "feat(assets): replace sarees, maternity, sleepwear, and winterwear placeholder sketch illustrations with user-submitted garment images",
+    "files": [
+      "public/sarees.png",
+      "public/maternity.png",
+      "public/sleepwear.png",
+      "public/winterwear.png"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "e21e59a",
     "timestamp": "2026-05-29T10:25:00+05:30",
     "branch": "ag/resolve-gaps",
