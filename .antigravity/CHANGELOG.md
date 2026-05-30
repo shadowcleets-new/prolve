@@ -1,5 +1,8 @@
 # Antigravity Redesign UI Changelog
 
+## [ag/fix-hotspots] - Move Maternity Fit Sleeve Hotspot to y: 40% (a7731ad)
+- Repositioned the maternity dress sleeve fit hotspot (`maternity-fit`) to `(73%, 40%)` to sit directly on the sleeve silhouette (previously mispositioned in empty space below the cuff at `y: 49%`).
+
 ## [ag/fix-hotspots] - Realign Hotspots and Resolve Pocket Mismatch (6a962b1)
 - Corrected coordinate positions for all 5 newly added categories (**Sarees & Blouses**, **Maternity**, **Lingerie**, **Sleepwear**, **Winterwear**) in `InteractiveBlueprint.jsx` to sit precisely on physical garment features.
 - Moved the `winterwear-shape` ("Lost Cuff Elasticity") sleeve cuff hotspot to the actual visual cuff position at `(14%, 70%)`.

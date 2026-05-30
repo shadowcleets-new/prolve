@@ -1,5 +1,15 @@
 [
   {
+    "commit": "a7731adb6eef6d6baffba19a01441ac8398c9be3",
+    "timestamp": "2026-05-30T12:58:00+05:30",
+    "branch": "ag/fix-hotspots",
+    "description": "fix(hotspots): move maternity fit sleeve hotspot to y: 40% to align directly on right sleeve",
+    "files": [
+      "src/components/InteractiveBlueprint.jsx"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "6a962b1",
     "timestamp": "2026-05-30T12:50:00+05:30",
     "branch": "ag/fix-hotspots",
