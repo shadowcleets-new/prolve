@@ -1,5 +1,15 @@
 [
   {
+    "commit": "e2bdbea",
+    "timestamp": "2026-05-31T01:16:00+05:30",
+    "branch": "ag/fix-sso-login-flow",
+    "description": "fix(auth): strictly use window.location.origin for SSO callback redirect to avoid cross-domain cookie loss",
+    "files": [
+      "src/app/mira/login/page.js"
+    ],
+    "tests_passed": true
+  },
+  {
     "commit": "83d3397",
     "timestamp": "2026-05-31T01:03:00+05:30",
     "branch": "ag/fix-sso-login-flow",

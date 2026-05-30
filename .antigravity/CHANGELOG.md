@@ -1,3 +1,6 @@
+### [ag/fix-sso-login-flow] - Prevent Domain Re-Routing (e2bdbea)
+- Replaced `process.env.NEXT_PUBLIC_SITE_URL` fallback with strict `window.location.origin` in the client-side Google SSO click handler. This ensures that the callback redirect endpoint matches the current active hostname exactly, eliminating cross-domain cookie isolation issues between preview and production URLs.
+
 ### [ag/fix-sso-login-flow] - Synchronize and Secure Supabase Cookie Options (83d3397)
 - Standardized `cookieOptions` across all Supabase clients (client, server, middleware, and route callback) to use secure host-only cookies in production.
 - Enabled `secure: true` in production environment builds dynamically while leaving it disabled in development to support localhost HTTP.

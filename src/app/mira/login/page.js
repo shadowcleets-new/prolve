@@ -63,11 +63,9 @@ function LoginContent() {
     setLoading(true);
     setError(null);
     try {
-      // Use the env-configured site URL so the redirect always resolves to the
-      // correct production domain — critical for Vercel where window.location.origin
-      // might not match the URL registered in the Supabase Redirect URLs allowlist.
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
-      const callbackUrl = `${siteUrl}/auth/callback?next=/mira`;
+      // Always use the browser's current origin so that the code verifier cookie
+      // is written and read on the exact same domain, preventing cross-domain PKCE errors.
+      const callbackUrl = `${window.location.origin}/auth/callback?next=/mira`;
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
