@@ -1,3 +1,7 @@
+### [ag/fix-scraped-complaints-mismatch] - Dynamic Column Mapping & Spam Prevention (2ea473a)
+- Dynamically parses and maps spreadsheet column indices based on Google Sheets headers to fix the data misalignment bug where the ID column was loaded as original feedback text.
+- Added a robust check to filter out empty rows, test entries, and spam rows (such as "test-123") from showing up on the live website.
+
 ### [ag/fix-sso-login-flow] - Prevent Domain Re-Routing (e2bdbea)
 - Replaced `process.env.NEXT_PUBLIC_SITE_URL` fallback with strict `window.location.origin` in the client-side Google SSO click handler. This ensures that the callback redirect endpoint matches the current active hostname exactly, eliminating cross-domain cookie isolation issues between preview and production URLs.
 
