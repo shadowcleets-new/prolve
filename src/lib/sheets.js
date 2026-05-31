@@ -7859,6 +7859,18 @@ export const db = {
 
         const tabResults = await Promise.all(promises);
         results = tabResults.flat();
+
+        // De-duplicate results by ID to prevent duplicates from overlapping tab fetches
+        const uniqueResults = [];
+        const seenIds = new Set();
+        for (const problem of results) {
+          if (!seenIds.has(problem.id)) {
+            seenIds.add(problem.id);
+            uniqueResults.push(problem);
+          }
+        }
+        results = uniqueResults;
+
         sheetsCache = results;
         sheetsCacheTime = now;
       }
