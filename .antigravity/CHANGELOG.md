@@ -1,3 +1,6 @@
+### [ag/fix-complaints-duplication] - Parallel Tab Fetch De-duplication (e1ab508)
+- Implemented client-side and server-side de-duplication of Google Sheets complaint objects by ID. This prevents identical master sheet records from duplicating when fetched across multiple categories/tabs parallelly.
+
 ### [ag/fix-scraped-complaints-mismatch] - Dynamic Column Mapping & Spam Prevention (2ea473a)
 - Dynamically parses and maps spreadsheet column indices based on Google Sheets headers to fix the data misalignment bug where the ID column was loaded as original feedback text.
 - Added a robust check to filter out empty rows, test entries, and spam rows (such as "test-123") from showing up on the live website.
