@@ -7745,21 +7745,70 @@ export const db = {
             const lines = parseCSV(text);
             if (lines.length <= 1) return [];
 
+            const header = lines[0].map(h => h?.trim().toLowerCase() || '');
+            const findIdx = (names, fallback) => {
+              for (const name of names) {
+                const idx = header.indexOf(name.toLowerCase());
+                if (idx !== -1) return idx;
+              }
+              return fallback;
+            };
+
+            const idIdx = findIdx(['id'], 0);
+            const feedbackIdx = findIdx(['feedback', 'complaint'], 3);
+            const categoryIdx = findIdx(['category'], 4);
+            const suggestedTitleIdx = findIdx(['suggested title', 'title'], 5);
+            const issueTypeIdx = findIdx(['issue type', 'issue_type'], 6);
+            const votesIdx = findIdx(['votes', 'vote_count'], 7);
+            const statusIdx = findIdx(['status'], 8);
+            const languageIdx = findIdx(['language', 'detected_language'], 9);
+            const cityIdx = findIdx(['city'], 10);
+            const stateIdx = findIdx(['state'], 11);
+            const majorOutfitSourceIdx = findIdx(['major outfit source', 'major_outfit_source', 'source'], 12);
+            const translatedTextIdx = findIdx(['translated text', 'translated_text'], 13);
+            const severityIdx = findIdx(['severity'], 14);
+            const sentimentIdx = findIdx(['sentiment'], 15);
+            const confidenceIdx = findIdx(['confidence'], 16);
+            const userEditedIdx = findIdx(['user edited', 'user_edited'], 17);
+
+            const val = (row, idx, fallback = '') => {
+              if (idx === -1 || idx >= row.length) return fallback;
+              const v = row[idx]?.trim();
+              return v !== undefined && v !== null ? v : fallback;
+            };
+
             const problems = [];
             for (let i = 1; i < lines.length; i++) {
               const row = lines[i];
-              const originalText = row[0]?.trim();
-              if (!originalText || originalText.toLowerCase() === 'test' || originalText === 'Complaint (Particulars)' || originalText === 'Complaint (Particulras)') {
+              if (!row || row.length === 0) continue;
+
+              const originalText = val(row, feedbackIdx);
+              const id = val(row, idIdx) || getStableUUID(originalText);
+
+              const lowerText = originalText.toLowerCase();
+              const lowerId = id.toLowerCase();
+              if (
+                !originalText ||
+                originalText === 'Feedback' ||
+                originalText === 'Complaint (Particulars)' || 
+                originalText === 'Complaint (Particulras)' ||
+                lowerText.includes('test') ||
+                lowerId.includes('test') ||
+                originalText.length < 5
+              ) {
                 continue;
               }
-              const issueType = row[1]?.trim() || 'general';
-              const source = row[2]?.trim() || 'Scraped';
-              const severity = row[3]?.trim() || 'medium';
-              const sentiment = row[4]?.trim() || 'neutral';
 
+              const issueType = val(row, issueTypeIdx, 'general');
+              const source = val(row, majorOutfitSourceIdx, 'Scraped');
+              const severity = val(row, severityIdx, 'medium');
+              const sentiment = val(row, sentimentIdx, 'neutral');
+              const category = val(row, categoryIdx, tabToCategory[tabName] || 'general');
+              const suggestedTitle = val(row, suggestedTitleIdx) || (originalText.length > 50 ? originalText.substring(0, 50) + '...' : originalText);
+              
+              const rawVotes = val(row, votesIdx);
               const hash = getStringHash(originalText);
-              const id = getStableUUID(originalText);
-              const voteCount = 10 + (hash % 240);
+              const voteCount = rawVotes !== '' ? (parseInt(rawVotes, 10) || 0) : (10 + (hash % 240));
               const dateOffset = hash % 15;
               const createdAt = new Date(Date.now() - 86400000 * dateOffset).toISOString();
 
@@ -7778,23 +7827,25 @@ export const db = {
                 { city: 'Noida', state: 'Uttar Pradesh' }
               ];
               const location = cities[hash % cities.length];
+              const city = val(row, cityIdx) || location.city;
+              const state = val(row, stateIdx) || location.state;
 
               problems.push({
                 id,
                 original_text: originalText,
-                translated_text: originalText,
-                detected_language: 'english',
-                category: tabToCategory[tabName] || 'general',
+                translated_text: val(row, translatedTextIdx, originalText),
+                detected_language: val(row, languageIdx, 'english'),
+                category: category,
                 issue_type: issueType,
-                suggested_title: originalText.length > 50 ? originalText.substring(0, 50) + '...' : originalText,
+                suggested_title: suggestedTitle,
                 severity: severity,
                 sentiment: sentiment,
-                confidence: 0.90,
+                confidence: parseFloat(val(row, confidenceIdx, '0.90')) || 0.90,
                 vote_count: voteCount,
-                status: 'open',
-                user_edited: false,
-                city: location.city,
-                state: location.state,
+                status: val(row, statusIdx, 'open'),
+                user_edited: val(row, userEditedIdx).toUpperCase() === 'TRUE',
+                city,
+                state,
                 major_outfit_source: source,
                 created_at: createdAt
               });
