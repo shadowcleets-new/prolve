@@ -2,6 +2,13 @@ import { NextResponse } from 'next/server';
 import { updateSession } from './utils/supabase/middleware';
 
 export async function middleware(request) {
+  // Let Google Search Console verification files through untouched. They must be
+  // publicly fetchable by Google's Site-Verification crawler, which the bot /
+  // Accept-Language checks below would otherwise 403 — blocking verification.
+  if (/^\/google[a-z0-9]+\.html$/i.test(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
+
   const userAgent = request.headers.get('user-agent') || '';
 
   // 1. Block empty User-Agents
