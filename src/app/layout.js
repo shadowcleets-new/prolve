@@ -1,5 +1,12 @@
 import './globals.css';
 import { Plus_Jakarta_Sans, Fraunces } from 'next/font/google';
+import { headers } from 'next/headers';
+import Script from 'next/script';
+import SecurityGuard from '@/components/SecurityGuard';
+import PublicChrome from '@/components/PublicChrome';
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import PageTransition from '@/components/PageTransition';
 
 const sansFont = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -13,6 +20,7 @@ const serifFont = Fraunces({
   display: 'swap',
 });
 
+const GA_MEASUREMENT_ID = 'G-T5T13RW70Q';
 
 export const metadata = {
   title: 'Prolve — Your Clothes Have a Problem. Share It Anonymously.',
@@ -40,14 +48,6 @@ export const metadata = {
     canonical: 'https://prolve.vercel.app',
   },
 };
-
-import { headers } from 'next/headers';
-import SecurityGuard from '@/components/SecurityGuard';
-import PublicChrome from '@/components/PublicChrome';
-import { Analytics } from "@vercel/analytics/next"
-import { SpeedInsights } from "@vercel/speed-insights/next"
-
-import PageTransition from '@/components/PageTransition';
 
 export default async function RootLayout({ children }) {
   const headersList = await headers();
@@ -84,6 +84,19 @@ export default async function RootLayout({ children }) {
         </PublicChrome>
         <Analytics />
         <SpeedInsights />
+        {/* Google Analytics 4 */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GA_MEASUREMENT_ID}');
+          `}
+        </Script>
       </body>
     </html>
   );
