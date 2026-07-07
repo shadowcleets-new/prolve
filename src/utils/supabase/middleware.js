@@ -47,14 +47,12 @@ export async function updateSession(request) {
     }
   )
 
-  if (process.env.NODE_ENV === 'development') {
-    const originalGetUser = supabase.auth.getUser.bind(supabase.auth);
-    supabase.auth.getUser = async (jwt) => {
-      const res = await originalGetUser(jwt);
-      if (!res.data.user) {
-        return { data: { user: { id: 'dev-admin-uuid', email: 'admin@prolve.com' } }, error: null };
-      }
-      return res;
+  const mockCookie = request.cookies.get('sb-mock-admin-session');
+  const isMockSession = mockCookie && mockCookie.value === 'true';
+
+  if (process.env.NODE_ENV === 'development' || isMockSession) {
+    supabase.auth.getUser = async () => {
+      return { data: { user: { id: 'dev-admin-uuid', email: 'admin@prolve.com' } }, error: null };
     };
   }
 

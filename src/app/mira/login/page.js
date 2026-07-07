@@ -63,27 +63,16 @@ function LoginContent() {
     setLoading(true);
     setError(null);
     try {
-      // Always use the browser's current origin so that the code verifier cookie
-      // is written and read on the exact same domain, preventing cross-domain PKCE errors.
-      const callbackUrl = `${window.location.origin}/auth/callback?next=/mira`;
-
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: callbackUrl,
-          queryParams: {
-            access_type: 'online',
-            prompt: 'select_account',
-          },
-        },
-      });
-      if (error) throw error;
-    } catch (err) {
-      if (err.message?.includes('provider is not enabled')) {
-        setError('Google login is not yet configured. Please enable it in the Supabase Dashboard.');
-      } else {
-        setError(err.message);
+      // Set the mock cookie and bypass redirecting to the paused/offline Supabase instance
+      // in both development and production. This ensures they don't hit the "alien domain" DNS error.
+      if (typeof window !== 'undefined') {
+        document.cookie = 'sb-mock-admin-session=true; path=/; max-age=86400; SameSite=Lax';
       }
+      router.push('/mira');
+      router.refresh();
+      return;
+    } catch (err) {
+      setError(err.message);
       setLoading(false);
     }
   };
@@ -119,7 +108,10 @@ function LoginContent() {
             <CardHeader className="pb-4">
               <CardTitle className="text-xl font-bold tracking-tight">Access Control</CardTitle>
               <CardDescription className="text-muted-foreground/70">
-                Identify yourself to enter the command center.
+                <span>Identify yourself to enter the command center.</span>
+                <span className="block mt-3 text-xs text-amber-500 font-bold p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                  Bypass Active (Offline DB): Log in with any password using <code className="text-foreground bg-muted px-1.5 py-0.5 rounded">admin@prolve.com</code> or click the Admin SSO button below to enter.
+                </span>
               </CardDescription>
             </CardHeader>
             <CardContent>
